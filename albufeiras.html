@@ -136,6 +136,7 @@
       "distribution": [
         { "@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://dados.tiagofelicia.pt/data/producao/albufeiras_snirh_diario.csv" },
         { "@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://dados.tiagofelicia.pt/data/producao/albufeiras_snirh.csv" },
+        { "@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://dados.tiagofelicia.pt/data/producao/albufeiras_provisorio_diario.csv" },
         { "@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://dados.tiagofelicia.pt/data/producao/centrais_hidricas.csv" },
         { "@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://dados.tiagofelicia.pt/data/producao/balanco_hidraulico_ren.csv" },
         { "@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://dados.tiagofelicia.pt/data/producao/albufeiras_semanal.csv" },
@@ -166,7 +167,7 @@
           "name": "De onde vêm estes dados?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "O volume de cada albufeira vem do SNIRH, o Sistema Nacional de Informação de Recursos Hídricos da Agência Portuguesa do Ambiente: o volume armazenado no fim de cada dia (nas albufeiras de rega, uma vez por semana). É recolhido duas vezes por dia; o valor de cada dia costuma aparecer na manhã seguinte. A capacidade de cada albufeira é a do boletim semanal de albufeiras da APA (nas que lá não estão, a da CNPGB); a potência e a produção das centrais, as do Anuário 2026 da APREN. A energia guardada, as afluências e os descarregamentos de Portugal vêm do balanço hidráulico que a REN publica todos os dias; a energia guardada em Espanha, da plataforma de transparência da ENTSO-E, onde é publicada todas as semanas (a de Portugal, na mesma fonte, serve para comparar); o enchimento das albufeiras espanholas no fim de cada mês, da Red Eléctrica."
+            "text": "O volume de cada albufeira vem do SNIRH, o Sistema Nacional de Informação de Recursos Hídricos da Agência Portuguesa do Ambiente: o volume armazenado no fim de cada dia (nas albufeiras de rega, uma vez por semana). É recolhido uma vez por dia; o valor de cada dia costuma aparecer na manhã seguinte. Enquanto o SNIRH não publica um dia, a página mostra, como provisório, o valor que a APA publica no InfoÁgua às 23:00. A capacidade de cada albufeira é a do boletim semanal de albufeiras da APA (nas que lá não estão, a da CNPGB); a potência e a produção das centrais, as do Anuário 2026 da APREN. A energia guardada, as afluências e os descarregamentos de Portugal vêm do balanço hidráulico que a REN publica todos os dias; a energia guardada em Espanha, da plataforma de transparência da ENTSO-E, onde é publicada todas as semanas (a de Portugal, na mesma fonte, serve para comparar); o enchimento das albufeiras espanholas no fim de cada mês, da Red Eléctrica."
           }
         },
         {
@@ -356,6 +357,7 @@
         .vista-nota ul { margin: 0; padding-left: 18px; }
         .vista-nota li + li { margin-top: 2px; }
         .tabela-alb .mini-tag { font-size: 0.72em; color: #475569; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 6px; margin-left: 6px; vertical-align: 1px; }
+        .tabela-alb .mini-tag.prov { color: #9a3412; background: #fff7ed; border-color: #fdba74; }
         .tabela-centrais { margin-top: 12px; }
         .tabela-centrais caption { text-align: left; padding: 8px 10px; font-weight: 600; color: #2c3e50; background: #f1f3f5; border: 1px solid #dee2e6; border-bottom: none; }
         .tabela-centrais tbody tr td { cursor: default; }
@@ -464,6 +466,7 @@
         [data-theme="dark"] .vista-bar .btn-nav:hover:not(:disabled) { background: #334155; }
         [data-theme="dark"] .vista-nota { background: #2b2111; border-color: #78591a; color: #fcd34d; }
         [data-theme="dark"] .tabela-alb .mini-tag { color: #cbd5e1; background: #0f172a; border-color: #475569; }
+        [data-theme="dark"] .tabela-alb .mini-tag.prov { color: #fdba74; background: #1c1917; border-color: #9a3412; }
         [data-theme="dark"] .tabela-centrais caption { background: #0f172a; color: #e2e8f0; border-color: #475569; }
         [data-theme="dark"] #outras-centrais h3 { color: #e2e8f0; }
         [data-theme="dark"] #mapa-alb { background: #0f2238; border-color: #475569; }
@@ -642,7 +645,7 @@
                 </div>
             </div>
             <div class="tabela-box"><table class="tabela-alb" id="tabela-alb"></table></div>
-            <p class="nota-bloco">* A capacidade publicada é menor do que volumes já registados: os 100% são o maior volume registado. A data a laranja é a do último valor, quando não é do dia de referência; «semanal»: só tem um valor por semana, à segunda-feira. Capacidade: boletim semanal da APA; as três do Tâmega, o Feiticeiro e o Pedrógão, CNPGB. Turbinamento e bombagem: APREN (Anuário 2026); Serra Serrada, Póvoa e Caia, CNPGB.</p>
+            <p class="nota-bloco">* A capacidade publicada é menor do que volumes já registados: os 100% são o maior volume registado. A data a laranja é a do último valor, quando não é do dia de referência; «semanal»: só tem um valor por semana, à segunda-feira; «provisório»: o valor do InfoÁgua (APA) às 23:00, enquanto o SNIRH não publica esse dia. Capacidade: boletim semanal da APA; as três do Tâmega, o Feiticeiro e o Pedrógão, CNPGB. Turbinamento e bombagem: APREN (Anuário 2026); Serra Serrada, Póvoa e Caia, CNPGB.</p>
             <div id="outras-centrais" hidden></div>
         </section>
 
@@ -727,7 +730,7 @@
 
     <section class="grafico-box" id="bloco-paginas">
         <h2>📄 Uma página para cada albufeira</h2>
-        <p class="grafico-intro">Cada albufeira tem a sua página, com o valor do último dia, o gráfico ao longo do ano, o máximo registado e o mínimo desde 2011, o máximo e o mínimo de cada ano, as centrais e as outras albufeiras da bacia.</p>
+        <p class="grafico-intro">Cada albufeira tem a sua página, com o «Agora» (nas que têm estação de tempo real da APA: o volume, a cota e os caudais de hora a hora das últimas 48 horas, do InfoÁgua), o valor do último dia, o gráfico ao longo do ano, o máximo registado e o mínimo desde 2011, o máximo e o mínimo de cada ano, as centrais (nas que as têm), as outras albufeiras da bacia, onde fica a barragem e a ficha técnica: a capacidade útil e o volume morto, as cotas, a área inundada, a barragem, o descarregador de cheias e o dono da obra.</p>
         <!-- PAGINAS-ALBUFEIRAS: gerado por scripts/gerar_paginas_albufeiras.py, não editar à mão -->
         <p class="lista-paginas"><strong>Lima:</strong> <a href="/albufeira/alto-lindoso">Alto Lindoso</a> · <a href="/albufeira/touvedo">Touvedo</a></p>
         <p class="lista-paginas"><strong>Cávado:</strong> <a href="/albufeira/alto-rabagao">Alto Rabagão</a> · <a href="/albufeira/canicada">Caniçada</a> · <a href="/albufeira/paradela">Paradela</a> · <a href="/albufeira/salamonde">Salamonde</a> · <a href="/albufeira/venda-nova">Venda Nova</a> · <a href="/albufeira/vilarinho-das-furnas">Vilarinho das Furnas</a></p>
@@ -752,7 +755,7 @@
         <div class="tabela-box"><table class="tabela-alb tabela-fontes">
             <thead><tr><th scope="col" class="esq">O quê</th><th scope="col" class="esq">Fonte</th><th scope="col" class="esq">Atualização</th><th scope="col" class="esq">Limitações</th></tr></thead>
             <tbody>
-                <tr><th scope="row" class="esq">Volume e percentagem de cada albufeira</th><td class="esq" data-rot="Fonte">SNIRH (Agência Portuguesa do Ambiente), dados de base: o volume no fim de cada dia</td><td class="esq" data-rot="Atualização">Duas vezes por dia; o valor de cada dia costuma aparecer na manhã seguinte</td><td class="esq" data-rot="Limitações">As albufeiras de rega só têm um valor por semana. As mais recentes (Foz Tua, as três do Tâmega) só têm alguns anos de série. Os valores impossíveis (zeros, algarismos a mais) são retirados: cerca de 0,2%.</td></tr>
+                <tr><th scope="row" class="esq">Volume e percentagem de cada albufeira</th><td class="esq" data-rot="Fonte">SNIRH (Agência Portuguesa do Ambiente), dados de base: o volume no fim de cada dia</td><td class="esq" data-rot="Atualização">Uma vez por dia; o valor de cada dia costuma aparecer na manhã seguinte. Enquanto o SNIRH não publica um dia, conta como provisório o valor do InfoÁgua (APA) às 23:00</td><td class="esq" data-rot="Limitações">As albufeiras de rega só têm um valor por semana. As mais recentes (Foz Tua, as três do Tâmega) só têm alguns anos de série. Os valores impossíveis (zeros, algarismos a mais) são retirados: cerca de 0,2%.</td></tr>
                 <tr><th scope="row" class="esq">Capacidade (os 100%)</th><td class="esq" data-rot="Fonte">Boletim semanal de albufeiras da APA; nas que lá não estão, CNPGB</td><td class="esq" data-rot="Atualização">Fixa</td><td class="esq" data-rot="Limitações">Inclui o volume morto: 100% não é toda água que se pode usar. No Alto Ceira e no Fagilde, a capacidade publicada é menor do que volumes já registados: os 100% são o máximo registado.</td></tr>
                 <tr><th scope="row" class="esq">Médias, mínimos e máximos</th><td class="esq" data-rot="Fonte">Contas desta página, a partir dos volumes do SNIRH e do balanço hidráulico da REN</td><td class="esq" data-rot="Atualização">Todos os dias</td><td class="esq" data-rot="Limitações">Anos completos desde 2011 (na energia guardada, nas afluências e nos descarregamentos, desde 2010); as albufeiras mais recentes só contam nos anos em que já existiam. Um dia sem valor usa o último dos 31 dias anteriores (no resumo e na tabela, só até 7 dias; até 2016, até 31).</td></tr>
                 <tr><th scope="row" class="esq">Centrais (potência e produção)</th><td class="esq" data-rot="Fonte">APREN, Anuário 2026; Serra Serrada, Póvoa e Caia, CNPGB</td><td class="esq" data-rot="Atualização">Uma vez por ano, com o anuário</td><td class="esq" data-rot="Limitações">Produção de 2024 e 2025. Algumas centrais de rega e de derivação não têm potência publicada.</td></tr>
@@ -787,7 +790,7 @@
         <details class="faq-item">
             <summary><strong>De onde vêm estes dados?</strong></summary>
             <div class="faq-content">
-                <p>O volume de cada albufeira vem do <a href="https://snirh.apambiente.pt" target="_blank" rel="noopener">SNIRH</a>, o Sistema Nacional de Informação de Recursos Hídricos da Agência Portuguesa do Ambiente: o volume armazenado no fim de cada dia (nas albufeiras de rega, uma vez por semana). É recolhido duas vezes por dia; o valor de cada dia costuma aparecer na manhã seguinte.</p>
+                <p>O volume de cada albufeira vem do <a href="https://snirh.apambiente.pt" target="_blank" rel="noopener">SNIRH</a>, o Sistema Nacional de Informação de Recursos Hídricos da Agência Portuguesa do Ambiente: o volume armazenado no fim de cada dia (nas albufeiras de rega, uma vez por semana). É recolhido uma vez por dia; o valor de cada dia costuma aparecer na manhã seguinte. Enquanto o SNIRH não publica um dia, a página mostra, como provisório, o valor que a APA publica no InfoÁgua às 23:00.</p>
                 <p>A capacidade de cada albufeira é a do boletim semanal de albufeiras da APA (nas que lá não estão, a da CNPGB); a potência e a produção das centrais, as do Anuário 2026 da APREN. A energia guardada, as afluências e os descarregamentos de Portugal vêm do balanço hidráulico que a <a href="https://datahub.ren.pt/pt/eletricidade/balanco-diario/" target="_blank" rel="noopener">REN</a> publica todos os dias; a energia guardada em Espanha, da plataforma de transparência da <a href="https://transparency.entsoe.eu" target="_blank" rel="noopener">ENTSO-E</a>, onde é publicada todas as semanas (a de Portugal, na mesma fonte, serve para comparar); o enchimento das albufeiras espanholas no fim de cada mês, da <a href="https://www.ree.es/es/datos" target="_blank" rel="noopener">Red Eléctrica</a>.</p>
             </div>
         </details>
@@ -916,6 +919,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // producao/albufeiras_snirh.csv: as albufeiras (bacia, capacidade, o volume que conta como 100% e se os valores
     //   são diários ou semanais);
     // producao/albufeiras_snirh_diario.csv: o volume de cada uma (hm3), desde 2001 (SNIRH);
+    // producao/albufeiras_provisorio_diario.csv: os dias que o SNIRH ainda não publicou, com o valor do InfoÁgua às 23:00
+    //   (provisório: cada dia sai quando o SNIRH o publica);
     // producao/centrais_hidricas.csv: as centrais de cada albufeira, com a potência e a produção (APREN; CNPGB);
     // producao/balanco_hidraulico_ren.csv: o balanço hidráulico de cada dia, desde 2010 (REN): a energia guardada, as afluências e os
     //   descarregamentos;
@@ -924,6 +929,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // producao/albufeiras_mensal_es.csv: as reservas de Espanha no fim de cada mês, com o enchimento, desde 1990 (Red Eléctrica).
     const URL_LISTA = 'producao/albufeiras_snirh.csv';
     const URL_DIARIO = 'producao/albufeiras_snirh_diario.csv';
+    const URL_PROV = 'producao/albufeiras_provisorio_diario.csv';
     const URL_CENTRAIS = 'producao/centrais_hidricas.csv';
     const URL_REN = 'producao/balanco_hidraulico_ren.csv';
     const URL_ENTSOE = 'producao/albufeiras_semanal.csv';
@@ -1017,6 +1023,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const conjuntoEscolhido = () => CONJUNTO === 'todas' ? ALB_TODAS : ALB_TODAS.filter(a => a.energia);
     const POR_COL = new Map();
     const BRUTO = {}, CHEIO = {};    // col → Float64Array(N): o valor do dia e o valor arrastado até 31 dias (NaN sem valor)
+    const PROV = new Map();          // col → Set(i): os dias com o valor provisório do InfoÁgua (o SNIRH ainda não os publicou)
     const CENTRAIS = new Map();      // col → [{ central, inicio, turbinas, mw, bomb, p2024, p2025, fonte }]
     const OUTRAS = [];               // as grandes centrais sem albufeira com dados no SNIRH (albufeira vazia no CSV)
     let ENTSOE = null;               // [{ iso, ano, sem, gwh }]
@@ -1072,10 +1079,20 @@ document.addEventListener('DOMContentLoaded', function () {
         })).filter(a => a.col && a.ref > 0);
         ALB.forEach(a => POR_COL.set(a.col, a));
     }
-    function prepararDiario(t) {
+    // t: o albufeiras_snirh_diario.csv; prov: o albufeiras_provisorio_diario.csv (uma linha por dia e albufeira), ou null
+    function prepararDiario(t, prov) {
         const { cab, linhas } = lerCSV(t);
         T0 = tsDia(linhas[0][0]);
-        N = idxDe(linhas[linhas.length - 1][0]) + 1;
+        // Os dias que o SNIRH ainda não publicou: o valor provisório do InfoÁgua, só onde o SNIRH não tem valor
+        let extra = [];
+        if (prov) {
+            const p = lerCSV(prov), k = n => p.cab.indexOf(n);
+            const kd = k('data'), ka = k('albufeira'), kv = k('volume_hm3');
+            if (kd >= 0 && ka >= 0 && kv >= 0)
+                extra = p.linhas.filter(l => /^\d{4}-\d{2}-\d{2}$/.test(l[kd] || '') && POR_COL.has(l[ka]) && isFinite(parseFloat(l[kv])))
+                                .map(l => ({ i: idxDe(l[kd]), col: l[ka], v: parseFloat(l[kv]) })).filter(x => x.i >= 0);
+        }
+        N = Math.max(idxDe(linhas[linhas.length - 1][0]), ...extra.map(x => x.i)) + 1;
         ULT = N - 1;
         I_TOL = idxDe(ANO_TOL_LONGA + '-01-01');
         const pos = ALB.map(a => cab.indexOf(a.col));
@@ -1086,6 +1103,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 const p = pos[j];
                 if (p > 0 && l[p] !== '' && l[p] !== undefined) { const v = parseFloat(l[p]); if (isFinite(v)) BRUTO[a.col][i] = v; }
             });
+        });
+        extra.forEach(x => {
+            if (!isNaN(BRUTO[x.col][x.i])) return;
+            BRUTO[x.col][x.i] = x.v;
+            if (!PROV.has(x.col)) PROV.set(x.col, new Set());
+            PROV.get(x.col).add(x.i);
         });
         ALB.forEach(a => {
             const b = BRUTO[a.col], c = new Float64Array(N).fill(NaN);
@@ -1237,6 +1260,9 @@ document.addEventListener('DOMContentLoaded', function () {
         for (let j = Math.min(i, N - 1); j >= Math.max(0, i - t); j--) if (!isNaN(b[j])) return { v: b[j], i: j };
         return null;
     }
+    // O valor x (o que valor() devolve) é o provisório do InfoÁgua?
+    const provisorio = (a, x) => !!x && PROV.has(a.col) && PROV.get(a.col).has(x.i);
+    const nProvisorios = (lista, i, t) => lista.reduce((n, a) => n + (provisorio(a, valor(a, i, t)) ? 1 : 0), 0);
     function estado(lista, i, t) {
         let v = 0, r = 0, n = 0;
         lista.forEach(a => { const x = valor(a, i, t); if (x) { v += x.v; r += a.ref; n++; } });
@@ -1295,7 +1321,9 @@ document.addEventListener('DOMContentLoaded', function () {
         const agora = estado(ALB, REF, t_), sem = comparar(ALB, COMP, REF, t_), ano = comparar(ALB, menosUmAno(REF), REF, t_);
         const hist = historicoDoDia(ALB, REF);
         const rotComp = rotuloCard();
-        document.getElementById('kpi-sub').textContent = `${rotuloPeriodo().replace(/^./, c => c.toUpperCase())} · ${agora ? agora.n : 0} de ${ALB.length} albufeiras com valor`;
+        const nProv = nProvisorios(ALB, REF, t_);
+        document.getElementById('kpi-sub').textContent = `${rotuloPeriodo().replace(/^./, c => c.toUpperCase())} · ${agora ? agora.n : 0} de ${ALB.length} albufeiras com valor`
+            + (nProv ? ` (${nProv} ${nProv === 1 ? 'provisório' : 'provisórios'}, do InfoÁgua)` : '');
         document.getElementById('alb-kpis').innerHTML =
             card('💧 Água guardada', agora ? fmtHm3(agora.hm3) : '--', agora ? `${fmtPct(agora.pct)} da capacidade` : '')
             + card(rotComp, sem ? fmtPp(sem.agora - sem.antes) : '--', sem ? `${fmtDHm3(sem.dHm3)} desde ${fmtData(isoDe(COMP))}` : '')
@@ -1494,10 +1522,11 @@ document.addEventListener('DOMContentLoaded', function () {
     function nomeAlb(a, comBacia) {
         const x = valor(a, REF, tol());
         const velho = x && x.i < REF ? `<span class="velho" title="Valor de ${fmtData(isoDe(x.i))}">${fmtDiaMes(isoDe(x.i))}</span>` : '';
+        const prov = provisorio(a, x) ? '<span class="mini-tag prov" title="Valor provisório: o do InfoÁgua (APA) às 23:00, até o SNIRH publicar este dia">provisório</span>' : '';
         const sem = (a.semanal ? '<span class="mini-tag" title="Só tem um valor por semana, à segunda-feira">semanal</span>' : '')
             + (a.energia ? '' : `<span class="mini-tag" title="${esc(a.uso || 'Sem central')}">sem central</span>`);
         const pag = `<a class="link-pag" href="/albufeira/${a.col.replace(/_/g, '-')}" title="A página da albufeira" aria-label="Página: ${esc(a.nome)}">↗</a>`;
-        return `${esc(a.nome)}${pag}${velho}${sem}${comBacia ? `<span class="mini">${esc(a.bacia)}</span>` : ''}`;
+        return `${esc(a.nome)}${pag}${velho}${prov}${sem}${comBacia ? `<span class="mini">${esc(a.bacia)}</span>` : ''}`;
     }
     // Ordenação: «Por bacia» agrupa; o título de uma coluna passa à lista corrida, ordenada por ela (o primeiro clique
     // põe os maiores primeiro, e a Albufeira de A a Z; o segundo inverte). Sem valor neste período fica sempre no fim.
@@ -2247,7 +2276,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 radius: raio, weight: 1, color: a.energia ? (dk ? '#cbd5e1' : '#334155') : '#94a3b8', opacity: 0.9,
                 fillColor: x ? corPct(pct) : 'transparent', fillOpacity: x ? (a.energia ? 0.92 : 0.55) : 0, dashArray: x ? null : '3 3'
             });
-            const data = x && x.i !== REF ? ` (valor de ${fmtDiaMes(isoDe(x.i))})` : '';
+            const data = (x && x.i !== REF ? ` (valor de ${fmtDiaMes(isoDe(x.i))})` : '') + (provisorio(a, x) ? ' · provisório (InfoÁgua)' : '');
             const texto = `<b>${esc(a.nome)}</b> · ${esc(nomeBacia(a.bacia))}<br>`
                 + (x ? `<b>${fmtPct(pct)}</b> · ${fmtHm3(x.v)}${data}<br>${rotuloComp()}: ${sem ? fmtPp(sem.agora - sem.antes) : '--'}`
                      : 'sem valor neste período')
@@ -2412,6 +2441,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const renDesde = REN && REN.length ? REN[0].iso : '2010-01-01', esDesde = ENTSOE_ES && ENTSOE_ES.length ? ENTSOE_ES[0].iso : '2014-12-29';
         if (iso < renDesde) partes.push(`A energia guardada (o balanço hidráulico da REN) só começa a ${fmtData(renDesde)}.`);
         if (iso < esDesde) partes.push('Em Espanha, a energia guardada semana a semana (ENTSO-E) só começa em 2015: até lá, só o enchimento no fim de cada mês (Red Eléctrica).');
+        const nProv = nProvisorios(ALB, REF, tol());
+        if (nProv) partes.push(`Valores provisórios: o SNIRH ainda não publicou este dia. Em ${nProv} ${nProv === 1 ? 'albufeira' : 'albufeiras'} (na tabela, «provisório») conta o valor que a APA publica no InfoÁgua às 23:00, convertido em hm³; as outras ficam com o último valor do SNIRH (na tabela, com a data a laranja). Quando o SNIRH publicar, os valores dele substituem estes.`);
         el.hidden = !partes.length;
         el.innerHTML = partes.length > 1 ? '<ul>' + partes.map(p => `<li>${p}</li>`).join('') + '</ul>' : partes.join('');
     }
@@ -2568,10 +2599,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const pRee = texto(URL_REE).then(prepararRee).catch(err => { console.warn('Enchimento em Espanha (Red Eléctrica):', err); });
     // Sem as centrais, a página funciona na mesma, só sem a potência
     const pCentrais = texto(URL_CENTRAIS).then(prepararCentrais).catch(err => { console.warn('Centrais hídricas:', err); });
-    Promise.all([texto(URL_LISTA), texto(URL_DIARIO), pCentrais])
-        .then(([lista, diario]) => {
+    // Sem os provisórios, a página funciona na mesma, só sem os dias que o SNIRH ainda não publicou
+    const pProv = texto(URL_PROV).catch(err => { console.warn('Provisórios (InfoÁgua):', err); return null; });
+    Promise.all([texto(URL_LISTA), texto(URL_DIARIO), pCentrais, pProv])
+        .then(([lista, diario, , prov]) => {
             prepararLista(lista);
-            prepararDiario(diario);
+            prepararDiario(diario, prov);
             if (!ALB.length || ULT < 0) throw new Error('sem albufeiras');
             // As séries de todas ficaram preparadas; ALB passa a ser o conjunto escolhido: «Todas», ou só as com uso para
             // energia com ?conjunto=energia (menos quando o endereço escolhe uma albufeira ou uma bacia sem central)
@@ -2583,7 +2616,7 @@ document.addEventListener('DOMContentLoaded', function () {
             ativarToggle('ctrl-conjunto', CONJUNTO);
             if (s && (s.startsWith('bacia-') || POR_COL.has(s))) SEL = s;
             if (params.get('ano') === 'hidro') { ANO = 'hidro'; ativarToggle('ctrl-ano', 'hidro'); }
-            document.getElementById('badge-ultima').textContent = fmtData(isoDe(ULT));
+            document.getElementById('badge-ultima').textContent = fmtData(isoDe(ULT)) + ([...PROV.values()].some(s => s.has(ULT)) ? ' (provisório)' : '');
             document.getElementById('estado').hidden = true;
             document.getElementById('conteudo').hidden = false;
             preencherSelect();
