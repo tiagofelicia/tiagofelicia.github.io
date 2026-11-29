@@ -730,7 +730,7 @@
 
     <section class="grafico-box" id="bloco-paginas">
         <h2>📄 Uma página para cada albufeira</h2>
-        <p class="grafico-intro">Cada albufeira tem a sua página, com o «Agora» (nas que têm estação de tempo real da APA: o volume, a cota e os caudais de hora a hora das últimas 48 horas, do InfoÁgua), o valor do último dia, o gráfico ao longo do ano, o máximo registado e o mínimo desde 2011, o máximo e o mínimo de cada ano, as centrais (nas que as têm), as outras albufeiras da bacia, onde fica a barragem e a ficha técnica: a capacidade útil e o volume morto, as cotas, a área inundada, a barragem, o descarregador de cheias e o dono da obra.</p>
+        <p class="grafico-intro">Cada albufeira tem a sua página, com o «Agora» (nas que têm estação de tempo real da APA: o volume, a cota e os caudais de hora a hora das últimas 48 horas, do InfoÁgua), o valor do último dia, o gráfico ao longo do ano, o máximo registado e o mínimo desde 2011, o máximo e o mínimo de cada ano, as centrais (nas que as têm), as outras albufeiras da bacia, onde fica a barragem e a ficha técnica: a capacidade útil e o volume morto, as cotas, a área inundada, a barragem, o descarregador de cheias e o dono da obra. Como aqui, os dias que o SNIRH ainda não publicou aparecem com o valor provisório do InfoÁgua, onde o há.</p>
         <!-- PAGINAS-ALBUFEIRAS: gerado por scripts/gerar_paginas_albufeiras.py, não editar à mão -->
         <p class="lista-paginas"><strong>Lima:</strong> <a href="/albufeira/alto-lindoso">Alto Lindoso</a> · <a href="/albufeira/touvedo">Touvedo</a></p>
         <p class="lista-paginas"><strong>Cávado:</strong> <a href="/albufeira/alto-rabagao">Alto Rabagão</a> · <a href="/albufeira/canicada">Caniçada</a> · <a href="/albufeira/paradela">Paradela</a> · <a href="/albufeira/salamonde">Salamonde</a> · <a href="/albufeira/venda-nova">Venda Nova</a> · <a href="/albufeira/vilarinho-das-furnas">Vilarinho das Furnas</a></p>
@@ -1263,10 +1263,11 @@ document.addEventListener('DOMContentLoaded', function () {
     // O valor x (o que valor() devolve) é o provisório do InfoÁgua?
     const provisorio = (a, x) => !!x && PROV.has(a.col) && PROV.get(a.col).has(x.i);
     const nProvisorios = (lista, i, t) => lista.reduce((n, a) => n + (provisorio(a, valor(a, i, t)) ? 1 : 0), 0);
+    // cob: a parte da capacidade (das referências) da lista que tem valor, em %
     function estado(lista, i, t) {
-        let v = 0, r = 0, n = 0;
-        lista.forEach(a => { const x = valor(a, i, t); if (x) { v += x.v; r += a.ref; n++; } });
-        return n ? { hm3: v, ref: r, pct: v / r * 100, n } : null;
+        let v = 0, r = 0, n = 0, rt = 0;
+        lista.forEach(a => { rt += a.ref; const x = valor(a, i, t); if (x) { v += x.v; r += a.ref; n++; } });
+        return n ? { hm3: v, ref: r, pct: v / r * 100, n, cob: r / rt * 100 } : null;
     }
     // No dia i1 e no dia i0, só com as albufeiras que têm os dois valores
     function comparar(lista, i0, i1, t) {
@@ -1322,8 +1323,12 @@ document.addEventListener('DOMContentLoaded', function () {
         const hist = historicoDoDia(ALB, REF);
         const rotComp = rotuloCard();
         const nProv = nProvisorios(ALB, REF, t_);
+        // Com albufeiras sem valor, a parte da capacidade que as outras somam (os totais só contam as que têm valor)
+        const extra = [];
+        if (agora && agora.n < ALB.length) extra.push(`${fmtPct(agora.cob)} da capacidade de todas`);
+        if (nProv) extra.push(`${nProv} ${nProv === 1 ? 'provisório' : 'provisórios'}, do InfoÁgua`);
         document.getElementById('kpi-sub').textContent = `${rotuloPeriodo().replace(/^./, c => c.toUpperCase())} · ${agora ? agora.n : 0} de ${ALB.length} albufeiras com valor`
-            + (nProv ? ` (${nProv} ${nProv === 1 ? 'provisório' : 'provisórios'}, do InfoÁgua)` : '');
+            + (extra.length ? ` (${extra.join('; ')})` : '');
         document.getElementById('alb-kpis').innerHTML =
             card('💧 Água guardada', agora ? fmtHm3(agora.hm3) : '--', agora ? `${fmtPct(agora.pct)} da capacidade` : '')
             + card(rotComp, sem ? fmtPp(sem.agora - sem.antes) : '--', sem ? `${fmtDHm3(sem.dHm3)} desde ${fmtData(isoDe(COMP))}` : '')
@@ -1342,7 +1347,11 @@ document.addEventListener('DOMContentLoaded', function () {
         const comp = (d, txt) => vazio(d) || Math.abs(d) < 0.05 ? `igual ${txt}` : `${fmt1(Math.abs(d))} p.p. ${d > 0 ? 'acima' : 'abaixo'} ${txt}`;
         const fimDoMes = VISTA === 'mes' && iso === fimMes(+PER.slice(0, 4), +PER.slice(5, 7));
         const quando = fimDoMes ? `no fim de ${MESES[+PER.slice(5, 7) - 1]} de ${PER.slice(0, 4)}` : `a ${fmtData(iso)}`;
-        let t = `${CONJUNTO === 'todas' ? `As ${ALB.length} albufeiras` : 'As albufeiras com uso para energia'} tinham <strong>${fmtHm3(agora.hm3)}</strong> de água ${quando}, <strong>${fmtPct(agora.pct)}</strong> da capacidade`;
+        // Sem valor em todas, a frase diz quantas contam (o volume e a percentagem são só dessas)
+        const quem = agora.n < ALB.length
+            ? `As ${agora.n} albufeiras ${CONJUNTO === 'todas' ? '' : 'com uso para energia '}com valor (de ${ALB.length}, com ${fmtPct(agora.cob)} da capacidade de todas)`
+            : CONJUNTO === 'todas' ? `As ${ALB.length} albufeiras` : 'As albufeiras com uso para energia';
+        let t = `${quem} tinham <strong>${fmtHm3(agora.hm3)}</strong> de água ${quando}, <strong>${fmtPct(agora.pct)}</strong> da capacidade`;
         const partes = [];
         if (ano) partes.push(comp(ano.agora - ano.antes, 'do mesmo dia do ano anterior'));
         if (hist) partes.push(comp(agora.pct - hist.media, `da média de ${hist.de} a ${hist.ate} para este dia`));
@@ -2244,7 +2253,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return { ag, txt: `<b>${esc(nome)}</b><br>${porque}` };
         }
         const sem = comparar(lista, COMP, REF, t_);
-        const n = ag.n < lista.length ? `${ag.n} de ${lista.length} albufeiras com valor` : `${ag.n} ${ag.n === 1 ? 'albufeira' : 'albufeiras'}`;
+        const n = ag.n < lista.length ? `${ag.n} de ${lista.length} albufeiras com valor (${fmtPct(ag.cob)} da capacidade)` : `${ag.n} ${ag.n === 1 ? 'albufeira' : 'albufeiras'}`;
         return { ag, txt: `<b>${esc(nome)}</b><br><b>${fmtPct(ag.pct)}</b> · ${fmtHm3(ag.hm3)} de ${fmtHm3(ag.ref)}<br>${n}`
                           + (USOS_ON.size < USOS.length ? ' (só os usos escolhidos)' : '')
                           + `<br>${rotuloComp()}: ${sem ? fmtPp(sem.agora - sem.antes) : '--'}` };
