@@ -1,5 +1,6 @@
 // Páginas de cada albufeira (/albufeira/<nome>): o gráfico «Ao longo do ano» e o mapa, a partir da série que a
-// página traz em #dados-albufeira ({ nome, ref, refMax, inicio, ult, lat, lon, v: um valor por dia, null sem valor }).
+// página traz em #dados-albufeira ({ nome, ref, refMax, inicio, ult, lat, lon, v: um valor por dia, null sem valor,
+// prov: as posições de v com o valor provisório do InfoÁgua, nos dias que o SNIRH ainda não publicou }).
 // O texto e os números já vêm no HTML (scripts/gerar_paginas_albufeiras.py); aqui só se desenha. As contas são as
 // da albufeiras.html.
 (function () {
@@ -7,6 +8,7 @@
     const el = document.getElementById('dados-albufeira');
     if (!el) return;
     const A = JSON.parse(el.textContent);
+    const PROV = new Set(A.prov || []);
     const DIA_MS = 86400000, ANO_COMP = 2011, ARRASTO = 31;
     const tsDia = iso => { const [a, m, d] = iso.split('-').map(Number); return Date.UTC(a, m - 1, d); };
     const T0 = tsDia(A.inicio), N = A.v.length, ULT = N - 1;
@@ -39,7 +41,7 @@
             const v = CHEIO[i];
             if (isNaN(v)) continue;
             const d = new Date(T0 + i * DIA_MS);
-            out.push({ x: chaveX(d.getUTCMonth(), d.getUTCDate(), hidro), y: Math.round(v / A.ref * 1000) / 10, hm3: v });
+            out.push({ x: chaveX(d.getUTCMonth(), d.getUTCDate(), hidro), y: Math.round(v / A.ref * 1000) / 10, hm3: v, prov: PROV.has(i) });
         }
         return out;
     }
@@ -77,7 +79,8 @@
             yAxis: { title: { text: rotY, style: { color: c.txt } }, labels: { format: '{value}%', style: { color: c.txt } }, gridLineColor: c.grelha, softMax: 100 },
             tooltip: { shared: true, useHTML: true, backgroundColor: c.dk ? '#0f172a' : '#fff', style: { color: c.txt }, xDateFormat: '%e de %B',
                        pointFormatter: function () {
-                           const v = this.series.type === 'arearange' ? `${fmtPct(this.low)} – ${fmtPct(this.high)}` : fmtPct(this.y) + (this.hm3 !== undefined ? ` · ${fmtHm3(this.hm3)}` : '');
+                           const v = this.series.type === 'arearange' ? `${fmtPct(this.low)} – ${fmtPct(this.high)}` : fmtPct(this.y) + (this.hm3 !== undefined ? ` · ${fmtHm3(this.hm3)}` : '')
+                                     + (this.prov ? ' · provisório' : '');
                            return `<span style="color:${this.color}">●</span> ${this.series.name}: <b>${v}</b><br>`;
                        } },
             plotOptions: { series: { marker: { enabled: false }, states: { inactive: { opacity: 1 } } } },
@@ -202,8 +205,13 @@
         }
 
         const FRASE0 = caixaFrase.innerHTML, KPIS0 = caixaKpis.innerHTML, nota = document.getElementById('vista-nota');
+        // O mesmo texto do gerador (nota_prov)
+        const notaProv = iso => `Valor provisório: o SNIRH ainda não publicou o dia ${fmtData(iso)}. Conta o valor que a APA publica no `
+                              + 'InfoÁgua às 23:00, convertido em hm³; quando o SNIRH o publicar, o valor dele substitui este.';
         function renderResumo() {
             const notas = [];
+            const r0 = valor(DIA);
+            if (r0 && PROV.has(r0[1])) notas.push(notaProv(isoDe(r0[1])));
             let antigos = DIA < I_TOL;        // algum valor de antes de 2017 (até 31 dias antes)
             if (DIA === ULT && MODO === 'semana') { caixaFrase.innerHTML = FRASE0; caixaKpis.innerHTML = KPIS0; }
             else {
@@ -218,7 +226,7 @@
                     const partes = [];
                     if (ano) partes.push(comp(pct - pctDe(ano[0]), `do mesmo dia de ${+dv.slice(0, 4) - 1}`));
                     if (hist) partes.push(comp(pct - hist.media, `da média de ${hist.de} a ${hist.ate} para este dia`));
-                    let frase = `A ${fmtData(dv)}, a albufeira ${esc(doNome)} tinha <strong>${fmtHm3(v)}</strong> de água, <strong>${fmtPct(pct)}</strong> ${rotRef}`
+                    let frase = `A ${fmtData(dv)}${PROV.has(iv) ? ' (valor provisório)' : ''}, a albufeira ${esc(doNome)} tinha <strong>${fmtHm3(v)}</strong> de água, <strong>${fmtPct(pct)}</strong> ${rotRef}`
                         + (partes.length ? ': ' + partes.join(' e ') : '') + '.';
                     if (hist) {
                         const acima = hist.anos.filter(x => x[1] > pct).map(x => x[0]);
