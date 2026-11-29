@@ -12,14 +12,20 @@ Na albufeiras.html, refaz também a lista das páginas, entre os comentários PA
 Correr a partir da raiz do site, todos os dias depois de chegarem os dados do SNIRH (os textos levam a data do
 último valor). As páginas de albufeiras que saiam da lista são apagadas.
 
+Os dias que o SNIRH ainda não publicou (a recolha do SNIRH corre num PC em Portugal e pode parar) vêm, como
+provisórios, do albufeiras_provisorio_diario.csv (o valor do InfoÁgua às 23:00, convertido em hm3; dados-energia,
+gerar_albufeiras_provisorio.py): entram só onde o SNIRH não tem valor, e a página diz que o valor é provisório.
+Sem esse ficheiro, as páginas ficam só com o SNIRH.
+
 USO
 ---
-  python scripts/gerar_paginas_albufeiras.py                      # as 57, com os dados de dados.tiagofelicia.pt
+  python scripts/gerar_paginas_albufeiras.py                      # todas, com os dados de dados.tiagofelicia.pt
   python scripts/gerar_paginas_albufeiras.py --dados <pasta>      # com CSV locais
   python scripts/gerar_paginas_albufeiras.py --so alqueva,caia --sem-ga --sem-indice --saida <pasta> --base /x/
                                                                   # cópias de teste
 
   --dados       pasta ou endereço com albufeiras_snirh.csv, albufeiras_snirh_diario.csv e centrais_hidricas.csv
+                (e, se houver, albufeiras_provisorio_diario.csv, albufeiras_agora.json e albufeiras_fichas.json)
   --modelo      a página geral (a cabeça e a lista das páginas); por omissão albufeiras.html
   --saida       a raiz onde fica a pasta das páginas; por omissão a do site
   --base        o caminho das páginas no site; por omissão /albufeira/
@@ -117,12 +123,33 @@ def texto(pasta, nome):
         return f.read()
 
 
+def ler_provisorios(pasta):
+    """{coluna: {AAAA-MM-DD: hm3}} do albufeiras_provisorio_diario.csv; {} sem o ficheiro."""
+    try:
+        linhas = list(csv.DictReader(io.StringIO(texto(pasta, 'albufeiras_provisorio_diario.csv'))))
+    except Exception as e:   # sem o ficheiro, as páginas ficam só com o SNIRH
+        print(f'  aviso: sem o albufeiras_provisorio_diario.csv ({type(e).__name__}): as páginas ficam só com o SNIRH')
+        return {}
+    out = {}
+    for r in linhas:
+        try:
+            d, v = date.fromisoformat(r['data']), float(r['volume_hm3'])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if r.get('albufeira') and v > 0:
+            out.setdefault(r['albufeira'], {})[d] = v
+    return out
+
+
 def carregar(pasta):
     lista = list(csv.DictReader(io.StringIO(texto(pasta, 'albufeiras_snirh.csv'))))
     diario = list(csv.reader(io.StringIO(texto(pasta, 'albufeiras_snirh_diario.csv'))))
     cab, linhas = diario[0], diario[1:]
     d0 = date.fromisoformat(linhas[0][0])
-    n = (date.fromisoformat(linhas[-1][0]) - d0).days + 1
+    prov = ler_provisorios(pasta)
+    # Os provisórios podem ir além do último dia do SNIRH: a série estica até ao último deles
+    fim = max([date.fromisoformat(linhas[-1][0])] + [d for xs in prov.values() for d in xs])
+    n = (fim - d0).days + 1
     alb = []
     for r in lista:
         ref = float(r['referencia_hm3'] or 0)
@@ -133,13 +160,20 @@ def carregar(pasta):
         for l in linhas:
             if j < len(l) and l[j] != '':
                 bruto[(date.fromisoformat(l[0]) - d0).days] = float(l[j])
+        # Os dias que o SNIRH ainda não publicou: o valor provisório, só onde o SNIRH não tem valor
+        provs = set()
+        for d, v in (prov.get(r['coluna']) or {}).items():
+            i = (d - d0).days
+            if 0 <= i < n and math.isnan(bruto[i]):
+                bruto[i] = v
+                provs.add(i)
         cheio, ult, v = [math.nan] * n, -10 ** 9, math.nan
         for i in range(n):
             if not math.isnan(bruto[i]):
                 ult, v = i, bruto[i]
             if i - ult <= ARRASTO:
                 cheio[i] = v
-        alb.append(dict(r, ref=ref, bruto=bruto, cheio=cheio,
+        alb.append(dict(r, ref=ref, bruto=bruto, cheio=cheio, prov=provs,
                         cap=float(r['capacidade_hm3']) if r['capacidade_hm3'] else None,
                         lat=float(r['latitude']) if r['latitude'] else None,
                         lon=float(r['longitude']) if r['longitude'] else None))
@@ -431,6 +465,11 @@ def pagina(a, todas, centrais, artigos, fotos, C, ULT, cab, base, agora_apa=None
     v, iv = agora
     pct = v / a['ref'] * 100
     dv = du = C.dia(iv)
+    # O último valor é provisório (do InfoÁgua: o SNIRH ainda não publicou esse dia)?
+    prov_ult = iv in a['prov']
+    nota_prov = (f'Valor provisório: o SNIRH ainda não publicou o dia {fmt_data(dv)}. Conta o valor que a APA publica no '
+                 'InfoÁgua às 23:00, convertido em hm³; quando o SNIRH o publicar, o valor dele substitui este.') if prov_ult else ''
+    ult_snirh = max((i for i, x in enumerate(a['bruto']) if not math.isnan(x) and i not in a['prov']), default=None)
     sem = C.valor(a, iv - 7)
     ano = C.valor(a, C.menos_um_ano(iv))
     hist = C.historico(a, iv)
@@ -471,7 +510,7 @@ def pagina(a, todas, centrais, artigos, fotos, C, ULT, cab, base, agora_apa=None
         partes.append(comp(pct - ano[0] / a['ref'] * 100, f'do mesmo dia de {du.year - 1}'))
     if hist:
         partes.append(comp(pct - hist['media'], f'da média de {hist["de"]} a {hist["ate"]} para este dia'))
-    frase = (f'A {fmt_data(dv)}, a albufeira {esc(do_)} tinha '
+    frase = (f'A {fmt_data(dv)}{" (valor provisório)" if prov_ult else ""}, a albufeira {esc(do_)} tinha '
              f'<strong>{fmt_hm3(v)}</strong> de água, <strong>{fmt_pct(pct)}</strong> {rot_ref}'
              + (': ' + ' e '.join(partes) if partes else '') + '.')
     if hist:
@@ -569,7 +608,9 @@ def pagina(a, todas, centrais, artigos, fotos, C, ULT, cab, base, agora_apa=None
     # ---- FAQ (visível e JSON-LD com o mesmo texto)
     faq = [
         (f'Quanta água tem {o_} hoje?',
-         f'A {fmt_data(dv)}, o último valor publicado pelo SNIRH, {o_} tinha {fmt_hm3(v)} de água, {fmt_pct(pct)} {rot_ref}'
+         (f'A {fmt_data(dv)}, com o valor provisório que a APA publica no InfoÁgua (o SNIRH ainda não publicou este dia), '
+          if prov_ult else f'A {fmt_data(dv)}, o último valor publicado pelo SNIRH, ')
+         + f'{o_} tinha {fmt_hm3(v)} de água, {fmt_pct(pct)} {rot_ref}'
          + (': ' + ' e '.join(partes) if partes else '') + '. Esta página é atualizada todos os dias.'),
         (f'Qual é o nível da barragem {do_}?',
          f'A {fmt_data(dv)}, a albufeira da barragem {do_} estava a {fmt_pct(pct)} {rot_ref}, com {fmt_hm3(v)} de água. '
@@ -616,7 +657,9 @@ def pagina(a, todas, centrais, artigos, fotos, C, ULT, cab, base, agora_apa=None
                            'creator': {'@type': 'Organization', 'name': 'Agência Portuguesa do Ambiente', 'url': 'https://apambiente.pt'}},
              'creator': {'@type': 'Person', 'name': 'Tiago Felícia', 'url': SITE + '/'},
              'distribution': [{'@type': 'DataDownload', 'encodingFormat': 'text/csv',
-                               'contentUrl': 'https://dados.tiagofelicia.pt/data/producao/albufeiras_snirh_diario.csv'}]}
+                               'contentUrl': 'https://dados.tiagofelicia.pt/data/producao/albufeiras_snirh_diario.csv'}]
+                             + ([{'@type': 'DataDownload', 'encodingFormat': 'text/csv',
+                                  'contentUrl': 'https://dados.tiagofelicia.pt/data/producao/albufeiras_provisorio_diario.csv'}] if a['prov'] else [])}
     ld = lambda o: '<script type="application/ld+json">\n' + json.dumps(o, ensure_ascii=False, indent=2) + '\n    </script>'
 
     # ---- a fotografia (Wikimedia Commons): o crédito pede o autor, a fonte e a licença, e que se diga que foi alterada
@@ -660,6 +703,11 @@ def pagina(a, todas, centrais, artigos, fotos, C, ULT, cab, base, agora_apa=None
     if not cs and energia:
         limites.append('Não há centrais com potência publicada (APREN; CNPGB) associadas a esta albufeira.')
     limites.append('Os valores impossíveis do SNIRH (erros de leitura) são retirados antes das contas.')
+    if a['prov'] and ult_snirh is not None:
+        limites.append(f'O SNIRH ainda não publicou os dias depois de {fmt_data(C.dia(ult_snirh))}: '
+                       + ('as segundas-feiras seguintes são provisórias' if semanal else 'esses dias são provisórios')
+                       + ', com o valor que a APA publica no InfoÁgua às 23:00, convertido em hm³ com a capacidade '
+                       'que bate com o SNIRH nos dias anteriores. Quando o SNIRH publica um dia, o valor dele substitui o provisório.')
     agora_html = bloco_agora(col, (agora_apa or {}).get(col), npa)   # («agora», mais acima, é o último valor do SNIRH)
     if agora_html:
         limites.append('O «Agora» vem das estações de tempo real da APA (InfoÁgua), de hora a hora, e não do SNIRH: '
@@ -671,6 +719,8 @@ def pagina(a, todas, centrais, artigos, fotos, C, ULT, cab, base, agora_apa=None
     serie = [None if math.isnan(x) else round(x, 2) for x in a['bruto'][i0:iv + 1]]
     dados = {'nome': nome, 'do': do_, 'o': o_, 'ref': a['ref'], 'refMax': refmax, 'inicio': C.dia(i0).isoformat(), 'ult': du.isoformat(),
              'lat': a['lat'], 'lon': a['lon'], 'npa': npa, 'v': serie}
+    if a['prov']:     # os dias provisórios (do InfoÁgua), em posições da série v
+        dados['prov'] = sorted(i - i0 for i in a['prov'] if i0 <= i <= iv)
 
     opcoes_comp = ''.join(f'<option value="{v}">{t}</option>' for v, t in (
         ('semana', 'Uma semana antes'), ('mes', 'Um mês antes'), ('hidro', 'Início do ano hidrológico (1 de outubro)'),
@@ -680,7 +730,7 @@ def pagina(a, todas, centrais, artigos, fotos, C, ULT, cab, base, agora_apa=None
     # Lote 137: descrição curta (o Google corta perto dos 155 caracteres); o essencial (volume, data, %) vem primeiro.
     titulo = f'Barragem {do_} hoje: nível e água da albufeira | Tiago Felícia'
     desc = (f'Nível da barragem {do_}: a albufeira tinha {fmt_hm3(v)} a {fmt_data(dv)}, {fmt_pct(pct)} {rot_ref}. '
-            f'Face ao ano anterior e à média desde {ANO_COMP}. Dados do SNIRH.')
+            f'Face ao ano anterior e à média desde {ANO_COMP}. ' + ('Valor provisório (APA).' if prov_ult else 'Dados do SNIRH.'))
     hc = '\n    '.join(cab['hc'])
     return f'''<!DOCTYPE html>
 <html lang="pt-PT">
@@ -737,7 +787,7 @@ def pagina(a, todas, centrais, artigos, fotos, C, ULT, cab, base, agora_apa=None
 
 <main id="main-content">
     <div class="painel-header">
-        <p class="badge-global">Dados desde <strong>{fmt_data(date.fromisoformat(a['inicio_serie']))}</strong> · {"um valor por semana" if semanal else "um valor por dia"} · Último valor: <strong>{fmt_data(dv)}</strong></p>
+        <p class="badge-global">Dados desde <strong>{fmt_data(date.fromisoformat(a['inicio_serie']))}</strong> · {"um valor por semana" if semanal else "um valor por dia"} · Último valor: <strong>{fmt_data(dv)}</strong>{" (provisório)" if prov_ult else ""}</p>
         <h1>Barragem e albufeira {esc(do_)}: quanta água tem hoje</h1>
         <p>Bacia {esc(da_bacia(a['bacia']))} · {"capacidade " + fmt_hm3(a['cap']) if a['cap'] else "sem capacidade no boletim da APA" if cap_ficha else "sem capacidade publicada"}{" · " + str(len(cs)) + (" central" if len(cs) == 1 else " centrais") if cs else ""} · dados do SNIRH (Agência Portuguesa do Ambiente)</p>
     </div>
@@ -757,7 +807,7 @@ def pagina(a, todas, centrais, artigos, fotos, C, ULT, cab, base, agora_apa=None
                 <input type="date" id="sel-comp-data" aria-label="Data de comparação" hidden>
             </span>
         </div>
-        <div class="vista-nota" id="vista-nota" role="note" hidden></div>
+        <div class="vista-nota" id="vista-nota" role="note"{f">{nota_prov}" if nota_prov else " hidden>"}</div>
         <p class="resumo-topo" id="resumo-frase">{frase}</p>
         <div class="kpis" id="resumo-kpis">{kpis}</div>
     </section>
@@ -826,7 +876,7 @@ def pagina(a, todas, centrais, artigos, fotos, C, ULT, cab, base, agora_apa=None
             <tr><th scope="row" class="esq">Capacidade total</th><td class="esq">{txt_cap}</td></tr>
             <tr><th scope="row" class="esq">Código SNIRH</th><td class="esq">{esc(a['codigo_snirh'])}</td></tr>
 {linhas_ficha(ficha)}            <tr><th scope="row" class="esq">Série</th><td class="esq">{"semanal (à segunda-feira)" if semanal else "diária"}, desde {fmt_data(date.fromisoformat(a['inicio_serie']))}</td></tr>
-            <tr><th scope="row" class="esq">Fonte</th><td class="esq">SNIRH (Agência Portuguesa do Ambiente), dados de base: {"o volume de cada segunda-feira" if semanal else "o volume no fim de cada dia"}{fonte_ficha}</td></tr>
+            <tr><th scope="row" class="esq">Fonte</th><td class="esq">SNIRH (Agência Portuguesa do Ambiente), dados de base: {"o volume de cada segunda-feira" if semanal else "o volume no fim de cada dia"}{"; nos dias que o SNIRH ainda não publicou, o valor provisório do InfoÁgua (APA) às 23:00" if a['prov'] else ""}{fonte_ficha}</td></tr>
             <tr><th scope="row" class="esq">Atualização</th><td class="esq">{"Todos os dias; o SNIRH publica um valor por semana" if semanal else "Todos os dias; o SNIRH publica o valor de cada dia na manhã seguinte"}</td></tr>
             <tr><th scope="row" class="esq">Limitações</th><td class="esq"><ul class="lista-limites">{limites_html}</ul></td></tr>
         </tbody></table>
