@@ -248,6 +248,9 @@
         .cor-nuclear { background: #FF4040; }
         .cor-outros { background: #c9b79c; }
         .sub-cartao { font-size: 0.86em; font-weight: 600; color: #1e293b; margin: 14px 0 2px 0; }
+        .barra-meta { position: relative; height: 10px; background: #e2e8f0; border-radius: 5px; margin: 8px 0 4px 0; }
+        .barra-meta span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; }
+        .barra-meta i { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: #1e293b; border-radius: 1px; }
         .legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.82em; color: #334155; margin: 0 0 6px 0; }
         .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
         /* As fontes de produção, com as cores do Balanço Energético Diário (fill nos gráficos, background nas barras) */
@@ -327,6 +330,8 @@
         [data-theme="dark"] .nota-cartao, [data-theme="dark"] .sem-dados, [data-theme="dark"] .estado-carregamento { color: #94a3b8; }
         [data-theme="dark"] .kpi-rot, [data-theme="dark"] .linha-info, [data-theme="dark"] .legenda { color: #cbd5e1; }
         [data-theme="dark"] .sub-cartao { color: #e2e8f0; }
+        [data-theme="dark"] .barra-meta { background: #334155; }
+        [data-theme="dark"] .barra-meta i { background: #e2e8f0; }
         [data-theme="dark"] .frase-box { background: #1e3a5f; border-color: #3b82f6; }
         [data-theme="dark"] .frase-box p { color: #e2e8f0; }
         [data-theme="dark"] .cartao { background: #0f172a; border-color: #334155; }
@@ -1032,11 +1037,29 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             origem += `<p class="nota-cartao">Em cada hora, o que sai de Espanha leva a mistura do que lá se produziu e do que entrou de França. O CO₂ do consumo junta às emissões da produção nacional que ficou cá as do que se importou (ciclo de vida).</p>`;
         }
+        // A meta de 2030 (PNEC): o último valor oficial (Eurostat, com a hídrica e a eólica de um ano médio), a
+        // estimativa própria na mesma conta (do ano em curso a partir de outubro; antes, a do ano anterior) e,
+        // desde 1 de janeiro, a conta do abastecimento da REN, que não normaliza
+        const m = p.meta_2030;
+        let meta = '';
+        if (m && m.oficial && !vazio(m.oficial.pct) && !vazio(m.meta_pct)) {
+            const of = m.oficial;
+            meta = `<p class="sub-cartao">🎯 A caminho da meta de 2030</p>`
+                + `<div class="barra-meta" role="img" aria-label="Eletricidade renovável em ${of.ano}: ${fmtPct(of.pct)}; meta para 2030: ${fmt(m.meta_pct, 0)}%">`
+                + `<span class="cor-renov" style="width:${Math.min(100, Math.max(0, of.pct)).toFixed(1)}%"></span><i style="left:${Math.min(100, m.meta_pct)}%"></i></div>`
+                + `<p class="linha-info">Na conta da meta do PNEC 2030, que usa a hídrica e a eólica de um ano médio, a eletricidade renovável ficou em <strong>${fmtPct(of.pct)}</strong> em ${of.ano}${of.provisorio ? ' (provisório)' : ''}${vazio(of.previsto_pct) ? '' : `, quando o plano previa ${fmt(of.previsto_pct, 0)}%`}; a meta para 2030 é <strong>${fmt(m.meta_pct, 0)}%</strong>.`
+                + (m.estimativa && !vazio(m.estimativa.pct) ? (m.estimativa.ano_completo
+                    ? ` Para ${m.estimativa.ano}, a estimativa própria nessa conta dá <strong>${fmtPct(m.estimativa.pct)}</strong> (o valor oficial sai no ano seguinte).`
+                    : ` Este ano, até ${diaMes(m.estimativa.ate)}, a estimativa própria nessa conta dá <strong>${fmtPct(m.estimativa.pct)}</strong>.`) : '')
+                + (vazio(m.renovavel_pct) ? '' : ` Desde 1 de janeiro, sem essa correção, as renováveis abasteceram <strong>${fmtPct(m.renovavel_pct)}</strong> do consumo`
+                    + (vazio(m.ano_anterior_pct) ? '' : ` (${fmtPct(m.ano_anterior_pct)} no mesmo período de ${m.ano - 1})`) + '.')
+                + '</p>';
+        }
         el.innerHTML = `<div class="kpis">${k}</div>${barra}${legenda}`
             + (vazio(sal) ? '' : `<p class="linha-info">${sal >= 0 ? 'Importação líquida' : 'Exportação líquida'} (de e para Espanha): <strong>${fmt(Math.abs(sal), 1)} GWh</strong>.</p>`)
-            + origem
+            + origem + meta
             + `<p class="nota-cartao">Pico de consumo: ${fmt(p.pico_mw / 1000, 2)} GW às ${esc(p.pico_hora || '')}. O que foi produzido em Portugal, fonte a fonte, está no bloco Produção.</p>`
-            + ligacoes([['balanco-omie', 'Balanço Energético Diário'], ['balanco-historico', 'Balanço mês a mês']]);
+            + ligacoes([['balanco-omie', 'Balanço Energético Diário'], ['balanco-historico', 'Balanço mês a mês'], ['meta-2030', 'Meta 2030']]);
     }
 
     // ==================================================================

@@ -519,6 +519,7 @@
             <a href="#kpis" class="mini-nav-chip">💰 KPIs</a>
             <a href="#evolucao-section" class="mini-nav-chip">📈 Evolução</a>
             <a href="#renovaveis-section" class="mini-nav-chip">🌱 Renováveis</a>
+            <a href="#meta2030-section" class="mini-nav-chip">🎯 Meta 2030</a>
             <a href="#heatmap-section" class="mini-nav-chip" id="chip-heatmap" hidden>📅 Calendário</a>
             <a href="#saldo-section" class="mini-nav-chip">🔄 Saldo</a>
             <a href="#dependencia-section" class="mini-nav-chip">📥 Dependência</a>
@@ -557,6 +558,14 @@
         <h2>% Renováveis — evolução diária</h2>
         <div id="grafico-renovaveis" class="grafico-container"></div>
         <p class="export-credit" id="credito-renovaveis"></p>
+    </div>
+
+    <div class="grafico-wrapper" id="meta2030-section" style="display: none;">
+        <h2>🎯 A caminho da meta de 2030</h2>
+        <p class="secao-sub">A meta do PNEC 2030 é que 93% da eletricidade consumida seja renovável em 2030. As colunas são o valor oficial de cada ano (Eurostat), na conta da meta, que usa a hídrica e a eólica de um ano médio; a linha é a conta da REN, como o quadro «Renováveis no consumo», com a chuva e o vento reais; o ponto azul é a estimativa própria na conta da meta, para o ano que o Eurostat ainda não publicou (a do ano em curso a partir de outubro).</p>
+        <div id="meta2030-kpis" class="dep-kpis"></div>
+        <div id="grafico-meta2030" class="grafico-container"></div>
+        <p class="export-credit">Todas as metas (toda a energia, solar, eólica) e Portugal na Europa: <a href="meta-2030">Meta 2030</a> · dados: <a href="https://dados.tiagofelicia.pt/data/renovaveis/">quota_renovaveis.csv</a></p>
     </div>
 
     <div class="grafico-wrapper" id="heatmap-section" style="display: none;">
@@ -726,6 +735,14 @@
             <div class="faq-content">
                 <p>De Espanha, a única ligação de Portugal à rede europeia. Mas o que sai de Espanha em cada hora leva a mistura do que lá se produziu nessa hora (eólica, solar, hídrica, nuclear, gás…) e do que entrou de França, com a mistura francesa, quase toda nuclear. A secção <strong>De onde vem a eletricidade importada</strong> reparte assim o saldo importador da REN, quarto de hora a quarto de hora, com a produção de Espanha e de França hora a hora publicada na ENTSO-E (desde 2015). A bombagem e as baterias ficam de fora dos dois lados, como nos balanços da REN.</p>
                 <p>Com essa origem calculam-se também as <strong>renováveis no consumo</strong>, contando com o que se importou (e tirando o que se exportou, que leva a mistura portuguesa), e a <strong>intensidade carbónica do consumo</strong>, a linha ao lado da da produção. A origem de cada dia chega na manhã seguinte.</p>
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary><strong>Qual é a meta para 2030 e onde está Portugal?</strong></summary>
+            <div class="faq-content">
+                <p>O Plano Nacional de Energia e Clima (<strong>PNEC 2030</strong>) quer que <strong>93%</strong> da eletricidade consumida em Portugal seja renovável em 2030. A secção <strong>A caminho da meta de 2030</strong> mostra o valor oficial de cada ano, do Eurostat, na conta da meta: a hídrica e a eólica entram com a produção de um ano médio, e a base é o consumo com as importações. O Eurostat publica um ano no início do seguinte.</p>
+                <p>A linha é a conta da REN, a do quadro <strong>Renováveis no consumo</strong>, com a produção real: sobe e desce com a chuva e o vento, e vai até ao ano em curso. O ponto azul é uma <strong>estimativa própria</strong> na conta da meta, feita com os dados da REN, para o ano que o Eurostat ainda não publicou: de 2014 a 2025 falhou o valor oficial em 0,7 pontos, em média, e só aparece para o ano em curso a partir de outubro. As outras metas (toda a energia, solar, eólica) e a comparação com a Europa estão na página <a href="meta-2030">Meta 2030</a>.</p>
             </div>
         </details>
 
@@ -2596,6 +2613,131 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // --- A caminho da meta de 2030 (PNEC) ---
+    // O valor oficial de cada ano (Eurostat, quota_renovaveis.csv, na conta da Diretiva das Renováveis: hídrica e eólica
+    // normalizadas, sobre o consumo bruto com as importações), a conta da REN por ano (producao_anual.csv: renovável ÷
+    // (renovável + não renovável + saldo importador), como o quadro «Renováveis no consumo») e a meta (metas_pnec2030.json).
+    // Não depende do período, menos o quadro do período escolhido. Pedido uma vez.
+    const META_ANO = 2030;
+    let _metaDados = null;
+    function carregarMeta2030() {
+        if (!_metaDados) {
+            const txt = u => fetchDados(u).then(r => r.ok ? r.text() : Promise.reject(new Error(u + ': ' + r.status)));
+            _metaDados = Promise.all([txt('renovaveis/quota_renovaveis.csv'), txt('agregados/producao_anual.csv'), txt('renovaveis/metas_pnec2030.json'),
+                                      txt('renovaveis/estimativa_eletricidade.csv').catch(e => { console.warn('Estimativa da meta indisponível:', e); return null; })])
+                .then(([tq, tr, tm, te]) => {
+                    const n = v => { const x = parseFloat(v); return isNaN(x) ? null : x; };
+                    const oficial = {}, ue = {}, ren = {};
+                    parseCSV(tq).forEach(d => {
+                        const v = n(d.eletricidade);
+                        if (v === null) return;
+                        if (d.pais === 'PT') oficial[+d.ano] = { v, p: /p/.test(d.estado || '') };
+                        else if (d.pais === 'EU27_2020') ue[+d.ano] = v;
+                    });
+                    parseCSV(tr).forEach(d => {
+                        const r = n(d.renovavel_gwh), base = (r || 0) + (n(d.gas_natural_gwh) || 0) + (n(d.carvao_gwh) || 0)
+                            + (n(d.outra_termica_gwh) || 0) + (n(d.saldo_importador_gwh) || 0);
+                        if (r === null || !(base > 0)) return;
+                        const ano = +d.ano, dias = n(d.dias), total = (ano % 4 === 0 && (ano % 100 !== 0 || ano % 400 === 0)) ? 366 : 365;
+                        ren[ano] = { v: r / base * 100, parcial: dias < total, ate: new Date(Date.UTC(ano, 0, dias)).toISOString().slice(0, 10) };
+                    });
+                    const metas = JSON.parse(tm).metas || [];
+                    const m = metas.find(x => x.id === 'renovaveis_eletricidade');
+                    if (!Object.keys(oficial).length || !m) throw new Error('sem a quota de Portugal ou sem a meta');
+                    // A estimativa própria na conta da meta: a do ano em curso quando já é fiável (até 30/09 ou mais);
+                    // senão, a do ano anterior completo, enquanto não há o oficial
+                    let est = null;
+                    if (te) {
+                        const E = {};
+                        parseCSV(te).forEach(d => { E[+d.ano] = { ano: +d.ano, ate: d.ate, completo: d.ano_completo === '1', fiavel: d.fiavel === '1', v: n(d.estimativa) }; });
+                        const anosE = Object.keys(E).map(Number).sort((a, b) => a - b), ultE = anosE[anosE.length - 1];
+                        if (ultE && E[ultE].fiavel && E[ultE].v !== null) est = E[ultE];
+                        else if (ultE && E[ultE - 1] && !(ultE - 1 in oficial) && E[ultE - 1].v !== null) est = E[ultE - 1];
+                    }
+                    return { oficial, ue, ren, meta: m.meta_2030, traj: m.trajetoria || {}, est };
+                })
+                .catch(e => { console.warn('Meta 2030 indisponível:', e); _metaDados = null; return null; });
+        }
+        return _metaDados;
+    }
+    function renderMeta2030(seq, pctPeriodo) {
+        const sec = document.getElementById('meta2030-section');
+        carregarMeta2030().then(D => {
+            if (seq !== _aplicarSeq) return;
+            if (!D) { sec.style.display = 'none'; return; }
+            sec.style.display = '';
+            const pct = v => formatarPT(v, 1) + '%';
+            const card = (label, valor, sub) => `<div class="kpi-card"><div class="kpi-label">${label}</div><div class="kpi-value">${valor}</div><div class="kpi-sub">${sub}</div></div>`;
+            const anos = Object.keys(D.oficial).map(Number).sort((a, b) => a - b);
+            const ult = anos[anos.length - 1], o = D.oficial[ult], falta = D.meta - o.v;
+            const anosRen = Object.keys(D.ren).map(Number).sort((a, b) => a - b);
+            const rAtual = D.ren[anosRen[anosRen.length - 1]];
+            const fmtD = iso => new Date(iso + 'T00:00:00').toLocaleDateString('pt-PT');
+            let html = card(`⚡ Oficial ${ult}`, pct(o.v), `eletricidade renovável, na conta da meta${o.p ? ' (provisório)' : ''}`
+                    + (D.traj[ult] !== undefined ? ` · o PNEC previa ${formatarPT(D.traj[ult], 0)}%` : ''))
+                + card(`🎯 Meta ${META_ANO}`, formatarPT(D.meta, 0) + '%', falta > 0
+                    ? `faltam ${formatarPT(falta, 1)} pontos: ${formatarPT(falta / (META_ANO - ult), 1)} por ano`
+                    : 'já atingida');
+            const est = D.est;
+            if (est)
+                html += card(`🔎 ${est.ano}, estimativa própria`, pct(est.v), est.completo ? 'na conta da meta; o oficial sai no ano seguinte'
+                    : `na conta da meta, de 1/1 a ${fmtD(est.ate).slice(0, 5)}`);
+            if (rAtual && rAtual.parcial)
+                html += card(`📅 ${anosRen[anosRen.length - 1]}, na conta da REN`, pct(rAtual.v), `de 1/1 a ${fmtD(rAtual.ate).slice(0, 5)}, sem normalização`
+                    + (est && est.ano === anosRen[anosRen.length - 1] ? '' : ' · a estimativa na conta da meta aparece a partir de outubro'));
+            // O período escolhido (sem repetir o quadro do ano em curso, quando é o mesmo)
+            if (pctPeriodo !== null && pctPeriodo !== undefined && isFinite(pctPeriodo) && !(rAtual && rAtual.parcial && Math.abs(pctPeriodo - rAtual.v) < 0.05))
+                html += card('🌱 Período escolhido', pct(pctPeriodo), 'renováveis no consumo, na conta da REN');
+            document.getElementById('meta2030-kpis').innerHTML = html;
+
+            const t = temaCores(), dk = darkActivo();
+            const COR_RENOV = '#6aa84f', COR_REN = dk ? '#fb923c' : '#c2410c', COR_UE = dk ? '#cbd5e1' : '#475569', COR_META = dk ? '#f87171' : '#dc2626';
+            Highcharts.chart('grafico-meta2030', {
+                chart: { type: 'column', backgroundColor: 'transparent', height: 340 },
+                title: { text: 'Eletricidade renovável, por ano', style: { color: t.txt, fontSize: '0.95em', fontWeight: '600' } },
+                subtitle: { text: 'Eurostat · REN · PNEC 2030', style: { color: t.sub, fontSize: '0.8em' } },
+                credits: { enabled: false },
+                xAxis: { min: anos[0] - 0.5, max: META_ANO + 0.5, tickInterval: 2, labels: { style: { color: t.sub } }, lineColor: t.grid, tickColor: t.grid,
+                         plotBands: [{ from: ult + 0.5, to: META_ANO + 0.5, color: dk ? 'rgba(148,163,184,0.08)' : 'rgba(148,163,184,0.12)' }] },
+                yAxis: { min: 0, max: 100, tickInterval: 20, title: { text: '% de renováveis', style: { color: t.sub } },
+                         labels: { format: '{value}%', style: { color: t.sub } }, gridLineColor: t.grid },
+                legend: { itemStyle: { color: t.txt } },
+                tooltip: { formatter: function () {
+                    const pt = this.point;
+                    if (pt.trajetoria) return `<b>${pt.x}</b><br/>Previsto no PNEC 2030: <b>${formatarPT(pt.y, 0)}%</b>`;
+                    if (pt.estimativa) return `<b>${pt.parcial ? `de 1/1 a ${fmtD(pt.ate).slice(0, 5)}/${pt.x}` : pt.x}</b><br/>Estimativa própria, na conta da meta: <b>${pct(pt.y)}</b>`;
+                    if (this.series.type === 'scatter') return `<b>Meta para ${META_ANO}</b>: ${formatarPT(pt.y, 0)}%`;
+                    const quando = pt.parcial ? `de 1/1 a ${fmtD(pt.ate).slice(0, 5)}/${pt.x}` : pt.x;
+                    return `<b>${quando}</b><br/>${this.series.name}: <b>${pct(pt.y)}</b>${pt.provisorio ? ' (provisório)' : ''}`;
+                } },
+                plotOptions: { column: { borderWidth: 0, pointPadding: 0.05, groupPadding: 0.05 } },
+                exporting: { enabled: true },
+                series: [
+                    { type: 'column', name: 'Oficial (Eurostat)', color: COR_RENOV, zIndex: 1,
+                      data: anos.map(a => ({ x: a, y: D.oficial[a].v, opacity: D.oficial[a].p ? 0.6 : 1, provisorio: D.oficial[a].p })) },
+                    { type: 'line', name: 'Conta da REN (sem normalização)', color: COR_REN, lineWidth: 2, zIndex: 3, marker: { enabled: true, radius: 3, symbol: 'circle' },
+                      data: anosRen.map(a => ({ x: a, y: D.ren[a].v, parcial: D.ren[a].parcial, ate: D.ren[a].ate,
+                          marker: D.ren[a].parcial ? { fillColor: dk ? '#1e293b' : '#fff', lineColor: COR_REN, lineWidth: 2, radius: 4 } : undefined })) },
+                    { type: 'line', name: 'União Europeia', color: COR_UE, lineWidth: 1.5, dashStyle: 'ShortDash', zIndex: 2, marker: { enabled: false },
+                      data: Object.keys(D.ue).map(Number).sort((a, b) => a - b).map(a => [a, D.ue[a]]) },
+                    { type: 'scatter', name: 'Estimativa própria (conta da meta)', color: dk ? '#93c5fd' : '#1e3a8a', zIndex: 6, showInLegend: !!D.est,
+                      marker: { symbol: 'circle', radius: 6, lineColor: dk ? '#1e293b' : '#fff', lineWidth: 1 },
+                      data: D.est ? [{ x: D.est.ano, y: D.est.v, parcial: !D.est.completo, ate: D.est.ate, estimativa: true }] : [] },
+                    { type: 'line', name: 'Trajetória do PNEC', color: COR_META, lineWidth: 1.5, dashStyle: 'Dot', zIndex: 4,
+                      marker: { enabled: true, symbol: 'circle', radius: 4, fillColor: dk ? '#1e293b' : '#fff', lineColor: COR_META, lineWidth: 2 },
+                      data: Object.keys(D.traj).map(Number).filter(a => a < META_ANO).sort((a, b) => a - b).map(a => ({ x: a, y: D.traj[a], trajetoria: true })) },
+                    { type: 'line', name: 'O caminho que falta', color: COR_META, lineWidth: 2, dashStyle: 'Dash', zIndex: 4, enableMouseTracking: false,
+                      marker: { enabled: false }, data: [[ult, o.v], [META_ANO, D.meta]] },
+                    { type: 'scatter', name: `Meta para ${META_ANO} (PNEC)`, color: COR_META, zIndex: 5,
+                      marker: { symbol: 'diamond', radius: 8 },
+                      dataLabels: { enabled: true, format: `Meta: ${formatarPT(D.meta, 0)}%`, style: { color: t.txt, textOutline: 'none', fontWeight: '600' },
+                                    align: 'right', verticalAlign: 'middle', x: -12, y: 0 },
+                      data: [[META_ANO, D.meta]] }
+                ]
+            });
+        });
+    }
+
     // --- Intensidade carbónica da produção nacional (ciclo de vida) ---
     // Do intensidade_diaria.csv do dados-energia: por dia desde 2010, a intensidade (g CO₂eq/kWh), as emissões (kt) e a
     // produção (GWh), com os fatores medianos de ciclo de vida do IPCC (AR5) para cada fonte nacional. A média de um período
@@ -3891,6 +4033,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('grafico-dependencia').innerHTML = '';
                 document.getElementById('origem-kpis').innerHTML = '';
                 document.getElementById('grafico-origem').innerHTML = '';
+                document.getElementById('meta2030-section').style.display = 'none';
                 document.getElementById('residual-resumo').innerHTML = '';
                 document.getElementById('grafico-residual').innerHTML = '';
                 document.getElementById('grafico-diasemana').innerHTML = '';
@@ -3921,6 +4064,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 renderResidual(dataInicio, dataFim);
                 renderIntensidade(dataInicio, dataFim, seq);
                 renderOrigem(dataInicio, dataFim, seq);
+                renderMeta2030(seq, kpis.percRenovConsumo);
             }, 0));
             renderDiaSemana(series);
             // Mix: contexto + render (Produção/Consumo respeitando _mixView)
