@@ -274,6 +274,10 @@
         [data-theme="dark"] .yoy-deltas .yoy-flat { color: #94a3b8; }
         .historia-dia { font-size: 0.78em; text-align: center; margin: -4px 0 8px 0; color: #475569; }
         [data-theme="dark"] .historia-dia { color: #cbd5e1; }
+        /* Novos máximos e mínimos quarto-horários (cartão de Portugal) */
+        .extremos-pt { font-size: 0.8em; color: #334155; margin: 8px 0 0 0; line-height: 1.5; }
+        .extremos-pt p { margin: 2px 0; }
+        [data-theme="dark"] .extremos-pt { color: #e2e8f0; }
 
         /* ===== Top Horas (mais baratas / mais caras) ===== */
         #top-horas-section { width: 95%; max-width: 1200px; margin: 20px auto; }
@@ -484,6 +488,14 @@
         },
         {
           "@type": "Question",
+          "name": "O que significa «o preço mais alto desde…» no cartão de Portugal?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Quando o quarto de hora mais caro (ou mais barato) do dia mostrado é um preço que não se via há 30 dias ou mais, o cartão de Portugal di-lo, com a data da última vez que houve um preço tão alto (ou tão baixo), e o gráfico marca esse quarto de hora: um triângulo vermelho no máximo e um verde no mínimo. A comparação é com todos os dias desde 2010; até 30/09/2025 o mercado era horário, e aí cada hora conta como os seus quartos de hora. Os novos máximos e mínimos também aparecem no Resumo do dia."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Como interagir com o gráfico, tabela e atalhos de teclado?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -519,11 +531,11 @@
 
         <div class="fuso-toggle" role="group" aria-label="Fuso horário de visualização">
             <span class="fuso-label">Fuso:</span>
-            <button type="button" class="fuso-btn active" data-fuso="pt" title="Ver dados em hora de Portugal Continental">🇵🇹 Hora PT</button>
-            <button type="button" class="fuso-btn" data-fuso="cet" title="Ver dados em hora CET (hora de mercado / Espanha)">🇪🇺 Hora CET (mercado)</button>
+            <button type="button" class="fuso-btn active" data-fuso="pt" data-bp-curto="PT" title="Ver dados em hora de Portugal Continental">🇵🇹 Hora PT</button>
+            <button type="button" class="fuso-btn" data-fuso="cet" data-bp-curto="CET" title="Ver dados em hora CET (hora de mercado / Espanha)">🇪🇺 Hora CET (mercado)</button>
         </div>
 
-        <div class="date-selector">
+        <div class="date-selector" data-barra-periodo data-bp-rotulo="#seletor-data" data-bp-ant="#btn-prev" data-bp-seg="#btn-next" data-bp-hoje='.date-preset-btn[data-preset="hoje"]' data-bp-alternar=".fuso-btn">
             <label for="seletor-data">Selecione o dia:</label>
             <div class="date-nav-wrapper">
                 <button type="button" class="btn-nav" id="btn-prev" title="Dia anterior (tecla ←)" aria-label="Dia anterior">&#10094;</button>
@@ -544,7 +556,7 @@
 
     <div class="dashboard-grid">
          <div class="coluna">
-            <div class="card card-principal card-portugal"> <h3 class="card-title-media-pt">Portugal - Simples</h3> <div class="valor-principal" id="media-pt" aria-label="Preço médio Portugal">--,-- €</div> <div class="yoy-deltas" id="yoy-pt-deltas"></div> <div class="historia-dia" id="historia-pt" hidden></div> <div class="futuros-info" id="futuros-container-pt"> Futuro do dia: <strong id="futuros-anterior-pt">--,-- €</strong> em <strong id="futuros-pt-data">--/--/----</strong> </div> <div class="data-item"><span class="label">Máximo quarto-horário PT</span><span class="valor" id="max-pt">--,-- €</span></div> <div class="data-item"><span class="label">Mínimo quarto-horário PT</span><span class="valor" id="min-pt">--,-- €</span></div> <div class="data-item linha-extra" id="linha-neg-pt" hidden><span class="label">Quartos-horários com preço ≤ 0</span><span class="valor" id="neg-pt">--</span></div> </div>
+            <div class="card card-principal card-portugal"> <h3 class="card-title-media-pt">Portugal - Simples</h3> <div class="valor-principal" id="media-pt" aria-label="Preço médio Portugal">--,-- €</div> <div class="yoy-deltas" id="yoy-pt-deltas"></div> <div class="historia-dia" id="historia-pt" hidden></div> <div class="futuros-info" id="futuros-container-pt"> Futuro do dia: <strong id="futuros-anterior-pt">--,-- €</strong> em <strong id="futuros-pt-data">--/--/----</strong> </div> <div class="data-item"><span class="label">Máximo quarto-horário PT</span><span class="valor" id="max-pt">--,-- €</span></div> <div class="data-item"><span class="label">Mínimo quarto-horário PT</span><span class="valor" id="min-pt">--,-- €</span></div> <div class="data-item linha-extra" id="linha-neg-pt" hidden><span class="label">Quartos-horários com preço ≤ 0</span><span class="valor" id="neg-pt">--</span></div> <div class="extremos-pt" id="extremos-pt" hidden></div> </div>
              <div class="card card-principal card-espanha"> <h3 class="card-title-media-es">Espanha <small id="lbl-24h-es">(às 24h de ES)</small></h3> <div class="valor-principal" id="media-es" aria-label="Preço médio Espanha">--,-- €</div> <div class="yoy-deltas" id="yoy-es-deltas"></div> <div class="futuros-info" id="futuros-container-es"> Futuro do dia: <strong id="futuros-anterior-es">--,-- €</strong> em <strong id="futuros-es-data">--/--/----</strong> </div> <div class="data-item"><span class="label">Máximo quarto-horário ES</span><span class="valor" id="max-es">--,-- €</span></div> <div class="data-item"><span class="label">Mínimo quarto-horário ES</span><span class="valor" id="min-es">--,-- €</span></div> </div>
              <div class="split-pt-es" title="Market splitting: quartos-horários do dia mostrado em que Portugal e Espanha tiveram preços diferentes"><span class="label">Quartos-horários com PT ≠ ES</span><span class="valor" id="split-pt-es">--</span></div>
              <div class="card card-futuros"> <h3 class="card-title-futuros">Futuros Diários OMIP (PT)</h3> <ul> <li id="futuro-1-item" style="display: none;"> <span id="futuros-1-label"></span> <strong id="futuros-1-valor"></strong> </li> <li id="futuro-2-item" style="display: none;"> <span id="futuros-2-label"></span> <strong id="futuros-2-valor"></strong> </li> <li id="futuro-3-item" style="display: none;"> <span id="futuros-3-label"></span> <strong id="futuros-3-valor"></strong> </li> </ul> </div>
@@ -732,6 +744,13 @@
                         <li><strong>Quartos-horários com preço ≤ 0</strong> (cartão de Portugal, só nos dias em que acontece) — quantos quartos de hora tiveram preço zero ou negativo, e entre que horas.</li>
                     </ul>
                     <p>Para períodos mais longos, o <a href="/omie">histórico OMIE</a> tem o gráfico do Spread PT-ES.</p>
+                </div>
+            </details>
+
+            <details class="faq-item">
+                <summary><strong>O que significa «o preço mais alto desde…» no cartão de Portugal?</strong></summary>
+                <div class="faq-content">
+                    <p>Quando o quarto de hora mais caro (ou mais barato) do dia mostrado é um preço que não se via há 30 dias ou mais, o cartão de Portugal di-lo, com a data da última vez que houve um preço tão alto (ou tão baixo), e o gráfico marca esse quarto de hora: um triângulo vermelho no máximo e um verde no mínimo. A comparação é com todos os dias desde 2010; até 30/09/2025 o mercado era horário, e aí cada hora conta como os seus quartos de hora. Os novos máximos e mínimos também aparecem no <a href="/resumo-do-dia">Resumo do dia</a>.</p>
                 </div>
             </details>
 
@@ -1118,6 +1137,28 @@ document.addEventListener('DOMContentLoaded', function() {
         renderYoyDeltas('yoy-pt-deltas', mediaPTAtual, mediaPTOntem, mediaPTSemAnt, notaRefPT);
         renderYoyDeltas('yoy-es-deltas', mediaESAtual, mediaESOntem, mediaESSemAnt);
         renderHistoriaPreco(dataSelecionada, mediaPTAtual, emCET);
+
+        // Novos máximos e mínimos quarto-horários: o quarto de hora mais caro e o mais barato do dia mostrado
+        // (só nos dias com preço real) e, para os dias recentes que os agregados ainda não têm, os extremos
+        // de cada um a partir dos dados da página
+        {
+            const isoDe = csv => `${csv.slice(6, 10)}-${csv.slice(3, 5)}-${csv.slice(0, 2)}`;
+            const diaReal = !!dataOMIE && dataSelecionada <= isoDe(dataOMIE);
+            const linhaDe = v => dadosViewReais.find(d => d.preco_pt === v);
+            const rMax = maxPTVal !== null ? linhaDe(maxPTVal) : null, rMin = minPTVal !== null ? linhaDe(minPTVal) : null;
+            const ext = (diaReal && rMax && rMin && rMax.data_utc && rMin.data_utc)
+                ? { max: { v: maxPTVal, utc: rMax.data_utc, hora: maxPTHora }, min: { v: minPTVal, utc: rMin.data_utc, hora: minPTHora } } : null;
+            const recentes = new Map();
+            if (ext) for (let k = 1; k <= 10; k++) {
+                const t = new Date(dataSelecionada + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - k);
+                const iso = t.toISOString().slice(0, 10), linhas = fetchDia(`${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`, t.getUTCFullYear())
+                    .filter(d => d.preco_pt !== null && !isNaN(d.preco_pt) && d.data_utc);
+                if (!linhas.length) continue;
+                const mx = linhas.reduce((a, b) => b.preco_pt > a.preco_pt ? b : a), mn = linhas.reduce((a, b) => b.preco_pt < a.preco_pt ? b : a);
+                recentes.set(iso, [mx.preco_pt, mx.data_utc, mn.preco_pt, mn.data_utc]);
+            }
+            renderExtremosPT(dataSelecionada, `${dataFormatadaCSV}|${emCET}`, ext, recentes, sufixoFusoHora);
+        }
         renderPrevisao(dataSelecionada);
 
         // === Top 3 horas mais baratas / caras (usa a vista ativa) ===
@@ -1448,6 +1489,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 ]
             });
                         
+            marcarExtremosGrafico(chart);
+
             // Lógica para mostrar o tooltip no carregamento
             if (isHoje) {
                 // 1. Calcular o índice do quarto-hora (0-95; 92 ou 100 nos dias de mudança de hora)
@@ -1521,6 +1564,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // 3 mais baixos para essa data (com pelo menos 5 anos). Em hora CET a média é a de outra janela de 24 h,
     // por isso não se compara.
     let _mediasDiariasPT = null;
+    let _extremosDiariosPT = null;   // dia → [máx, data_utc do máx, mín, data_utc do mín], do mesmo ficheiro
     let _isoHistoria = null;   // dia pedido por último: as respostas de outro dia são ignoradas
     function carregarMediasDiariasPT() {
         if (!_mediasDiariasPT) {
@@ -1530,18 +1574,87 @@ document.addEventListener('DOMContentLoaded', function() {
                     const linhas = t.replace(/^\uFEFF/, '').trim().split('\n');
                     const cab = linhas.shift().split(',').map(c => c.trim());
                     const iIso = cab.indexOf('data_iso'), iMedia = cab.indexOf('pt_medio');
-                    const m = new Map();
+                    const iMax = cab.indexOf('pt_max'), iMaxU = cab.indexOf('pt_max_utc'), iMin = cab.indexOf('pt_min'), iMinU = cab.indexOf('pt_min_utc');
+                    const m = new Map(), ext = new Map();
                     for (const l of linhas) {
                         const c = l.split(',');
                         const v = parseFloat(c[iMedia]);
                         if (c[iIso] && !isNaN(v)) m.set(c[iIso].trim(), v);
+                        const mx = parseFloat(c[iMax]), mn = parseFloat(c[iMin]);
+                        if (c[iIso] && !isNaN(mx) && !isNaN(mn)) ext.set(c[iIso].trim(), [mx, (c[iMaxU] || '').trim(), mn, (c[iMinU] || '').trim()]);
                     }
+                    _extremosDiariosPT = ext;
                     return m;
                 })
                 .catch(e => { console.warn('Médias diárias indisponíveis:', e); _mediasDiariasPT = null; return null; });
         }
         return _mediasDiariasPT;
     }
+    // === Novos máximos e mínimos quarto-horários (Portugal) ===
+    // O quarto de hora mais caro (ou mais barato) do dia mostrado, comparado com todos os dias anteriores desde
+    // 2010 (agregados/omie_diario.csv, o mesmo ficheiro das médias; os dias recentes que os agregados ainda não têm
+    // vêm dos dados da página). Só aparece quando passaram 30 dias ou mais desde um preço tão alto (ou tão baixo).
+    // A procura começa no próprio dia (em hora CET o dia de mercado começa na véspera) e salta o mesmo quarto de
+    // hora. Até 30/09/2025 o mercado era horário: aí cada hora conta como os seus quartos de hora.
+    const LIMIAR_EXTREMO_DIAS = 30;
+    let _chaveExtremos = null, _extremosGrafico = null;
+    function renderExtremosPT(iso, chave, ext, recentes, sufixoHora) {
+        const el = document.getElementById('extremos-pt');
+        if (!el) return;
+        el.hidden = true;
+        el.innerHTML = '';
+        _chaveExtremos = chave;
+        _extremosGrafico = null;
+        if (!ext) return;
+        carregarMediasDiariasPT().then(() => {
+            const hist = _extremosDiariosPT;
+            if (!hist || _chaveExtremos !== chave) return;
+            const anterior = d => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); };
+            const fmtV = v => v.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €/MWh';
+            const fmtD = d => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+            const linhas = [], marcar = {};
+            [['max', 1, '🔺', 'Máximo', 'mais alto'], ['min', -1, '🔻', 'Mínimo', 'mais baixo']].forEach(([tipo, sinal, icone, nome, adj]) => {
+                const x = ext[tipo];
+                let d = iso, desde = null;
+                while (d >= '2010-01-01') {
+                    const s = recentes.get(d) || hist.get(d);
+                    if (s) {
+                        const v = tipo === 'max' ? s[0] : s[2], utc = tipo === 'max' ? s[1] : s[3];
+                        if (utc !== x.utc && sinal * v >= sinal * x.v) { desde = d; break; }
+                    }
+                    d = anterior(d);
+                }
+                const dias = desde ? Math.round((Date.parse(iso) - Date.parse(desde)) / 864e5) : null;
+                if (desde ? dias < LIMIAR_EXTREMO_DIAS : iso < '2011-01-01') return;
+                linhas.push(`<p>${icone} ${nome} de <strong>${fmtV(x.v)}</strong> às ${x.hora}${sufixoHora}: o preço ${adj} `
+                    + (desde ? `desde ${fmtD(desde)} (há ${dias.toLocaleString('pt-PT')} dias)` : 'desde que há registos (2010)') + '.</p>');
+                marcar[tipo] = x.utc;
+            });
+            if (!linhas.length) return;
+            el.innerHTML = linhas.join('');
+            el.hidden = false;
+            _extremosGrafico = { chave, utcs: marcar };
+            marcarExtremosGrafico();
+        });
+    }
+    // Marca no gráfico os quartos de hora dos novos máximos e mínimos (triângulo nas linhas, cor nas barras)
+    function marcarExtremosGrafico(chart) {
+        const m = _extremosGrafico;
+        if (!m || !ultimosArgsGrafico || `${ultimosArgsGrafico[2]}|${ultimosArgsGrafico[8]}` !== m.chave) return;
+        chart = chart || (Highcharts.charts || []).find(c => c && c.renderTo && c.renderTo.id === 'grafico-container');
+        const serie = chart && chart.series && chart.series[1];
+        if (!serie) return;
+        const linhas = ultimosArgsGrafico[0];
+        Object.entries(m.utcs).forEach(([tipo, utc]) => {
+            const p = serie.points[linhas.findIndex(d => d.data_utc === utc)];
+            if (!p) return;
+            const cor = tipo === 'max' ? '#dc2626' : '#16a34a';
+            p.update(tipoGrafico === 'column' ? { color: cor }
+                : { marker: { enabled: true, radius: 6, symbol: tipo === 'max' ? 'triangle' : 'triangle-down', fillColor: cor, lineColor: '#ffffff', lineWidth: 1 } }, false);
+        });
+        chart.redraw();
+    }
+
     function renderHistoriaPreco(iso, media, emCET) {
         const el = document.getElementById('historia-pt');
         if (!el) return;
@@ -2142,6 +2255,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
+<script src="/barra-periodo.js" defer></script>
 <script src="script.js"></script>
 <script src="cookie-consent.js"></script>
 </body>

@@ -522,6 +522,7 @@
             <a href="#heatmap-section" class="mini-nav-chip" id="chip-heatmap" hidden>📅 Calendário</a>
             <a href="#saldo-section" class="mini-nav-chip">🔄 Saldo</a>
             <a href="#dependencia-section" class="mini-nav-chip">📥 Dependência</a>
+            <a href="#origem-section" class="mini-nav-chip">🔌 Origem</a>
             <a href="#residual-section" class="mini-nav-chip">📉 Procura residual</a>
             <a href="#intensidade-section" class="mini-nav-chip">🌍 CO₂</a>
             <a href="#diasemana-section" class="mini-nav-chip" id="chip-diasemana" hidden>📊 Semana</a>
@@ -584,6 +585,14 @@
         <p class="export-credit" id="credito-dependencia"></p>
     </div>
 
+    <div class="grafico-wrapper" id="origem-section">
+        <h2>De onde vem a eletricidade importada</h2>
+        <p class="secao-sub">Portugal só está ligado à rede europeia através de Espanha. Em cada hora, o que sai de Espanha leva a mistura do que lá se produziu e do que entrou de França, com a mistura francesa (dados da ENTSO-E, desde 2015); a bombagem e as baterias ficam de fora, como nos balanços da REN. A quantidade é o saldo importador da REN, só nos quartos de hora em que Portugal importou. <span id="origem-ate"></span></p>
+        <div id="origem-kpis" class="dep-kpis"></div>
+        <div id="grafico-origem" class="grafico-container"></div>
+        <p class="export-credit">Por dia, mês e ano desde 2015: <a href="https://dados.tiagofelicia.pt/data/emissoes/origem_importacoes_diaria.csv">origem_importacoes_diaria.csv</a></p>
+    </div>
+
     <div class="grafico-wrapper" id="residual-section">
         <h2>Preço OMIE PT vs procura residual</h2>
         <p class="secao-sub">A procura residual é o consumo menos a produção eólica e solar: o que as outras centrais e a importação têm de cobrir. <span id="residual-unidade"></span></p>
@@ -593,8 +602,8 @@
     </div>
 
     <div class="grafico-wrapper" id="intensidade-section">
-        <h2>Intensidade carbónica da produção</h2>
-        <p class="secao-sub">Gramas de CO₂ equivalente por kWh produzido em Portugal, em ciclo de vida: contam a construção, o combustível, a operação e o desmantelamento das centrais (fatores medianos do IPCC, 5.º relatório). Só a produção nacional: a eletricidade importada não entra. Por isso não se compara com os inventários de emissões diretas. A média de um período é pesada pela produção. <span id="intensidade-ate"></span></p>
+        <h2>Intensidade carbónica da produção e do consumo</h2>
+        <p class="secao-sub">Gramas de CO₂ equivalente por kWh, em ciclo de vida: contam a construção, o combustível, a operação e o desmantelamento das centrais (fatores medianos do IPCC, 5.º relatório). As colunas são a produção nacional; a linha é o consumo, que junta o que se importou, com a mistura de Espanha (e de França) de cada hora, e tira o que se exportou (desde 2015). Por ser em ciclo de vida, não se compara com os inventários de emissões diretas. A média de um período é pesada pela produção (ou pelo consumo, na linha). <span id="intensidade-ate"></span></p>
         <div id="intensidade-kpis" class="dep-kpis"></div>
         <div id="grafico-intensidade" class="grafico-container"></div>
         <p class="export-credit" id="credito-intensidade"></p>
@@ -709,6 +718,14 @@
                     <li><strong>Negativo (exportador líquido):</strong> Portugal exportou mais do que importou.</li>
                 </ul>
                 <p>Este saldo varia com o vento, a chuva, o sol e os preços relativos do mercado ibérico.</p>
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary><strong>De onde vem a eletricidade que Portugal importa?</strong></summary>
+            <div class="faq-content">
+                <p>De Espanha, a única ligação de Portugal à rede europeia. Mas o que sai de Espanha em cada hora leva a mistura do que lá se produziu nessa hora (eólica, solar, hídrica, nuclear, gás…) e do que entrou de França, com a mistura francesa, quase toda nuclear. A secção <strong>De onde vem a eletricidade importada</strong> reparte assim o saldo importador da REN, quarto de hora a quarto de hora, com a produção de Espanha e de França hora a hora publicada na ENTSO-E (desde 2015). A bombagem e as baterias ficam de fora dos dois lados, como nos balanços da REN.</p>
+                <p>Com essa origem calculam-se também as <strong>renováveis no consumo</strong>, contando com o que se importou (e tirando o que se exportou, que leva a mistura portuguesa), e a <strong>intensidade carbónica do consumo</strong>, a linha ao lado da da produção. A origem de cada dia chega na manhã seguinte.</p>
             </div>
         </details>
 
@@ -2445,6 +2462,140 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // --- De onde vem a eletricidade importada (data/emissoes/origem_importacoes_diaria.csv, desde 2015) ---
+    // Por dia: o saldo importador dos quartos de hora em que Portugal importou (REN), repartido pela mistura do que saiu de
+    // Espanha em cada hora (a produção espanhola mais o que entrou de França, ENTSO-E), a intensidade do consumo e a
+    // mistura do consumo, com os pesos para somar dias (energia_consumo_gwh, abastecimento_gwh). Pedido uma vez.
+    const ORIGEM_DESDE = '2015-01-01';
+    const ORIGEM_CATS = [
+        { k: 'ren', nome: 'Renovável', cor: '#6aa84f' }, { k: 'nuc', nome: 'Nuclear', cor: '#FF4040' },
+        { k: 'fos', nome: 'Fóssil', cor: '#9ca3af' }, { k: 'out', nome: 'Outros', cor: '#c9b79c' }
+    ];
+    let _origemDiaria = null;
+    function carregarOrigemDiaria() {
+        if (!_origemDiaria) {
+            _origemDiaria = fetchDados('emissoes/origem_importacoes_diaria.csv')
+                .then(r => r.ok ? r.text() : Promise.reject(new Error('origem_importacoes_diaria.csv: ' + r.status)))
+                .then(t => {
+                    const m = new Map(), n = v => { const x = parseFloat(v); return isNaN(x) ? null : x; };
+                    parseCSV(t).forEach(d => {
+                        if (!d.data_iso) return;
+                        m.set(d.data_iso, { imp: n(d.importacao_gwh) || 0, ren: n(d.imp_renovavel_gwh), nuc: n(d.imp_nuclear_gwh),
+                            fos: n(d.imp_fossil_gwh), out: n(d.imp_outros_gwh), fr: n(d.imp_via_franca_gwh), frn: n(d.imp_nuclear_franca_gwh),
+                            ic: n(d.intensidade_consumo), ec: n(d.energia_consumo_gwh), ab: n(d.abastecimento_gwh),
+                            cRen: n(d.consumo_renovavel_perc), cNuc: n(d.consumo_nuclear_perc), cFos: n(d.consumo_fossil_perc) });
+                    });
+                    if (!m.size) throw new Error('origem_importacoes_diaria.csv sem dias');
+                    return m;
+                })
+                .catch(e => { console.warn('Origem das importações indisponível:', e); _origemDiaria = null; return null; });
+        }
+        return _origemDiaria;
+    }
+    // Soma de dias (num período, num mês): a importação por origem e os pesos do consumo
+    function _somaOrigem() { return { imp: 0, ren: 0, nuc: 0, fos: 0, out: 0, fr: 0, frn: 0, emisC: 0, ec: 0, cRen: 0, cNuc: 0, cFos: 0, ab: 0, n: 0 }; }
+    function _juntarOrigem(s, d) {
+        if (d.imp > 0 && d.ren === null) return false;      // importou sem origem conhecida
+        s.n++;
+        s.imp += d.imp; ['ren', 'nuc', 'fos', 'out', 'fr', 'frn'].forEach(k => { s[k] += d[k] || 0; });
+        if (d.ic !== null && d.ec > 0) { s.emisC += d.ic * d.ec; s.ec += d.ec; }
+        if (d.cRen !== null && d.ab > 0) { s.cRen += d.cRen * d.ab; s.cNuc += (d.cNuc || 0) * d.ab; s.cFos += (d.cFos || 0) * d.ab; s.ab += d.ab; }
+        return true;
+    }
+    function origemPeriodo(mapa, dataInicio, dataFim) {
+        const r = { total: _somaOrigem(), dias: [], ultimo: null };
+        const cur = new Date(dataInicio + 'T00:00:00'), fim = new Date(dataFim + 'T00:00:00');
+        while (cur <= fim) {
+            const iso = fmtISO(cur), d = mapa.get(iso);
+            if (d && _juntarOrigem(r.total, d)) { r.dias.push(Object.assign({ iso }, d)); r.ultimo = iso; }
+            cur.setDate(cur.getDate() + 1);
+        }
+        return r;
+    }
+    function renderOrigem(dataInicio, dataFim, seq) {
+        const sec = document.getElementById('origem-section');
+        const kpis = document.getElementById('origem-kpis'), graf = document.getElementById('grafico-origem'), nota = document.getElementById('origem-ate');
+        if (dataFim < ORIGEM_DESDE) {
+            kpis.innerHTML = ''; graf.innerHTML = '';
+            nota.textContent = 'A ENTSO-E só tem a produção de Espanha e de França desde 2015: escolha um período a partir de 2015.';
+            sec.style.display = ''; return;
+        }
+        carregarOrigemDiaria().then(mapa => {
+            if (seq !== _aplicarSeq) return;   // entretanto escolheu-se outro período
+            const r = mapa ? origemPeriodo(mapa, dataInicio < ORIGEM_DESDE ? ORIGEM_DESDE : dataInicio, dataFim) : null;
+            if (!r || !r.dias.length) { sec.style.display = 'none'; return; }
+            sec.style.display = '';
+            const T = r.total, f1 = v => formatarPT(v, 1), pct = v => formatarPT(v, 1) + '%';
+            const fmtD = iso => new Date(iso + 'T00:00:00').toLocaleDateString('pt-PT');
+            const gwh = v => v >= 1000 ? formatarPT(v / 1000, 2) + ' TWh' : formatarPT(v, v >= 100 ? 0 : 1) + ' GWh';
+            const card = (label, valor, sub) => `<div class="kpi-card"><div class="kpi-label">${label}</div><div class="kpi-value">${valor}</div><div class="kpi-sub">${sub}</div></div>`;
+            const p = k => T.imp > 0 ? T[k] / T.imp * 100 : 0;
+            let html = card('🔌 Importado de Espanha', gwh(T.imp), `nos quartos de hora em que Portugal importou · ${T.n.toLocaleString('pt-PT')} dias`);
+            if (T.imp > 0)
+                html += card('🌿 Renovável', pct(p('ren')), gwh(T.ren))
+                    + card('⚛️ Nuclear', pct(p('nuc')), gwh(T.nuc) + (T.frn > 0.0005 * T.imp ? ` · ${pct(T.frn / T.imp * 100)} de França` : ''))
+                    + card('🏭 Fóssil', pct(p('fos')), gwh(T.fos))
+                    + card('🔀 Passou por França', pct(p('fr')), 'entrou em Espanha vinda de França');
+            if (T.ab > 0)
+                html += card('🌱 Renováveis no consumo', pct(T.cRen / T.ab), `contando com a origem do que se importou · nuclear ${pct(T.cNuc / T.ab)} · fóssil ${pct(T.cFos / T.ab)}`);
+            kpis.innerHTML = html;
+            const partes = [];
+            if (dataInicio < ORIGEM_DESDE) partes.push('A origem só existe desde 2015 (ENTSO-E): os dias antes ficam de fora.');
+            if (r.ultimo < dataFim) partes.push(`Dados até ${fmtD(r.ultimo)}: a origem de cada dia chega na manhã seguinte.`);
+            nota.textContent = partes.join(' ');
+
+            // Gráfico: por dia (até 92 dias) ou mês a mês, em GWh empilhados por origem
+            const t = temaCores();
+            const porMes = r.dias.length > 92;
+            let pontos;
+            if (porMes) {
+                const meses = new Map();
+                r.dias.forEach(d => {
+                    const k = d.iso.slice(0, 7);
+                    if (!meses.has(k)) meses.set(k, _somaOrigem());
+                    _juntarOrigem(meses.get(k), d);
+                });
+                pontos = [...meses].map(([k, s]) => Object.assign({ x: Date.UTC(parseInt(k, 10), parseInt(k.slice(5, 7), 10) - 1, 1) }, s));
+            } else {
+                pontos = r.dias.map(d => Object.assign({ x: dataInputParaTimestampUTC(d.iso), iso: d.iso, n: 1 }, d));
+            }
+            const series = ORIGEM_CATS.map(c => ({ name: c.nome, color: c.cor,
+                data: pontos.map(pp => ({ x: pp.x, y: Math.round((pp[c.k] || 0) * 100) / 100, P: pp })) }));
+            Highcharts.chart('grafico-origem', {
+                chart: { type: 'column', backgroundColor: 'transparent', height: 320, zooming: { type: 'x' } },
+                title: { text: porMes ? 'Mês a mês' : 'Dia a dia', style: { color: t.txt, fontSize: '0.95em', fontWeight: '600' } },
+                subtitle: { text: _periodoTxt, style: { color: t.sub, fontSize: '0.8em' } },
+                credits: { enabled: false },
+                xAxis: { type: 'datetime', labels: { style: { color: t.sub } }, lineColor: t.grid, tickColor: t.grid },
+                yAxis: { title: { text: 'GWh importados', style: { color: t.sub } }, labels: { style: { color: t.sub } }, gridLineColor: t.grid, min: 0,
+                         stackLabels: { enabled: false } },
+                tooltip: {
+                    shared: true,
+                    formatter: function () {
+                        const P = this.points[0].point.P;
+                        const quando = porMes ? Highcharts.dateFormat('%B %Y', this.x) : Highcharts.dateFormat('%A, %d %B %Y', this.x);
+                        if (!(P.imp > 0)) return `<b>${quando}</b><br/>Portugal não importou`;
+                        let s = `<b>${quando}</b><br/>Importado: <b>${f1(P.imp)} GWh</b>`;
+                        this.points.forEach(pt => { if (pt.y > 0) s += `<br/><span style="color:${pt.color}">●</span> ${pt.series.name}: ${f1(pt.y)} GWh (${pct(pt.y / P.imp * 100)})`; });
+                        if (P.fr > 0.0005 * P.imp) s += `<br/>Passou por França: ${pct(P.fr / P.imp * 100)}`;
+                        if (porMes) s += `<br/>${P.n} dias`;
+                        return s;
+                    }
+                },
+                plotOptions: {
+                    column: {
+                        stacking: 'normal', borderWidth: 0, turboThreshold: 0, groupPadding: 0.05, pointPadding: 0.02,
+                        cursor: porMes ? undefined : 'pointer',
+                        point: { events: { click: function () { if (this.P && this.P.iso) window.location.href = 'balanco-omie?data=' + this.P.iso; } } }
+                    }
+                },
+                legend: { itemStyle: { color: t.txt } },
+                exporting: { enabled: true },
+                series
+            });
+        });
+    }
+
     // --- Intensidade carbónica da produção nacional (ciclo de vida) ---
     // Do intensidade_diaria.csv do dados-energia: por dia desde 2010, a intensidade (g CO₂eq/kWh), as emissões (kt) e a
     // produção (GWh), com os fatores medianos de ciclo de vida do IPCC (AR5) para cada fonte nacional. A média de um período
@@ -2488,9 +2639,11 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     function renderIntensidade(dataInicio, dataFim, seq) {
         const sec = document.getElementById('intensidade-section');
-        carregarIntensidadeDiaria().then(mapa => {
+        Promise.all([carregarIntensidadeDiaria(), dataFim < ORIGEM_DESDE ? Promise.resolve(null) : carregarOrigemDiaria()]).then(([mapa, mapaOrigem]) => {
             if (seq !== _aplicarSeq) return;   // entretanto escolheu-se outro período
             const r = mapa ? intensidadePeriodo(mapa, dataInicio, dataFim) : null;
+            // O consumo (com a importação), por dia, do origem_importacoes_diaria.csv
+            const consumo = iso => { const o = mapaOrigem && mapaOrigem.get(iso); return o && o.ic !== null && o.ec > 0 ? o : null; };
             if (!r || !r.dias.length) { sec.style.display = 'none'; return; }
             sec.style.display = '';
             const f0 = (v) => Math.round(v).toLocaleString('pt-PT');
@@ -2504,6 +2657,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 + card('🏭 Emissões estimadas', emissoes + ' CO₂eq', 'ciclo de vida da produção nacional')
                 + card('🟢 Dia mais limpo', f0(limpo.v) + ' g/kWh', fmtD(limpo.iso))
                 + card('🔴 Dia mais intenso', f0(intenso.v) + ' g/kWh', fmtD(intenso.iso));
+            // Do consumo, nos dias com origem (desde 2015), pesada pela energia do consumo
+            const cs = r.dias.reduce((s, d) => { const o = consumo(d.iso); if (o) { s.e += o.ic * o.ec; s.p += o.ec; s.n++; } return s; }, { e: 0, p: 0, n: 0 });
+            if (cs.p > 0)
+                html += card('🔌 Do consumo', f0(cs.e / cs.p) + ' g/kWh', `com o que se importou · ${cs.n.toLocaleString('pt-PT')} dias`
+                             + (cs.n < r.dias.length ? ' (desde 2015)' : ''));
             // Os mesmos dias um ano antes (os que têm valor neste período; com pelo menos 90% deles)
             const ant = { e: 0, p: 0, n: 0 }, vistos = new Set();
             r.dias.forEach(d => {
@@ -2538,6 +2696,19 @@ document.addEventListener('DOMContentLoaded', function() {
             } else {
                 dados = r.dias.map(d => ({ x: d.ts, y: d.v, e: d.e, p: d.p, min: d.min, max: d.max, iso: d.iso }));
             }
+            // A linha do consumo: o mesmo agrupamento, pesado pela energia do consumo
+            const gruposC = new Map();
+            r.dias.forEach(d => {
+                const o = consumo(d.iso);
+                if (!o) return;
+                const x = porMes ? Date.UTC(parseInt(d.iso, 10), parseInt(d.iso.slice(5, 7), 10) - 1, 1) : d.ts;
+                const g = gruposC.get(x) || { e: 0, p: 0 };
+                g.e += o.ic * o.ec; g.p += o.ec;
+                gruposC.set(x, g);
+            });
+            const dadosC = dados.map(pt => { const g = gruposC.get(pt.x); return { x: pt.x, y: g ? Math.round(g.e / g.p * 10) / 10 : null }; });
+            const temConsumo = dadosC.some(pt => pt.y !== null);
+            const corC = darkActivo() ? '#fb923c' : '#c2410c';
             Highcharts.chart('grafico-intensidade', {
                 chart: { type: 'column', backgroundColor: 'transparent', height: 300, zooming: { type: 'x' } },
                 title: { text: null },
@@ -2549,7 +2720,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     formatter: function () {
                         const p = this.point || this;
                         const quando = porMes ? Highcharts.dateFormat('%B %Y', p.x) : Highcharts.dateFormat('%A, %d %B %Y', p.x);
-                        let s = '<b>' + quando + '</b><br/>Intensidade carbónica: <b>' + formatarPT(p.y, 1) + ' g/kWh</b>';
+                        if (this.series && this.series.options.id === 'consumo')
+                            return '<b>' + quando + '</b><br/>Do consumo (com a importação): <b>' + formatarPT(p.y, 1) + ' g/kWh</b>';
+                        let s = '<b>' + quando + '</b><br/>Da produção: <b>' + formatarPT(p.y, 1) + ' g/kWh</b>';
+                        const c = dadosC.find(q => q.x === p.x);
+                        if (c && c.y !== null) s += '<br/>Do consumo (com a importação): ' + formatarPT(c.y, 1) + ' g/kWh';
                         if (!porMes && isFinite(p.min) && isFinite(p.max)) s += '<br/>Num quarto de hora: de ' + formatarPT(p.min, 0) + ' a ' + formatarPT(p.max, 0) + ' g/kWh';
                         s += '<br/>Emissões: ' + formatarPT(p.e, 1) + ' kt CO₂eq · produção: ' + formatarPT(p.p, 1) + ' GWh';
                         if (porMes) s += '<br/>' + p.n + ' dias';
@@ -2563,9 +2738,12 @@ document.addEventListener('DOMContentLoaded', function() {
                         point: { events: { click: function () { if (this.iso) window.location.href = 'balanco-omie?data=' + this.iso; } } }
                     }
                 },
-                legend: { enabled: false },
+                legend: { enabled: temConsumo, itemStyle: { color: t.txt } },
                 exporting: { enabled: true },
-                series: [{ name: 'Intensidade carbónica da produção', data: dados }]
+                series: [{ name: 'Da produção', data: dados }].concat(temConsumo ? [{
+                    id: 'consumo', name: 'Do consumo (com a importação)', type: 'line', color: corC, lineWidth: 2,
+                    marker: { enabled: !porMes && dados.length <= 31, radius: 3 }, data: dadosC, cursor: 'default'
+                }] : [])
             });
         });
     }
@@ -3711,6 +3889,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('grafico-saldo').innerHTML = '';
                 document.getElementById('dependencia-kpis').innerHTML = '';
                 document.getElementById('grafico-dependencia').innerHTML = '';
+                document.getElementById('origem-kpis').innerHTML = '';
+                document.getElementById('grafico-origem').innerHTML = '';
                 document.getElementById('residual-resumo').innerHTML = '';
                 document.getElementById('grafico-residual').innerHTML = '';
                 document.getElementById('grafico-diasemana').innerHTML = '';
@@ -3740,6 +3920,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 renderDependencia(dataInicio, dataFim);
                 renderResidual(dataInicio, dataFim);
                 renderIntensidade(dataInicio, dataFim, seq);
+                renderOrigem(dataInicio, dataFim, seq);
             }, 0));
             renderDiaSemana(series);
             // Mix: contexto + render (Produção/Consumo respeitando _mixView)
