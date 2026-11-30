@@ -68,14 +68,14 @@
       "@context": "https://schema.org",
       "@type": "Dataset",
       "name": "Resumo do dia dos mercados de energia em Portugal",
-      "description": "O resumo de cada dia dos mercados de energia que contam para o preço da eletricidade e do gás natural em Portugal: o OMIE PT de hoje e de amanhã, em hora de Portugal e em hora de mercado (CET), com as médias dos últimos 14 dias, da semana e do mês e o contexto desde 2010; o preço final nos tarifários indexados; Portugal entre as zonas de preço europeias; o índice MIBGAS PT e ES do gás natural; os futuros OMIP PT e MIBGAS ES do mês, do trimestre e do ano seguintes; o ERC da REN e a previsão própria dos dias seguintes; a produção por fonte, com os picos, os recordes e as emissões de CO2, o consumo e o abastecimento de eletricidade do último dia completo; a água nas albufeiras; as reservas de gás natural de Portugal, de Espanha e da União Europeia; e o preço dos leilões de licenças de emissão de CO2. Um ficheiro por dia, desde o lançamento da página.",
+      "description": "O resumo de cada dia dos mercados de energia que contam para o preço da eletricidade e do gás natural em Portugal: o OMIE PT de hoje e de amanhã, em hora de Portugal e em hora de mercado (CET), com as médias dos últimos 14 dias, da semana e do mês e o contexto desde 2010; o preço final nos tarifários indexados; Portugal entre as zonas de preço europeias; o índice MIBGAS PT e ES do gás natural; os futuros OMIP PT e MIBGAS ES do mês, do trimestre e do ano seguintes; o ERC da REN e a previsão própria dos dias seguintes; a produção por fonte, com os picos, os recordes e as emissões de CO2, o consumo e o abastecimento de eletricidade do último dia completo; a água nas albufeiras; as reservas de gás natural de Portugal, de Espanha e da União Europeia; e o preço dos leilões de licenças de emissão de CO2. Um ficheiro por dia, desde 23 de outubro de 2026.",
       "url": "https://www.tiagofelicia.pt/resumo-do-dia",
       "inLanguage": "pt-PT",
       "isAccessibleForFree": true,
       "license": "https://creativecommons.org/licenses/by/4.0/",
       "keywords": ["resumo do dia", "OMIE", "OMIP", "MIBGAS", "ERC", "renováveis", "albufeiras", "reservas de gás", "CO2", "preço da eletricidade", "preço do gás natural"],
       "spatialCoverage": { "@type": "Place", "name": "Portugal" },
-      "temporalCoverage": "2026-11-30/..",
+      "temporalCoverage": "2026-10-23/..",
       "creator": {
         "@type": "Person",
         "name": "Tiago Felícia",
@@ -157,7 +157,7 @@
         "name": "Posso ver o resumo de outros dias?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Sim, desde o lançamento da página: cada dia fica guardado como estava no fim desse dia. As setas e o calendário mudam de dia, e o link da página guarda o dia escolhido."
+          "text": "Sim, desde 23 de outubro de 2026: cada dia fica guardado como estava no fim desse dia. Os dias antes do lançamento da página foram reconstruídos com os dados tal como estavam no fim de cada um; nos primeiros faltam as albufeiras (até 30/10) e as reservas de gás (até 22/11), que ainda não estavam nos dados. As setas e o calendário mudam de dia, e o link da página guarda o dia escolhido."
         }
       },{
         "@type": "Question",
@@ -561,7 +561,7 @@
         <details class="faq-item">
             <summary><strong>Posso ver o resumo de outros dias?</strong></summary>
             <div class="faq-content">
-                <p>Sim, desde o lançamento da página: cada dia fica guardado como estava no fim desse dia. As setas e o calendário mudam de dia, e o link da página guarda o dia escolhido.</p>
+                <p>Sim, desde 23 de outubro de 2026: cada dia fica guardado como estava no fim desse dia. Os dias antes do lançamento da página foram reconstruídos com os dados tal como estavam no fim de cada um; nos primeiros faltam as albufeiras (até 30/10) e as reservas de gás (até 22/11), que ainda não estavam nos dados. As setas e o calendário mudam de dia, e o link da página guarda o dia escolhido.</p>
             </div>
         </details>
         <details class="faq-item">
@@ -638,6 +638,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return `${diaSem(iso)}, ${diaMes(iso)}`;
     }
     const Quando = (iso, comData) => { const t = quando(iso, comData); return t.charAt(0).toUpperCase() + t.slice(1); };
+    const Sujeito = iso => { const t = Quando(iso, false); return t.includes(',') ? t + ',' : t; };
 
     // ==================================================================
     // DICA (tooltip) dos gráficos
@@ -755,7 +756,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const dc = dias(c.caro_desde), db = dias(c.barato_desde);
         const caro = dc >= db, gap = Math.max(dc, db), desde = caro ? c.caro_desde : c.barato_desde;
         if (gap < 7) return '';
-        return `${Quando(c.dia, false)} é o dia mais ${caro ? 'caro' : 'barato'} ${desde ? `desde ${dataPT(desde)}` : `desde que há registos (${c.inicio ? c.inicio.slice(0, 4) : '2010'})`}`;
+        return `${Sujeito(c.dia)} é o dia mais ${caro ? 'caro' : 'barato'} ${desde ? `desde ${dataPT(desde)}` : `desde que há registos (${c.inicio ? c.inicio.slice(0, 4) : '2010'})`}`;
     }
     function variacao(a, b) { return vazio(a) || vazio(b) || b === 0 ? null : (a - b) / Math.abs(b) * 100; }
 
@@ -1003,7 +1004,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const [nome, un, c, verbo] = RECORDES[r.id] || [r.id, '', 1, 'foi'];
         const v = x => `${fmt(Math.abs(x), c)}${un === '%' ? '%' : ' ' + un}`;
         const ambito = r.ambito === 'mes' ? `num mês de ${MESES[+dia.slice(5, 7) - 1]}, desde 2010` : 'desde 2010';
-        return `${Quando(dia, false)} ${verbo} ${nome} ${ambito}: ${v(r.valor)} (o anterior era ${v(r.anterior.valor)}, a ${dataPT(r.anterior.dia)}).`;
+        return `${Sujeito(dia)} ${verbo} ${nome} ${ambito}: ${v(r.valor)} (o anterior era ${v(r.anterior.valor)}, a ${dataPT(r.anterior.dia)}).`;
     }
     function graficoPerfil(pf, W) {
         const n = pf.horas.length, H = 222, x0 = 38, y0 = 22, ch = 176, passo = (W - x0 - 4) / n;
