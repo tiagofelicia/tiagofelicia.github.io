@@ -605,7 +605,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let resOk = false;
 
     function lerCSV(texto) {
-        const linhas = texto.replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim());
+        const linhas = texto.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
         const cab = linhas.shift().split(',');
         const i = Object.fromEntries(cab.map((h, k) => [h.trim(), k]));
         return { i, linhas: linhas.map(l => l.split(',')) };

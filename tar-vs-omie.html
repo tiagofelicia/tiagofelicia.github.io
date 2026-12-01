@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://dados.tiagofelicia.pt https://www.googletagmanager.com https://raw.githubusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://stats.g.doubleclick.net https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-src https://www.paypal.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2c3e50" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+
+    <title>TAR e Preço do Mercado (OMIE) desde 2010 | Tiago Felícia</title>
+    <meta name="description" content="As tarifas de acesso às redes (TAR) de energia em BTN e o preço do mercado (OMIE) em cada período desde 2010: quando o mercado sobe, a TAR desce." />
+    <meta name="keywords" content="TAR, tarifas de acesso às redes, OMIE, preço do mercado, ERSE, tarifa simples, bi-horária, tri-horária, ciclo diário, ciclo semanal, Portugal, Tiago Felícia" />
+    <meta name="author" content="Tiago Felícia" />
+
+    <link rel="canonical" href="https://www.tiagofelicia.pt/tar-vs-omie" />
+    <link rel="alternate" hreflang="pt-pt" href="https://www.tiagofelicia.pt/tar-vs-omie" />
+    <link rel="alternate" hreflang="x-default" href="https://www.tiagofelicia.pt/tar-vs-omie" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="A TAR e o preço do mercado, desde 2010" />
+    <meta property="og:description" content="As tarifas de acesso às redes de energia e o OMIE em cada período desde 2010: quando o mercado sobe, a TAR desce." />
+    <meta property="og:url" content="https://www.tiagofelicia.pt/tar-vs-omie" />
+    <meta property="og:image" content="https://www.tiagofelicia.pt/images/social/social-share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="A TAR e o preço do mercado — Tiago Felícia" />
+    <meta property="og:locale" content="pt_PT" />
+    <meta property="og:site_name" content="Tiago Felícia" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@tiagofelicia" />
+    <meta name="twitter:title" content="A TAR e o preço do mercado, desde 2010" />
+    <meta name="twitter:description" content="As tarifas de acesso às redes de energia e o OMIE em cada período desde 2010: quando o mercado sobe, a TAR desce." />
+    <meta name="twitter:image" content="https://www.tiagofelicia.pt/images/social/social-share.jpg" />
+
+    <link rel="icon" type="image/png" href="/images/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+    <link rel="shortcut icon" href="/images/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+    <link rel="manifest" href="/images/site.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="/theme.js"></script>
+    <script src="/dados.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/highcharts.js" integrity="sha384-SGSvmfhCM3hkGxTFp+XUzegWFyvDjY5Fp8XAwYgjU9m/ABGDZP155lxJcur+S8cc" crossorigin="anonymous"></script>
+    <script src="cores-graficos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/modules/exporting.js" integrity="sha384-TJE9ncU0vXo5KwYXnmu7CAHlkWo/9nOhkrBOhU6kS72Ofi4FzykryDfh+eqxniIc" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/modules/export-data.js" integrity="sha384-LyBxgyr7zYolp2N2sb66TW4ia0O2OQgB2LmYesJ++QzVNKqeDDKyHSwuPcTXTp15" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/modules/accessibility.js" integrity="sha384-sS4HBvki1hEKWbZcSkuClp+4/vLJOuzc6ns5B+G8Yuzme2a+hYQ+DZNJMI11XefP" crossorigin="anonymous"></script>
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-J4NWP00S4F"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {
+        'ad_storage': 'denied',
+        'ad_user_data': 'denied',
+        'ad_personalization': 'denied',
+        'analytics_storage': 'denied',
+        'wait_for_update': 500
+      });
+      if (localStorage.getItem('tf_cookie_consent') === 'accepted') {
+        gtag('consent', 'update', { 'analytics_storage': 'granted' });
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-J4NWP00S4F');
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      "name": "Tarifas de acesso às redes (TAR) de energia em BTN e preço do mercado OMIE, por período, desde 2010",
+      "description": "Em cada período em que a tarifa de acesso às redes (TAR) esteve em vigor desde 2010: a TAR de energia em BTN da tarifa simples, bi-horária e tri-horária (ERSE) e o OMIE PT médio do período, em cada período horário dos ciclos diário e semanal, em €/MWh.",
+      "url": "https://www.tiagofelicia.pt/tar-vs-omie",
+      "inLanguage": "pt-PT",
+      "isAccessibleForFree": true,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "keywords": ["TAR", "tarifas de acesso às redes", "OMIE", "preço do mercado", "ERSE", "ciclo diário", "ciclo semanal"],
+      "spatialCoverage": { "@type": "Place", "name": "Portugal" },
+      "temporalCoverage": "2010-01-01/..",
+      "variableMeasured": [
+        { "@type": "PropertyValue", "name": "Tarifa de acesso às redes de energia em BTN", "unitText": "EUR/MWh" },
+        { "@type": "PropertyValue", "name": "Preço médio do mercado diário OMIE PT", "unitText": "EUR/MWh" }
+      ],
+      "creator": {
+        "@type": "Person",
+        "name": "Tiago Felícia",
+        "url": "https://www.tiagofelicia.pt"
+      },
+      "distribution": [
+        { "@type": "DataDownload", "encodingFormat": "text/csv", "name": "TAR e OMIE por período", "contentUrl": "https://dados.tiagofelicia.pt/data/agregados/tar_omie_btn.csv" },
+        { "@type": "DataDownload", "encodingFormat": "text/csv", "name": "TAR em BTN desde 2009", "contentUrl": "https://dados.tiagofelicia.pt/data/regulado/tar_btn_historico.csv" }
+      ]
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://www.tiagofelicia.pt/" },
+        { "@type": "ListItem", "position": 2, "name": "A TAR e o preço do mercado", "item": "https://www.tiagofelicia.pt/tar-vs-omie" }
+      ]
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [{
+        "@type": "Question",
+        "name": "O que é a TAR?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "É a tarifa de acesso às redes, fixada pela ERSE. Paga o uso das redes de transporte e de distribuição, a gestão do sistema e os custos de interesse económico geral (CIEG). Paga-se em todos os contratos, no mercado livre e na tarifa regulada, por dia de potência contratada e por kWh de energia. Esta página compara a parte da energia."
+        }
+      },{
+        "@type": "Question",
+        "name": "Porque é que a TAR desce quando o mercado sobe?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Uma parte dos CIEG paga a diferença entre o que recebem as centrais com tarifa garantida (sobretudo eólicas, solares e cogerações mais antigas) e o preço do mercado. Quando o mercado sobe, essa diferença encolhe, e pode passar a ser a favor do sistema; a ERSE desconta-o nas TAR. Em 2022 e 2023, com o mercado muito caro, a TAR de energia chegou a ser negativa."
+        }
+      },{
+        "@type": "Question",
+        "name": "A soma do OMIE com a TAR é o preço que pago?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Não. É só uma parte da energia: faltam as perdas nas redes (o OMIE é multiplicado por um fator de perdas nos tarifários indexados), a margem e os custos do comercializador, a potência contratada, as taxas e o IVA. Serve para ver como os dois se compensam ao longo dos anos."
+        }
+      },{
+        "@type": "Question",
+        "name": "Qual é a diferença entre o ciclo diário e o semanal?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Nos dois, a TAR de cada período horário é a mesma; o que muda são as horas de cada período. No ciclo diário, o vazio é sempre das 22h às 8h; no semanal, o vazio dos dias úteis é mais curto e os sábados e domingos têm muitas mais horas de vazio. Por isso o OMIE médio de cada período é diferente nos dois ciclos."
+        }
+      },{
+        "@type": "Question",
+        "name": "De onde vêm os dados e como os posso descarregar?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A TAR vem dos quadros de tarifas e preços da ERSE de cada período; o OMIE PT, do OMIE, quarto de hora a quarto de hora. Os ficheiros estão em dados.tiagofelicia.pt, com licença CC BY 4.0: a TAR e o OMIE por período são atualizados todos os dias."
+        }
+      }]
+    }
+    </script>
+
+    <style>
+        .metodo-box, .grafico-box, .bloco-vazio, .cta-simulador { box-sizing: border-box; }
+        .metodo-box, .cta-simulador { max-width: min(1200px, 100%); }
+
+        .painel-header { text-align: center; margin-bottom: 16px; }
+        .painel-header h1 { margin: 0 0 8px 0; font-size: 1.4em; color: #2c3e50; }
+        .painel-header h1 .h1-sub { font-size: 0.6em; font-weight: 400; color: #5c636a; }
+        .painel-header p { margin: 4px auto 0; font-size: 0.9em; color: #5c636a; max-width: 900px; line-height: 1.55; }
+        .badge-global { text-align: center; font-size: 0.82em; color: #555; margin: 10px 0 0 0; }
+        .badge-global strong { color: #2c3e50; }
+
+        /* --- Controlos --- */
+        .controlos { width: 95%; max-width: 1200px; margin: 0 auto 14px auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 18px; }
+        .grupo-ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .grupo-ctrl[hidden] { display: none; }
+        .ctrl-label { font-size: 0.75em; color: #5c636a; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+        .btn-toggle { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 5px; overflow: hidden; flex-wrap: wrap; }
+        .btn-toggle button { background: #fff; border: none; border-right: 1px solid #cbd5e1; padding: 6px 13px; font-size: 0.88em; cursor: pointer; color: #475569; transition: background 0.15s, color 0.15s; white-space: nowrap; }
+        .btn-toggle button:last-child { border-right: none; }
+        .btn-toggle button:hover:not(.active) { background: #f1f5f9; }
+        .btn-toggle button.active { background: #2563eb; color: #fff; font-weight: 600; }
+
+        .grafico-box { width: 95%; max-width: 1200px; margin: 0 auto 14px auto; }
+        .grafico-box h2 { font-size: 1.15em; color: #2c3e50; margin: 30px 0 6px 0; }
+        .grafico-intro { font-size: 0.88em; color: #5c636a; margin: 0 0 12px 0; line-height: 1.5; }
+        .grafico { width: 100%; height: 460px; }
+        .nota-bloco { font-size: 0.8em; color: #5c636a; margin: 6px 0 0; line-height: 1.5; }
+        .resumo-frase { font-size: 1em; color: #2c3e50; line-height: 1.6; margin: 0 0 14px 0; }
+
+        /* --- Tabela --- */
+        .tabela-box { width: 100%; margin: 12px 0 0; overflow-x: auto; }
+        .tabela-to { border-collapse: collapse; width: 100%; font-size: 0.86em; background: #fff; }
+        .tabela-to caption { text-align: left; padding: 8px 10px; font-weight: 600; color: #2c3e50; background: #f1f3f5; border: 1px solid #dee2e6; border-bottom: none; }
+        .tabela-to th, .tabela-to td { border: 1px solid #dee2e6; padding: 6px 10px; text-align: right; font-variant-numeric: tabular-nums; }
+        .tabela-to thead th { background: #f1f3f5; font-weight: 600; vertical-align: bottom; }
+        .tabela-to th[scope="row"] { text-align: left; font-weight: 600; white-space: nowrap; }
+        .tabela-to td.neg { color: #b42318; }
+        .tabela-to tfoot td { text-align: left; font-size: 0.92em; color: #5c636a; background: #f8fafc; line-height: 1.5; }
+
+        .metodo-box { background: #f8f9fa; border: 1px solid #dee2e6; border-left: 4px solid #2563eb; border-radius: 0 6px 6px 0; padding: 12px 16px; font-size: 0.87em; color: #334155; margin: 0 0 14px 0; line-height: 1.55; }
+        .metodo-box p { margin: 0 0 8px 0; }
+        .metodo-box p:last-child { margin-bottom: 0; }
+        .estado-carregamento { text-align: center; color: #5c636a; padding: 40px 10px; font-size: 0.95em; }
+        .estado-erro { text-align: center; color: #c0392b; padding: 30px 10px; font-size: 0.95em; }
+
+        .cta-simulador { width: 95%; max-width: 1200px; margin: 30px auto; background: #eef6ff; border: 1px solid #b8daff; border-radius: 8px; padding: 18px 20px; text-align: center; }
+        .cta-simulador h2 { margin: 0 0 8px 0; font-size: 1.12em; color: #2c3e50; }
+        .cta-simulador p { margin: 0 0 14px 0; font-size: 0.92em; color: #555; }
+        .cta-simulador .botoes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .link-section { text-align: center; margin: 22px auto; }
+        .link-section p { font-family: monospace; font-size: 0.9em; color: #555; background-color: #e9ecef; padding: 8px 12px; border-radius: 4px; display: inline-block; margin: 0; overflow-wrap: anywhere; }
+
+        #btn-voltar-topo { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 50%; background: #2563eb; color: #fff; border: none; font-size: 1.2em; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 900; }
+        #btn-voltar-topo.visible { opacity: 1; pointer-events: auto; }
+        #btn-voltar-topo:hover { background: #1d4ed8; transform: translateY(-2px); }
+
+        @media (max-width: 700px) {
+            .grafico { height: 400px; }
+            .btn-toggle button { padding: 5px 10px; font-size: 0.82em; }
+            .tabela-to { font-size: 0.8em; }
+            .tabela-to th, .tabela-to td { padding: 4px 5px; }
+            .tabela-to .col-opcional { display: none; }
+        }
+
+        /* --- Modo escuro --- */
+        [data-theme="dark"] #menu-placeholder { background: #0f172a !important; }
+        [data-theme="dark"] .painel-header h1, [data-theme="dark"] .badge-global strong,
+        [data-theme="dark"] .grafico-box h2, [data-theme="dark"] .cta-simulador h2, [data-theme="dark"] .resumo-frase { color: #e2e8f0; }
+        [data-theme="dark"] .painel-header p, [data-theme="dark"] .painel-header h1 .h1-sub, [data-theme="dark"] .badge-global,
+        [data-theme="dark"] .grafico-intro, [data-theme="dark"] .estado-carregamento,
+        [data-theme="dark"] .ctrl-label, [data-theme="dark"] .nota-bloco { color: #94a3b8; }
+        [data-theme="dark"] .cta-simulador p { color: #cbd5e1; }
+        [data-theme="dark"] .btn-toggle { border-color: #475569; }
+        [data-theme="dark"] .btn-toggle button { background: #1e293b; color: #cbd5e1; border-right-color: #475569; }
+        [data-theme="dark"] .btn-toggle button:hover:not(.active) { background: #334155; }
+        [data-theme="dark"] .btn-toggle button.active { background: #2563eb; color: #fff; }
+        [data-theme="dark"] .metodo-box { background: #1e293b; border-color: #475569; border-left-color: #3b82f6; color: #cbd5e1; }
+        [data-theme="dark"] .cta-simulador { background: #1e3a5f; border-color: #3b82f6; }
+        [data-theme="dark"] .link-section p { background-color: #1e293b; color: #cbd5e1; }
+        [data-theme="dark"] main a:not(.button-link) { color: #93c5fd; }
+        [data-theme="dark"] .tabela-to { background: #1e293b; }
+        [data-theme="dark"] .tabela-to caption { background: #0f172a; color: #e2e8f0; border-color: #475569; }
+        [data-theme="dark"] .tabela-to th, [data-theme="dark"] .tabela-to td { border-color: #475569; color: #e2e8f0; }
+        [data-theme="dark"] .tabela-to td.neg { color: #fca5a5; }
+        [data-theme="dark"] .tabela-to thead th { background: #0f172a; }
+        [data-theme="dark"] .tabela-to tfoot td { background: #16202e; color: #94a3b8; }
+
+        @page { size: A4 portrait; margin: 10mm; }
+        @media print {
+            #menu-placeholder, #footer-placeholder, .breadcrumb, .skip-link, .controlos,
+            .link-section, #btn-voltar-topo, .cta-simulador,
+            .highcharts-exporting-group, .highcharts-button { display: none !important; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { background: #fff !important; color: #000 !important; }
+            .grafico-box, .metodo-box { break-inside: avoid; page-break-inside: avoid; }
+            details.faq-item { display: block !important; }
+            details.faq-item > div { display: block !important; }
+        }
+    </style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Saltar para o conteúdo</a>
+
+<div id="menu-placeholder"></div>
+<nav class="breadcrumb" aria-label="breadcrumb">
+    <ol>
+        <li><a href="/">Início</a></li>
+        <li>Regulação</li>
+        <li aria-current="page">A TAR e o preço do mercado</li>
+    </ol>
+</nav>
+
+<main id="main-content">
+    <div class="painel-header">
+        <h1>A TAR e o preço do mercado <span class="h1-sub">(OMIE e tarifas de acesso às redes desde 2010)</span></h1>
+        <p>Na energia da fatura entram o preço do mercado (o <strong>OMIE</strong>) e a <strong>tarifa de acesso às redes (TAR)</strong>, que a ERSE fixa. Os dois costumam andar em sentidos opostos: quando o mercado sobe, a TAR desce, e em 2022 e 2023 chegou a ser negativa. Aqui estão lado a lado, em cada período em que a TAR esteve em vigor desde 2010, na mesma unidade (€/MWh, sem IVA).</p>
+        <p class="badge-global" id="badge"></p>
+    </div>
+
+    <div class="controlos" aria-label="Escolhas">
+        <div class="grupo-ctrl">
+            <span class="ctrl-label">Tarifa</span>
+            <div class="btn-toggle" id="ctrl-tarifa" role="group" aria-label="Tarifa">
+                <button type="button" data-v="simples" class="active">Simples</button>
+                <button type="button" data-v="bi">Bi-horária</button>
+                <button type="button" data-v="tri">Tri-horária</button>
+            </div>
+        </div>
+        <div class="grupo-ctrl" id="grupo-ciclo" hidden>
+            <span class="ctrl-label">Ciclo</span>
+            <div class="btn-toggle" id="ctrl-ciclo" role="group" aria-label="Ciclo">
+                <button type="button" data-v="diario" class="active">Diário</button>
+                <button type="button" data-v="semanal">Semanal</button>
+            </div>
+        </div>
+        <div class="grupo-ctrl" id="grupo-periodo" hidden>
+            <span class="ctrl-label">Período horário</span>
+            <div class="btn-toggle" id="ctrl-periodo" role="group" aria-label="Período horário"></div>
+        </div>
+    </div>
+
+    <div id="estado" class="estado-carregamento">A carregar os dados…</div>
+
+    <div id="conteudo" hidden>
+        <div class="grafico-box" id="bloco-grafico">
+            <h2 id="titulo-grafico">OMIE e TAR em cada período</h2>
+            <p class="resumo-frase" id="resumo-frase"></p>
+            <div id="grafico" class="grafico"></div>
+            <p class="nota-bloco">As colunas são o OMIE PT médio e a TAR de energia de cada período em que a TAR esteve em vigor; a linha é a soma dos dois. A TAR de 2022, de 2023 e de 2024 mudou a meio do ano, por isso esses anos têm dois períodos.</p>
+        </div>
+
+        <div class="grafico-box" id="bloco-tabela">
+            <h2>Os valores</h2>
+            <div class="tabela-box" id="tabela"></div>
+        </div>
+
+        <div class="grafico-box" id="bloco-porque">
+            <h2>Porque é que a TAR desce quando o mercado sobe?</h2>
+            <div class="metodo-box">
+                <p>A TAR paga o uso das redes de transporte e de distribuição, a gestão do sistema e os <strong>custos de interesse económico geral (CIEG)</strong>. Uma parte destes paga a diferença entre o que recebem as centrais com tarifa garantida (sobretudo eólicas, solares e cogerações mais antigas) e o preço do mercado.</p>
+                <p>Quando o mercado sobe, essa diferença encolhe, e pode passar a ser a favor do sistema: a ERSE desconta-o na TAR. Em 2022 e 2023, com o mercado muito caro, a TAR de energia chegou a ser negativa, e a soma do OMIE com a TAR subiu muito menos do que o OMIE sozinho.</p>
+            </div>
+        </div>
+
+        <div class="grafico-box" id="bloco-metodo">
+            <h2>Fontes e método</h2>
+            <div class="metodo-box">
+                <p><strong>A TAR</strong> é a tarifa de acesso às redes de energia em BTN até 20,7 kVA dos quadros de tarifas e preços da <strong>ERSE</strong>, em cada período em que esteve em vigor (até 2014, a de mais de 2,3 kVA: até 2,3 kVA havia uma tarifa simples à parte). Passa de €/kWh para €/MWh multiplicando por 1000 (0,0921 €/kWh = 92,1 €/MWh). Nos ciclos diário e semanal, a TAR de cada período horário é a mesma.</p>
+                <p><strong>O OMIE</strong> é o preço do mercado diário para Portugal (OMIE PT), a média dos quartos de hora do período em que a TAR esteve em vigor; na tarifa bi-horária e na tri-horária, só os quartos de hora do período horário escolhido, no ciclo escolhido (diário ou semanal). O período em curso vai até ao último dia já leiloado.</p>
+                <p>De 15/06/2022 a 31/12/2023 vigorou o mecanismo ibérico, que limitou o preço do gás nas centrais: o OMIE ficou mais baixo, mas os consumidores pagavam à parte o custo desse ajuste, que não está aqui.</p>
+                <p><strong>A soma não é o preço final</strong>: faltam as perdas nas redes, a margem e os custos do comercializador, a potência contratada, as taxas e o IVA.</p>
+                <p id="metodo-dados">Os ficheiros, com licença CC BY 4.0, estão em <a href="https://dados.tiagofelicia.pt/data/agregados/tar_omie_btn.csv" target="_blank" rel="noopener">dados.tiagofelicia.pt</a>: <code>tar_omie_btn.csv</code> (a TAR e o OMIE de cada período, atualizado todos os dias) e <code>tar_btn_historico.csv</code> (todas as TAR em BTN desde 2009).</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="cta-simulador">
+        <h2>Ver mais</h2>
+        <p>As tabelas da TAR de cada ano, o OMIE dia a dia e a tarifa regulada.</p>
+        <div class="botoes">
+            <a href="tarifas-acesso-redes" class="button-link">📋 Tarifas de Acesso às Redes</a>
+            <a href="omie" class="button-link">📈 OMIE Histórico</a>
+            <a href="tarifa-regulada-eletricidade" class="button-link">🏛️ Tarifa Regulada</a>
+            <a href="eletricidade-tiagofelicia" class="button-link">⚡ Simulador Eletricidade</a>
+        </div>
+    </div>
+
+    <div class="link-section"><p>https://www.tiagofelicia.pt/tar-vs-omie</p></div>
+
+    <h2 id="faq" style="width:95%; max-width:1200px; margin:30px auto 12px auto; font-size:1.15em;">❔ Perguntas Frequentes</h2>
+    <div style="width:95%; max-width:1200px; margin:0 auto 30px auto;">
+        <details class="faq-item">
+            <summary><strong>O que é a TAR?</strong></summary>
+            <div class="faq-content">
+                <p>É a <strong>tarifa de acesso às redes</strong>, fixada pela ERSE. Paga o uso das redes de transporte e de distribuição, a gestão do sistema e os custos de interesse económico geral (CIEG).</p>
+                <p>Paga-se em todos os contratos, no mercado livre e na tarifa regulada, por dia de potência contratada e por kWh de energia. Esta página compara a parte da energia.</p>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong>Porque é que a TAR desce quando o mercado sobe?</strong></summary>
+            <div class="faq-content">
+                <p>Uma parte dos CIEG paga a diferença entre o que recebem as centrais com tarifa garantida (sobretudo eólicas, solares e cogerações mais antigas) e o preço do mercado. Quando o mercado sobe, essa diferença encolhe, e pode passar a ser a favor do sistema; a ERSE desconta-o nas TAR.</p>
+                <p>Em 2022 e 2023, com o mercado muito caro, a TAR de energia chegou a ser negativa.</p>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong>A soma do OMIE com a TAR é o preço que pago?</strong></summary>
+            <div class="faq-content">
+                <p>Não. É só uma parte da energia: faltam as perdas nas redes (o OMIE é multiplicado por um fator de perdas nos tarifários indexados), a margem e os custos do comercializador, a potência contratada, as taxas e o IVA.</p>
+                <p>Serve para ver como os dois se compensam ao longo dos anos.</p>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong>Qual é a diferença entre o ciclo diário e o semanal?</strong></summary>
+            <div class="faq-content">
+                <p>Nos dois, a TAR de cada período horário é a mesma; o que muda são as horas de cada período. No ciclo diário, o vazio é sempre das 22h às 8h; no semanal, o vazio dos dias úteis é mais curto e os sábados e domingos têm muitas mais horas de vazio. Por isso o OMIE médio de cada período é diferente nos dois ciclos.</p>
+                <p>As horas de cada ciclo estão nos <a href="periodos-horarios">Períodos horários</a>.</p>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong>De onde vêm os dados e como os posso descarregar?</strong></summary>
+            <div class="faq-content">
+                <p>A TAR vem dos quadros de tarifas e preços da <strong>ERSE</strong> de cada período; o OMIE PT, do <strong>OMIE</strong>, quarto de hora a quarto de hora. Os ficheiros estão em <a href="https://dados.tiagofelicia.pt/data/agregados/" target="_blank" rel="noopener">dados.tiagofelicia.pt</a>, com licença CC BY 4.0: a TAR e o OMIE por período são atualizados todos os dias.</p>
+            </div>
+        </details>
+    </div>
+</main>
+
+<div id="footer-placeholder"></div>
+<button type="button" id="btn-voltar-topo" title="Voltar ao topo" aria-label="Voltar ao topo">↑</button>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    try {
+        Highcharts.setOptions({ lang: {
+            decimalPoint: ',', thousandsSep: ' ',
+            contextButtonTitle: 'Menu do gráfico', viewFullscreen: 'Ver em ecrã inteiro', exitFullscreen: 'Sair do ecrã inteiro',
+            printChart: 'Imprimir', downloadPNG: 'Descarregar PNG', downloadJPEG: 'Descarregar JPEG', downloadPDF: 'Descarregar PDF',
+            downloadSVG: 'Descarregar SVG', downloadCSV: 'Descarregar CSV', downloadXLS: 'Descarregar XLS', viewData: 'Ver a tabela de dados',
+            hideData: 'Esconder a tabela de dados'
+        } });
+    } catch (_) {}
+
+    // ==================================================================
+    // CONFIGURAÇÃO
+    // ==================================================================
+    const URL_DADOS = 'agregados/tar_omie_btn.csv';
+    const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    // Os períodos horários de cada tarifa: [código, nome, coluna da TAR, colunas do OMIE no ciclo diário e semanal]
+    const TARIFAS = {
+        simples: { nome: 'tarifa simples', periodos: [['t', 'Todas as horas', 'tar_simples', 'omie', 'omie']] },
+        bi: { nome: 'tarifa bi-horária', periodos: [['fv', 'Fora de vazio', 'tar_bi_fv', 'omie_bd_fv', 'omie_bs_fv'],
+                                                    ['v', 'Vazio', 'tar_bi_v', 'omie_bd_v', 'omie_bs_v']] },
+        tri: { nome: 'tarifa tri-horária', periodos: [['p', 'Ponta', 'tar_tri_p', 'omie_td_p', 'omie_ts_p'],
+                                                      ['c', 'Cheias', 'tar_tri_c', 'omie_td_c', 'omie_ts_c'],
+                                                      ['v', 'Vazio', 'tar_tri_v', 'omie_td_v', 'omie_ts_v']] }
+    };
+    // Cores [tema claro, tema escuro]: o OMIE PT no azul do OMIE do site; a TAR em laranja; a soma escura
+    const COR = { omie: ['#007bff', '#60a5fa'], tar: ['#c2410c', '#fb923c'], soma: ['#1e293b', '#e2e8f0'] };
+
+    // ==================================================================
+    // FORMATAÇÃO
+    // ==================================================================
+    const vazio = v => v === null || v === undefined || !isFinite(v);
+    const fmt = (v, c = 1) => vazio(v) ? '—' : Number(v).toLocaleString('pt-PT', { minimumFractionDigits: c, maximumFractionDigits: c }).replace('-', '−');
+    const fmtMWh = v => vazio(v) ? '—' : fmt(v, 1) + ' €/MWh';
+    const fmtData = iso => { const [a, m, d] = iso.split('-'); return `${d}/${m}/${a}`; };
+    function _hcDark() {
+        const dk = document.documentElement.getAttribute('data-theme') === 'dark';
+        return { dk, bg: dk ? '#1e293b' : '#fff', txt: dk ? '#e2e8f0' : '#333', grelha: dk ? '#334155' : '#e6e6e6', suave: dk ? '#94a3b8' : '#5c636a' };
+    }
+    const corDe = (k, c) => COR[k][c.dk ? 1 : 0];
+
+    // ==================================================================
+    // DADOS
+    // ==================================================================
+    let LINHAS = [];
+    const E = { tarifa: 'simples', ciclo: 'diario', periodo: 't' };
+
+    function lerCSV(texto) {
+        const linhas = texto.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+        const cab = linhas.shift().split(',');
+        return linhas.map(l => { const v = l.split(','), r = {}; cab.forEach((c, i) => { r[c] = ['de', 'ate', 'ate_omie'].includes(c) ? v[i] : (v[i] === '' || v[i] === undefined ? null : +v[i]); }); return r; });
+    }
+    // O rótulo do período: «2015», «Jan–jun 2022», «2026 (até 02/12)»
+    function rotulo(r) {
+        const a = r.de.slice(0, 4), m1 = +r.de.slice(5, 7), m2 = +r.ate.slice(5, 7);
+        const ano = (r.de.slice(5) === '01-01' && r.ate.slice(5) === '12-31') ? a : `${MESES[m1 - 1].charAt(0).toUpperCase() + MESES[m1 - 1].slice(1)}–${MESES[m2 - 1]} ${a}`;
+        return r.ate_omie < r.ate ? `${ano} (até ${fmtData(r.ate_omie).slice(0, 5)})` : ano;
+    }
+    function selecao() {
+        const t = TARIFAS[E.tarifa];
+        const p = t.periodos.find(x => x[0] === E.periodo) || t.periodos[0];
+        const colOmie = E.ciclo === 'semanal' ? p[4] : p[3];
+        return { t, p, colTar: p[2], colOmie,
+                 nome: E.tarifa === 'simples' ? 'tarifa simples' : `${t.nome}, ${p[1].toLowerCase()} (ciclo ${E.ciclo === 'semanal' ? 'semanal' : 'diário'})` };
+    }
+    const pontos = s => LINHAS.map(r => ({ r, rot: rotulo(r), omie: r[s.colOmie], tar: r[s.colTar],
+                                           soma: vazio(r[s.colOmie]) || vazio(r[s.colTar]) ? null : r[s.colOmie] + r[s.colTar] }));
+
+    // ==================================================================
+    // FRASE, GRÁFICO E TABELA
+    // ==================================================================
+    function renderFrase(s, P) {
+        const ok = P.filter(x => !vazio(x.soma));
+        if (!ok.length) { document.getElementById('resumo-frase').textContent = ''; return; }
+        const pri = ok[0], ult = ok[ok.length - 1];
+        // A meio da frase, «em jan–jun 2022» (os rótulos começam por maiúscula para os eixos e a tabela)
+        const em = x => x.rot.charAt(0).toLowerCase() + x.rot.slice(1);
+        const caro = ok.reduce((m, x) => x.omie > m.omie ? x : m, ok[0]);
+        const baixa = ok.reduce((m, x) => x.tar < m.tar ? x : m, ok[0]);
+        let t = `Na ${s.nome}, em ${em(pri)}, o OMIE foi de <strong>${fmtMWh(pri.omie)}</strong> e a TAR de <strong>${fmtMWh(pri.tar)}</strong> (soma ${fmtMWh(pri.soma)}). `;
+        t += `Com o mercado mais caro, em ${em(caro)}, o OMIE chegou a <strong>${fmtMWh(caro.omie)}</strong> e a TAR ficou em <strong>${fmtMWh(caro.tar)}</strong>: a soma foi ${fmtMWh(caro.soma)}. `;
+        if (baixa !== caro) t += `A TAR mais baixa foi em ${em(baixa)}: ${fmtMWh(baixa.tar)}. `;
+        t += `Em ${em(ult)}: OMIE ${fmtMWh(ult.omie)} + TAR ${fmtMWh(ult.tar)} = <strong>${fmtMWh(ult.soma)}</strong>.`;
+        document.getElementById('resumo-frase').innerHTML = t;
+    }
+    function renderGrafico(s, P) {
+        const g = Highcharts.charts.filter(Boolean).find(ch => ch.renderTo && ch.renderTo.id === 'grafico');
+        if (g) g.destroy();
+        const c = _hcDark();
+        document.getElementById('titulo-grafico').textContent = `OMIE e TAR em cada período: ${s.nome}`;
+        Highcharts.chart('grafico', {
+            chart: { type: 'column', backgroundColor: c.bg, style: { fontFamily: 'inherit' } },
+            title: { text: null },
+            credits: { enabled: true, text: 'OMIE · ERSE · tiagofelicia.pt', href: 'https://www.tiagofelicia.pt/tar-vs-omie', style: { color: c.suave } },
+            exporting: { enabled: true, filename: `tar-vs-omie-${E.tarifa}${E.tarifa === 'simples' ? '' : '-' + E.ciclo + '-' + E.periodo}`,
+                         buttons: { contextButton: { menuItems: ['viewFullscreen', 'printChart', 'separator', 'downloadPNG', 'downloadJPEG', 'downloadPDF', 'downloadSVG', 'separator', 'downloadCSV', 'downloadXLS'] } } },
+            legend: { itemStyle: { color: c.txt, fontWeight: 'normal' }, itemHoverStyle: { color: c.dk ? '#fff' : '#000' } },
+            xAxis: { categories: P.map(x => x.rot), labels: { style: { color: c.txt, fontSize: '11px' } }, lineColor: c.grelha, tickColor: c.grelha },
+            yAxis: { title: { text: '€/MWh (sem IVA)', style: { color: c.txt } }, gridLineColor: c.grelha, labels: { style: { color: c.txt } },
+                     plotLines: [{ value: 0, color: c.txt, width: 1, zIndex: 3 }] },
+            plotOptions: { column: { borderWidth: 0, pointPadding: 0.05, groupPadding: 0.12 } },
+            tooltip: { shared: true, useHTML: true, backgroundColor: c.dk ? '#0f172a' : '#fff', style: { color: c.txt }, formatter: function () {
+                const x = P[this.points[0].point.index];
+                return `<b>${x.rot}</b><br>`
+                    + `<span style="color:${corDe('omie', c)}">●</span> OMIE: <b>${fmtMWh(x.omie)}</b><br>`
+                    + `<span style="color:${corDe('tar', c)}">●</span> TAR: <b>${fmtMWh(x.tar)}</b> <small>(${fmt(vazio(x.tar) ? null : x.tar / 1000, 4)} €/kWh)</small><br>`
+                    + `<span style="color:${corDe('soma', c)}">●</span> Soma: <b>${fmtMWh(x.soma)}</b>`;
+            } },
+            series: [
+                { name: 'OMIE PT', color: corDe('omie', c), data: P.map(x => x.omie) },
+                { name: 'TAR de energia', color: corDe('tar', c), data: P.map(x => x.tar) },
+                { type: 'line', name: 'OMIE + TAR', color: corDe('soma', c), lineWidth: 2, zIndex: 4,
+                  marker: { enabled: true, radius: 4, symbol: 'circle' }, data: P.map(x => x.soma) }
+            ]
+        });
+    }
+    function renderTabela(s, P) {
+        const td = v => `<td${!vazio(v) && v < 0 ? ' class="neg"' : ''}>${fmt(v, 1)}</td>`;
+        const linhas = P.map(x => `<tr><th scope="row">${x.rot}</th>${td(x.omie)}${td(x.tar)}${td(x.soma)}`
+            + `<td class="col-opcional">${fmt(vazio(x.tar) ? null : x.tar / 1000, 4)}</td></tr>`).join('');
+        document.getElementById('tabela').innerHTML = `<table class="tabela-to"><caption>OMIE e TAR em cada período: ${s.nome}</caption>`
+            + '<thead><tr><th scope="col" style="text-align:left">Período</th><th scope="col">OMIE PT<br><small>€/MWh</small></th>'
+            + '<th scope="col">TAR<br><small>€/MWh</small></th><th scope="col">OMIE + TAR<br><small>€/MWh</small></th>'
+            + '<th scope="col" class="col-opcional">TAR<br><small>€/kWh</small></th></tr></thead>'
+            + `<tbody>${linhas}</tbody><tfoot><tr><td colspan="5">Sem IVA. A soma não é o preço final: faltam as perdas, a margem do comercializador, a potência e as taxas. Valores negativos a vermelho.</td></tr></tfoot></table>`;
+    }
+    function renderBotoesPeriodo() {
+        const t = TARIFAS[E.tarifa];
+        document.getElementById('grupo-ciclo').hidden = E.tarifa === 'simples';
+        document.getElementById('grupo-periodo').hidden = E.tarifa === 'simples';
+        if (!t.periodos.some(p => p[0] === E.periodo)) E.periodo = t.periodos[0][0];
+        document.getElementById('ctrl-periodo').innerHTML = E.tarifa === 'simples' ? ''
+            : t.periodos.map(p => `<button type="button" data-v="${p[0]}" class="${p[0] === E.periodo ? 'active' : ''}">${p[1]}</button>`).join('');
+        document.querySelectorAll('#ctrl-tarifa button').forEach(b => b.classList.toggle('active', b.dataset.v === E.tarifa));
+        document.querySelectorAll('#ctrl-ciclo button').forEach(b => b.classList.toggle('active', b.dataset.v === E.ciclo));
+    }
+    function renderTudo() {
+        renderBotoesPeriodo();
+        const s = selecao(), P = pontos(s);
+        renderFrase(s, P); renderGrafico(s, P); renderTabela(s, P);
+        const ult = LINHAS[LINHAS.length - 1];
+        document.getElementById('badge').innerHTML = `${LINHAS.length} períodos, de <strong>${fmtData(LINHAS[0].de)}</strong> a <strong>${fmtData(ult.ate_omie)}</strong>`;
+    }
+    function guardarURL() {
+        const u = new URL(window.location.href);
+        u.searchParams.delete('tarifa'); u.searchParams.delete('ciclo'); u.searchParams.delete('periodo');
+        if (E.tarifa !== 'simples') {
+            u.searchParams.set('tarifa', E.tarifa);
+            if (E.ciclo !== 'diario') u.searchParams.set('ciclo', E.ciclo);
+            if (E.periodo !== TARIFAS[E.tarifa].periodos[0][0]) u.searchParams.set('periodo', E.periodo);
+        }
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+    }
+
+    async function carregar() {
+        const r = await fetchDados(URL_DADOS);
+        if (!r.ok) throw new Error(`${URL_DADOS}: HTTP ${r.status}`);
+        LINHAS = lerCSV(await r.text());
+        if (!LINHAS.length) throw new Error('sem dados');
+        const q = new URLSearchParams(window.location.search);
+        if (TARIFAS[q.get('tarifa')]) E.tarifa = q.get('tarifa');
+        if (q.get('ciclo') === 'semanal') E.ciclo = 'semanal';
+        if (q.get('periodo')) E.periodo = q.get('periodo');
+        if (!TARIFAS[E.tarifa].periodos.some(p => p[0] === E.periodo)) E.periodo = TARIFAS[E.tarifa].periodos[0][0];
+        document.getElementById('estado').hidden = true;
+        document.getElementById('conteudo').hidden = false;
+        renderTudo();
+    }
+    function falhou(err) {
+        console.error('TAR e OMIE:', err);
+        const el = document.getElementById('estado');
+        el.hidden = false; el.className = 'estado-erro'; el.textContent = 'Não foi possível carregar os dados. Tente novamente dentro de alguns minutos.';
+    }
+
+    document.querySelector('.controlos').addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b || !LINHAS.length) return;
+        const grupo = b.parentElement.id;
+        if (grupo === 'ctrl-tarifa') { E.tarifa = b.dataset.v; E.periodo = TARIFAS[E.tarifa].periodos[0][0]; }
+        else if (grupo === 'ctrl-ciclo') E.ciclo = b.dataset.v;
+        else if (grupo === 'ctrl-periodo') E.periodo = b.dataset.v;
+        else return;
+        guardarURL(); renderTudo();
+    });
+    document.addEventListener('themeChanged', () => { if (LINHAS.length) renderTudo(); });
+
+    const btnTopo = document.getElementById('btn-voltar-topo');
+    window.addEventListener('scroll', () => btnTopo.classList.toggle('visible', window.scrollY > 600), { passive: true });
+    btnTopo.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    window.addEventListener('beforeprint', () => document.querySelectorAll('details.faq-item').forEach(d => {
+        if (!d.hasAttribute('open')) { d.setAttribute('open', ''); d.dataset.openedForPrint = '1'; }
+    }));
+    window.addEventListener('afterprint', () => document.querySelectorAll('details.faq-item[data-opened-for-print]').forEach(d => {
+        d.removeAttribute('open'); delete d.dataset.openedForPrint;
+    }));
+
+    carregar().catch(falhou);
+});
+</script>
+
+<script src="script.js"></script>
+<script src="cookie-consent.js"></script>
+</body>
+</html>

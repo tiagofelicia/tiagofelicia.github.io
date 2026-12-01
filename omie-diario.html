@@ -1769,7 +1769,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const gwh = (k) => horas.reduce((s, x) => s + (x[k] || 0), 0) * h / 1000;
         const f1 = (v) => v.toFixed(1).replace('.', ',');
         // Vento e sol só contam se a previsão da eólica existe para quase todas as horas (sai ao fim da tarde da
-        // véspera; em alguns dias a ENTSO-E não a chega a ter). A solar vem vazia à noite, o que quer dizer zero.
+        // véspera; em alguns dias falta nos dados, e o recolector volta a pedi-la). A solar vem vazia à noite, o que
+        // quer dizer zero.
         const semEolica = (x) => x.eolicaPrev === null || x.eolicaPrev === undefined;
         const horasVento = horas.filter(x => !semEolica(x));
         const temVentoSol = horasVento.length >= horas.length - 2;
@@ -1787,7 +1788,7 @@ document.addEventListener('DOMContentLoaded', function() {
         } else if (futuro) {
             txt += '. A previsão do vento e do sol para este dia ainda não foi publicada: costuma chegar ao fim da tarde da véspera.';
         } else {
-            txt += '. A previsão da véspera do vento e do sol não chegou a ser publicada na ENTSO-E para este dia.';
+            txt += '. A previsão da véspera do vento e do sol deste dia ainda não está nos dados da ENTSO-E.';
         }
         if (!futuro) txt += ` <a href="/balanco-omie?data=${iso}">O que aconteceu, no Balanço do dia →</a>`;
         document.getElementById('previsao-resumo').innerHTML = txt;

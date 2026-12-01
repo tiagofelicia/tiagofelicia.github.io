@@ -2094,7 +2094,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // Só o primeiro bloco do CSV (antes da primeira linha vazia): a tabela
         // quarto-horária. O OMIE é igual em todos os tarifários; o ERC previsto
         // vem só nos que o faturam ao quarto de hora, e é igual entre eles.
-        const bloco = texto.replace(/^﻿/, '').split(/\r?\n\s*\r?\n/)[0];
+        const bloco = texto.replace(/^\uFEFF/, '').split(/\r?\n\s*\r?\n/)[0];
         const linhas = bloco.split(/\r?\n/).filter(l => l.trim());
         const cab = linhas[0].split(',');
         const i = n => cab.indexOf(n);

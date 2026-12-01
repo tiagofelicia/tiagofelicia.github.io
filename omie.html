@@ -969,7 +969,8 @@
         <p class="longo-prazo-intro">
             A média de cada ano e de cada mês desde 01/01/2010, sem o limite de 2 anos do período acima.
             Não mudam com o período nem com o fuso escolhidos. Em Portugal são médias simples dos preços em hora de Portugal
-            (Espanha nas mesmas horas); em Espanha, pelo dia espanhol, como o OMIE as publica (Portugal nas mesmas horas).<span id="longo-prazo-ate"></span>
+            (Espanha nas mesmas horas); em Espanha, pelo dia espanhol, como o OMIE as publica (Portugal nas mesmas horas).
+            Ao lado das tarifas de acesso às redes de cada período: <a href="/tar-vs-omie">A TAR e o preço do mercado</a>.<span id="longo-prazo-ate"></span>
         </p>
         <div class="longo-prazo-toggles">
             <div class="hh-mode-toggle" role="radiogroup" aria-label="País">
@@ -4234,7 +4235,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // CSV dos agregados: sem aspas nem vírgulas dentro dos campos; vazio = sem valor; *_utc = instante 'AAAA-MM-DD HH:MM' em UTC
     function parseAgregados(texto, chave) {
-        const linhas = texto.replace(/^﻿/, '').trim().split(/\r?\n/);
+        const linhas = texto.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
         const cab = linhas.shift().split(',').map(c => c.trim());
         return linhas.map(l => {
             const v = l.split(',');

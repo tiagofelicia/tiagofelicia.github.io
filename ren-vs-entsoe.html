@@ -689,7 +689,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // DADOS
     // ==================================================================
     function lerCSV(txt) {
-        const linhas = txt.replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim());
+        const linhas = txt.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
         const cab = linhas[0].split(',');
         return linhas.slice(1).map(l => { const v = l.split(','); const o = {}; cab.forEach((c, i) => { o[c] = v[i]; }); return o; });
     }

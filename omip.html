@@ -1234,7 +1234,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // O histórico não tem campos com vírgulas (a Descricao não é guardada),
     // por isso um split simples basta — sem o regex de CSV citado.
     function parseHistorico(texto) {
-        const linhas = texto.replace(/^﻿/, '').split(/\r?\n/);
+        const linhas = texto.replace(/^\uFEFF/, '').split(/\r?\n/);
         const cab = (linhas.shift() || '').split(',').map(h => h.trim());
         const iData = cab.indexOf('Data'), iZona = cab.indexOf('Zona'),
               iContrato = cab.indexOf('Contrato'), iValor = cab.indexOf('Valor');
