@@ -45,7 +45,7 @@ RULES = [
       "servicos-sistema.html", "quotas-agentes.html", "albufeiras.html",
       "ren-vs-entsoe.html", "quem-marca-o-preco.html", "gas-consumo-reservas.html",
       "europe-gas-storage.html", "mercados-trimestre.html", "resumo-do-dia.html",
-      "meta-2030.html", "previsao-vento-sol.html"},
+      "meta-2030.html", "previsao-vento-sol.html", "tar-vs-omie.html"},
      "daily", "0.8"),
     # Preços ao consumidor (Eurostat): os dados mudam duas vezes por ano
     ({"europe-consumer-prices.html", "europe-renewables.html"}, "monthly", "0.8"),
