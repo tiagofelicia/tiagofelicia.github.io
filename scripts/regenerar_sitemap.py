@@ -48,7 +48,7 @@ RULES = [
       "meta-2030.html"},
      "daily", "0.8"),
     # Preços ao consumidor (Eurostat): os dados mudam duas vezes por ano
-    ({"europe-consumer-prices.html"}, "monthly", "0.8"),
+    ({"europe-consumer-prices.html", "europe-renewables.html"}, "monthly", "0.8"),
     # Regulação eletricidade/gás
     ({"periodos-horarios.html", "tarifas-acesso-redes.html", "tarifas-acesso-redes-bte-mt-at-mat.html", "tarifa-social.html",
       "tarifa-regulada-eletricidade.html", "perfil-perdas.html",
@@ -103,6 +103,11 @@ LANG_ALTERNATES = {
         ("pt-pt", "/europe-gas-storage"),
         ("en", "/europe-gas-storage?lang=en"),
         ("x-default", "/europe-gas-storage"),
+    ],
+    "europe-renewables.html": [
+        ("pt-pt", "/europe-renewables"),
+        ("en", "/europe-renewables?lang=en"),
+        ("x-default", "/europe-renewables"),
     ],
 }
 
