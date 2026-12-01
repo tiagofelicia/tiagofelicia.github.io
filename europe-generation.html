@@ -527,6 +527,7 @@
         <div id="resumo-rapido" class="resumo-rapido" role="status" aria-live="polite" style="display:none;"></div>
         <div class="cross-link">
             <a href="#" id="link-precos" title="Ver preços de eletricidade para o mesmo dia" data-i18n="linkPrecos" data-i18n-title="linkPrecosTitle">&#128202; Ver preços de eletricidade</a>
+            <a href="europe-renewables" id="link-renovaveis" title="As renováveis de cada país, ano a ano desde 2015 (Eurostat)" data-i18n="linkRenov" data-i18n-title="linkRenovTitle">&#127757; Renováveis ano a ano, desde 2015</a>
         </div>
         <h1 id="titulo-mapa" data-i18n="mapH1">Mapa de Produção de Eletricidade na Europa</h1>
         <p data-i18n="subtitle">Percentagem de energia renovável no mix de produção por país</p>
@@ -1104,6 +1105,7 @@ document.addEventListener('DOMContentLoaded', function() {
             ariaIntervalo: 'Intervalo personalizado', lblInicio: 'Início:', lblFim: 'Fim:',
             dadosDesde: 'Dados disponíveis desde 01/01/2026 — Fonte: Energy-Charts API (Fraunhofer ISE)',
             linkPrecos: '📊 Ver preços de eletricidade', linkPrecosTitle: 'Ver preços de eletricidade para o mesmo dia',
+            linkRenov: '🌍 Renováveis ano a ano, desde 2015', linkRenovTitle: 'As renováveis de cada país, ano a ano desde 2015 (Eurostat)',
             subtitle: 'Percentagem de energia renovável no mix de produção por país',
             loading: 'A carregar dados...',
             ariaMapa: 'Mapa interativo da produção de eletricidade por país europeu',
@@ -1170,6 +1172,7 @@ document.addEventListener('DOMContentLoaded', function() {
             ariaIntervalo: 'Custom range', lblInicio: 'Start:', lblFim: 'End:',
             dadosDesde: 'Data available since 01/01/2026 — Source: Energy-Charts API (Fraunhofer ISE)',
             linkPrecos: '📊 View electricity prices', linkPrecosTitle: 'View electricity prices for the same day',
+            linkRenov: '🌍 Renewables year by year, since 2015', linkRenovTitle: 'Renewables in each country, year by year since 2015 (Eurostat)',
             subtitle: 'Share of renewable energy in the generation mix by country',
             loading: 'Loading data...',
             ariaMapa: 'Interactive map of electricity generation by European country',
@@ -3945,6 +3948,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (!lnk) return;
                 var d = (currentMode === 'custom' && customEnd) ? customEnd : seletorData.value;
                 lnk.href = 'europe-prices?date=' + encodeURIComponent(d);
+                // A página das renováveis ano a ano, na mesma língua
+                var lr = document.getElementById('link-renovaveis');
+                if (lr) lr.href = 'europe-renewables' + (typeof LANG !== 'undefined' && LANG === 'en' ? '?lang=en' : '');
             }
             updateCrossLink();
 

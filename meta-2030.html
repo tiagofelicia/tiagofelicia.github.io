@@ -390,7 +390,7 @@
                 </div>
             </div>
             <div id="grafico-europa" class="grafico alto"></div>
-            <p class="nota-bloco">Cada país tem a sua meta: a da União Europeia, para toda a energia, é de pelo menos 42,5% em 2030.</p>
+            <p class="nota-bloco">Cada país tem a sua meta: a da União Europeia, para toda a energia, é de pelo menos 42,5% em 2030. Todos os anos desde 2015, o mix e a potência de cada país: <a href="europe-renewables">Renováveis na Europa</a>.</p>
         </div>
 
         <!-- ====================== TODAS AS METAS ====================== -->
@@ -422,6 +422,7 @@
             <a href="balanco-historico" class="button-link">📊 Balanço Histórico</a>
             <a href="balanco-omie" class="button-link">⚡ Balanço Diário</a>
             <a href="europe-generation" class="button-link">🗺️ Produção na Europa</a>
+            <a href="europe-renewables" class="button-link">🌍 Renováveis na Europa, ano a ano</a>
             <a href="resumo-do-dia" class="button-link">📰 Resumo do dia</a>
         </div>
     </div>
@@ -578,7 +579,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const E = { ind: 'eletricidade', europa: 'eletricidade' };
 
     function lerCSV(texto) {
-        const linhas = texto.replace(/^﻿/, '').trim().split(/\r?\n/);
+        const linhas = texto.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
         const cab = linhas.shift().split(',');
         return linhas.map(l => { const v = l.split(','), r = {}; cab.forEach((c, i) => { r[c] = v[i] === undefined ? '' : v[i]; }); return r; });
     }

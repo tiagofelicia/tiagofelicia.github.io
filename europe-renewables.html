@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://dados.tiagofelicia.pt https://www.googletagmanager.com https://raw.githubusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://stats.g.doubleclick.net https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-src https://www.paypal.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2c3e50" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+
+    <title>Renováveis na Europa, Ano a Ano desde 2015 | Tiago Felícia</title>
+    <meta name="description" content="Eletricidade renovável, renováveis em toda a energia, mix de produção e solar e eólica instaladas em cada país europeu, ano a ano desde 2015. Dados do Eurostat." />
+    <meta name="keywords" content="renováveis na Europa, eletricidade renovável por país, energia solar, energia eólica, potência instalada, mix de produção, Eurostat, Portugal, Espanha, União Europeia, Tiago Felícia" />
+    <meta name="author" content="Tiago Felícia" />
+
+    <!-- Canonical por língua: a versão portuguesa e a ?lang=en apontam cada uma para si, e o hreflang
+         liga as duas -->
+    <script>(function () { var l = document.createElement('link'); l.rel = 'canonical'; l.href = 'https://www.tiagofelicia.pt/europe-renewables' + (new URLSearchParams(location.search).get('lang') === 'en' ? '?lang=en' : ''); document.head.appendChild(l); })();</script>
+    <link rel="alternate" hreflang="pt-pt" href="https://www.tiagofelicia.pt/europe-renewables" />
+    <link rel="alternate" hreflang="en" href="https://www.tiagofelicia.pt/europe-renewables?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="https://www.tiagofelicia.pt/europe-renewables" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Renováveis na Europa, ano a ano" />
+    <meta property="og:description" content="Quanto da eletricidade e da energia de cada país europeu é renovável, de onde vem e quanta solar e eólica tem instalada, ano a ano desde 2015. Dados do Eurostat." />
+    <meta property="og:url" content="https://www.tiagofelicia.pt/europe-renewables" />
+    <meta property="og:image" content="https://www.tiagofelicia.pt/images/social/social-share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="Renováveis na Europa — Tiago Felícia" />
+    <meta property="og:locale" content="pt_PT" />
+    <meta property="og:site_name" content="Tiago Felícia" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@tiagofelicia" />
+    <meta name="twitter:title" content="Renováveis na Europa, ano a ano" />
+    <meta name="twitter:description" content="Eletricidade renovável, mix de produção e solar e eólica instaladas em cada país europeu, ano a ano desde 2015. Dados do Eurostat." />
+    <meta name="twitter:image" content="https://www.tiagofelicia.pt/images/social/social-share.jpg" />
+
+    <link rel="icon" type="image/png" href="/images/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+    <link rel="shortcut icon" href="/images/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+    <link rel="manifest" href="/images/site.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="/theme.js"></script>
+    <script src="/dados.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/highcharts.js" integrity="sha384-SGSvmfhCM3hkGxTFp+XUzegWFyvDjY5Fp8XAwYgjU9m/ABGDZP155lxJcur+S8cc" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/modules/map.js" integrity="sha384-/L1bC1sakpDt5pNXRMvWoIhEHtfIQGNlLmZaM/FLMbHqMWN16TOaukUrzv/50r1V" crossorigin="anonymous"></script>
+    <script src="cores-graficos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/modules/exporting.js" integrity="sha384-TJE9ncU0vXo5KwYXnmu7CAHlkWo/9nOhkrBOhU6kS72Ofi4FzykryDfh+eqxniIc" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/modules/export-data.js" integrity="sha384-LyBxgyr7zYolp2N2sb66TW4ia0O2OQgB2LmYesJ++QzVNKqeDDKyHSwuPcTXTp15" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/modules/accessibility.js" integrity="sha384-sS4HBvki1hEKWbZcSkuClp+4/vLJOuzc6ns5B+G8Yuzme2a+hYQ+DZNJMI11XefP" crossorigin="anonymous"></script>
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-J4NWP00S4F"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {
+        'ad_storage': 'denied',
+        'ad_user_data': 'denied',
+        'ad_personalization': 'denied',
+        'analytics_storage': 'denied',
+        'wait_for_update': 500
+      });
+      if (localStorage.getItem('tf_cookie_consent') === 'accepted') {
+        gtag('consent', 'update', { 'analytics_storage': 'granted' });
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-J4NWP00S4F');
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      "name": "Renováveis na Europa, país a país e ano a ano",
+      "description": "Para cada país europeu, ano a ano desde 2015: a percentagem de renováveis na eletricidade e em toda a energia consumida, na conta da Diretiva das Renováveis; a parte de cada fonte (hídrica, eólica, solar, outras renováveis) na produção bruta de eletricidade; e a potência solar e eólica instalada.",
+      "url": "https://www.tiagofelicia.pt/europe-renewables",
+      "inLanguage": ["pt-PT", "en"],
+      "isAccessibleForFree": true,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "keywords": ["renováveis", "eletricidade renovável", "energia solar", "energia eólica", "potência instalada", "Eurostat", "Europa"],
+      "spatialCoverage": { "@type": "Place", "name": "Europa" },
+      "temporalCoverage": "2015-01-01/..",
+      "variableMeasured": [
+        { "@type": "PropertyValue", "name": "Renováveis na eletricidade (conta da Diretiva das Renováveis)", "unitText": "%" },
+        { "@type": "PropertyValue", "name": "Renováveis no consumo final bruto de energia", "unitText": "%" },
+        { "@type": "PropertyValue", "name": "Parte de cada fonte na produção bruta de eletricidade", "unitText": "%" },
+        { "@type": "PropertyValue", "name": "Potência solar fotovoltaica e eólica instalada", "unitText": "GW" }
+      ],
+      "isBasedOn": [
+        { "@type": "CreativeWork", "name": "Eurostat — nrg_ind_ren, nrg_bal_peh, nrg_inf_epcrw", "url": "https://ec.europa.eu/eurostat/" }
+      ],
+      "creator": { "@type": "Person", "name": "Tiago Felícia", "url": "https://www.tiagofelicia.pt/" },
+      "distribution": [
+        { "@type": "DataDownload", "encodingFormat": "text/csv", "name": "Quota de renováveis por país e ano", "contentUrl": "https://dados.tiagofelicia.pt/data/renovaveis/quota_renovaveis.csv" },
+        { "@type": "DataDownload", "encodingFormat": "text/csv", "name": "Produção bruta de eletricidade por fonte, por país e ano", "contentUrl": "https://dados.tiagofelicia.pt/data/renovaveis/producao_eletricidade.csv" },
+        { "@type": "DataDownload", "encodingFormat": "text/csv", "name": "Potência renovável instalada por país e ano", "contentUrl": "https://dados.tiagofelicia.pt/data/renovaveis/potencia_renovavel.csv" }
+      ]
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://www.tiagofelicia.pt/" },
+        { "@type": "ListItem", "position": 2, "name": "Renováveis na Europa", "item": "https://www.tiagofelicia.pt/europe-renewables" }
+      ]
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "O que mostra esta página?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A evolução das renováveis em cada país europeu, ano a ano desde 2015, com os números do Eurostat: quanto da eletricidade e de toda a energia consumida é renovável, de que fontes vem a eletricidade produzida (hídrica, eólica, solar e outras) e quanta solar e eólica está instalada. Há um mapa com uma barra para escolher o ano, os países ordenados, a subida desde 2015, uma comparação entre países e o mix de cada país." }
+        },
+        {
+          "@type": "Question",
+          "name": "Porque é que a eletricidade renovável é diferente da parte renovável da produção?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Porque são contas diferentes. A eletricidade renovável segue a Diretiva das Renováveis, que mede as metas: a hídrica e a eólica entram com a produção de um ano médio (normalizadas), e divide-se pelo consumo bruto de eletricidade, com as importações. A parte renovável da produção é a produção real de cada ano a dividir por toda a produção do país. Um país que exporta muita eletricidade renovável tem mais renováveis na produção do que no consumo; um que importa, o contrário." }
+        },
+        {
+          "@type": "Question",
+          "name": "Porque é que alguns países passam dos 100 %?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Na eletricidade renovável, a base é o consumo do país: a Noruega, a Islândia e a Albânia produzem mais eletricidade renovável (sobretudo hídrica) do que consomem, e exportam o resto, por isso a conta passa dos 100 %." }
+        },
+        {
+          "@type": "Question",
+          "name": "Porque é que o último ano não é o mesmo em todos os indicadores?",
+          "acceptedAnswer": { "@type": "Answer", "text": "O Eurostat publica as percentagens de renováveis de um ano no ano seguinte, primeiro como provisórias (só a eletricidade e o total) e depois definitivas; a produção por fonte e a potência instalada saem mais tarde, perto de dois anos depois do fim do ano. Por isso a eletricidade e o total vão até um ano mais tarde do que o mix e a potência." }
+        },
+        {
+          "@type": "Question",
+          "name": "De onde vêm os dados?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Do Eurostat: as percentagens de renováveis da série nrg_ind_ren (SHARES), a produção bruta por fonte da nrg_bal_peh e a potência instalada da nrg_inf_epcrw. Os ficheiros estão em dados.tiagofelicia.pt, com licença CC BY 4.0, e são atualizados todas as semanas." }
+        }
+      ]
+    }
+    </script>
+
+    <style>
+        .metodo-box, .grafico-box, .bloco-vazio, .cta-simulador { box-sizing: border-box; }
+        .metodo-box, .cta-simulador { max-width: min(1200px, 100%); }
+
+        .painel-header { text-align: center; margin-bottom: 16px; }
+        .painel-header h1 { margin: 0 0 8px 0; font-size: 1.4em; color: #2c3e50; }
+        .painel-header h1 .h1-sub { font-size: 0.6em; font-weight: 400; color: #5c636a; }
+        .painel-header p { margin: 4px auto 0; font-size: 0.9em; color: #5c636a; max-width: 900px; line-height: 1.55; }
+        .badge-global { text-align: center; font-size: 0.82em; color: #555; margin: 10px 0 0 0; }
+        .badge-global strong { color: #2c3e50; }
+
+        /* --- Controlos --- */
+        .controlos { width: 95%; max-width: 1200px; margin: 0 auto 14px auto; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+        .controlos-linha { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 16px; }
+        .bloco-controlos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 16px; margin: 0 0 10px 0; }
+        .grupo-ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .ctrl-label { font-size: 0.75em; color: #5c636a; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+        .btn-toggle { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 5px; overflow: hidden; flex-wrap: wrap; }
+        .btn-toggle button { background: #fff; border: none; border-right: 1px solid #cbd5e1; padding: 6px 13px; font-size: 0.88em; cursor: pointer; color: #475569; transition: background 0.15s, color 0.15s; white-space: nowrap; }
+        .btn-toggle button:last-child { border-right: none; }
+        .btn-toggle button:hover:not(.active) { background: #f1f5f9; }
+        .btn-toggle button.active { background: #2563eb; color: #fff; font-weight: 600; }
+        .controlos select, .bloco-controlos select { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.9em; background: #fff; color: #2c3e50; max-width: 100%; }
+        .btn-nav { background: #fff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 5px 10px; cursor: pointer; color: #475569; font-size: 0.9em; }
+        .btn-nav:hover:not(:disabled) { background: #f1f5f9; }
+        .btn-nav:disabled { opacity: 0.4; cursor: default; }
+        .btn-nav.ativo { background: #2563eb; border-color: #2563eb; color: #fff; }
+        #btn-partilhar { background: #fff; border: 1px solid #cbd5e1; padding: 6px 13px; font-size: 0.9em; cursor: pointer; color: #2c3e50; border-radius: 5px; display: inline-flex; align-items: center; gap: 6px; }
+        #btn-partilhar:hover { background: #e2e8f0; }
+        .lang-switch { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 5px; overflow: hidden; font-size: 0.82em; }
+        .lang-switch a { padding: 6px 10px; color: #475569; text-decoration: none; font-weight: 600; border-right: 1px solid #cbd5e1; }
+        .lang-switch a:last-child { border-right: none; }
+        .lang-switch a.active { background: #2563eb; color: #fff; }
+        .lang-switch a:not(.active):hover { background: #e2e8f0; }
+        .toast-feedback { position: fixed; top: 20px; right: 20px; background: #15803d; color: white; padding: 11px 18px; border-radius: 6px; z-index: 9999; box-shadow: 0 4px 12px rgba(0,0,0,0.25); font-weight: 500; font-size: 0.95em; }
+
+        /* O style.css tem regras genéricas para o <nav> do site; um <nav> dentro do <main> apanha-as */
+        .mini-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px auto 16px auto; width: 95%; max-width: 1200px; padding: 4px 0; background: transparent; position: static !important; z-index: auto; }
+        .mini-nav .mini-nav-chip { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; border-radius: 16px; padding: 5px 12px; font-size: 0.85em; font-weight: 500; text-decoration: none; transition: background 0.15s; }
+        .mini-nav .mini-nav-chip:hover { background: #e2e8f0; text-decoration: none; }
+
+        .grafico-box { width: 95%; max-width: 1200px; margin: 0 auto 14px auto; }
+        .grafico-box h2 { font-size: 1.15em; color: #2c3e50; margin: 30px 0 6px 0; }
+        .grafico-intro { font-size: 0.88em; color: #5c636a; margin: 0 0 12px 0; line-height: 1.5; }
+        .grafico { width: 100%; height: 440px; }
+        .grafico.alto { height: 760px; }
+        #mapa { height: 680px; }
+        .bloco-vazio { padding: 26px 14px; text-align: center; color: #5c636a; font-size: 0.9em; background: #f8f9fa; border: 1px dashed #dee2e6; border-radius: 8px; }
+        .nota-bloco { font-size: 0.8em; color: #5c636a; margin: 6px 0 0; line-height: 1.5; }
+        .resumo-frase { font-size: 1em; color: #2c3e50; line-height: 1.6; margin: 0 0 14px 0; }
+
+        /* Os países da comparação */
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0 0 0; }
+        .chip { display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 14px; padding: 3px 4px 3px 10px; font-size: 0.85em; color: #1e293b; }
+        .chip i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+        .chip button { border: none; background: transparent; cursor: pointer; color: #475569; font-size: 1em; padding: 0 6px; line-height: 1.4; border-radius: 10px; }
+        .chip button:hover { background: #e2e8f0; }
+
+        .metodo-box { background: #f8f9fa; border: 1px solid #dee2e6; border-left: 4px solid #2563eb; border-radius: 0 6px 6px 0; padding: 12px 16px; font-size: 0.87em; color: #334155; margin: 0 0 14px 0; line-height: 1.55; }
+        .metodo-box p { margin: 0 0 8px 0; }
+        .metodo-box p:last-child { margin-bottom: 0; }
+        .estado-carregamento { text-align: center; color: #5c636a; padding: 40px 10px; font-size: 0.95em; }
+        .estado-erro { text-align: center; color: #c0392b; padding: 30px 10px; font-size: 0.95em; }
+
+        .cta-simulador { width: 95%; max-width: 1200px; margin: 30px auto; background: #eef6ff; border: 1px solid #b8daff; border-radius: 8px; padding: 18px 20px; text-align: center; }
+        .cta-simulador h2 { margin: 0 0 8px 0; font-size: 1.12em; color: #2c3e50; }
+        .cta-simulador p { margin: 0 0 14px 0; font-size: 0.92em; color: #555; }
+        .cta-simulador .botoes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .link-section { text-align: center; margin: 22px auto; }
+        .link-section p { font-family: monospace; font-size: 0.9em; color: #555; background-color: #e9ecef; padding: 8px 12px; border-radius: 4px; display: inline-block; margin: 0; overflow-wrap: anywhere; }
+
+        /* FAQ nas duas línguas: cada bloco tem a versão PT e a EN, e só se vê a da página */
+        html[lang="en"] [data-lang-block="pt"] { display: none; }
+        html:not([lang="en"]) [data-lang-block="en"] { display: none; }
+
+        #btn-voltar-topo { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 50%; background: #2563eb; color: #fff; border: none; font-size: 1.2em; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 900; }
+        #btn-voltar-topo.visible { opacity: 1; pointer-events: auto; }
+        #btn-voltar-topo:hover { background: #1d4ed8; transform: translateY(-2px); }
+
+        @media (max-width: 700px) {
+            .grafico { height: 380px; }
+            .grafico.alto { height: 820px; }
+            #mapa { height: 440px; }
+            .btn-toggle button { padding: 5px 10px; font-size: 0.82em; }
+        }
+
+        /* --- Modo escuro --- */
+        [data-theme="dark"] #menu-placeholder { background: #0f172a !important; }
+        [data-theme="dark"] .painel-header h1, [data-theme="dark"] .badge-global strong,
+        [data-theme="dark"] .grafico-box h2, [data-theme="dark"] .cta-simulador h2, [data-theme="dark"] .resumo-frase { color: #e2e8f0; }
+        [data-theme="dark"] .painel-header p, [data-theme="dark"] .painel-header h1 .h1-sub, [data-theme="dark"] .badge-global,
+        [data-theme="dark"] .grafico-intro, [data-theme="dark"] .estado-carregamento,
+        [data-theme="dark"] .ctrl-label, [data-theme="dark"] .nota-bloco { color: #94a3b8; }
+        [data-theme="dark"] .cta-simulador p { color: #cbd5e1; }
+        [data-theme="dark"] .mini-nav .mini-nav-chip { background: #1e293b; color: #cbd5e1; border-color: #475569; }
+        [data-theme="dark"] .mini-nav .mini-nav-chip:hover { background: #334155; }
+        [data-theme="dark"] .bloco-vazio { background: #1e293b; border-color: #475569; color: #94a3b8; }
+        [data-theme="dark"] .btn-toggle, [data-theme="dark"] .lang-switch { border-color: #475569; }
+        [data-theme="dark"] .btn-toggle button { background: #1e293b; color: #cbd5e1; border-right-color: #475569; }
+        [data-theme="dark"] .btn-toggle button:hover:not(.active) { background: #334155; }
+        [data-theme="dark"] .btn-toggle button.active, [data-theme="dark"] .lang-switch a.active { background: #2563eb; color: #fff; }
+        [data-theme="dark"] .lang-switch a { color: #cbd5e1; border-color: #475569; }
+        [data-theme="dark"] .lang-switch a:not(.active):hover { background: #334155; }
+        [data-theme="dark"] .controlos select, [data-theme="dark"] .bloco-controlos select,
+        [data-theme="dark"] .btn-nav, [data-theme="dark"] #btn-partilhar { background: #1e293b; border-color: #475569; color: #e2e8f0; }
+        [data-theme="dark"] .btn-nav:hover:not(:disabled), [data-theme="dark"] #btn-partilhar:hover { background: #334155; }
+        [data-theme="dark"] .btn-nav.ativo { background: #2563eb; border-color: #2563eb; color: #fff; }
+        [data-theme="dark"] .chip { background: #1e293b; border-color: #475569; color: #e2e8f0; }
+        [data-theme="dark"] .chip button { color: #cbd5e1; }
+        [data-theme="dark"] .chip button:hover { background: #334155; }
+        [data-theme="dark"] .metodo-box { background: #1e293b; border-color: #475569; border-left-color: #3b82f6; color: #cbd5e1; }
+        [data-theme="dark"] .cta-simulador { background: #1e3a5f; border-color: #3b82f6; }
+        [data-theme="dark"] .link-section p { background-color: #1e293b; color: #cbd5e1; }
+        [data-theme="dark"] main a:not(.button-link):not(.mini-nav-chip):not([data-lang]) { color: #93c5fd; }
+
+        @page { size: A4 portrait; margin: 10mm; }
+        @media print {
+            #menu-placeholder, #footer-placeholder, .breadcrumb, .skip-link, .mini-nav, .controlos .grupo-acoes,
+            .toast-feedback, .link-section, #btn-voltar-topo, .cta-simulador, .chip button,
+            .highcharts-exporting-group, .highcharts-button { display: none !important; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { background: #fff !important; color: #000 !important; }
+            .grafico-box, .metodo-box { break-inside: avoid; page-break-inside: avoid; }
+            details.faq-item { display: block !important; }
+            details.faq-item > div { display: block !important; }
+        }
+    </style>
+</head>
+<body>
+<a href="#main-content" class="skip-link" data-i18n="skip">Saltar para o conteúdo</a>
+
+<div id="menu-placeholder"></div>
+<nav class="breadcrumb" aria-label="breadcrumb">
+    <ol>
+        <li><a href="/" data-i18n="breadcrumbHome">Início</a></li>
+        <li data-i18n="breadcrumbEuropa">Europa</li>
+        <li aria-current="page" data-i18n="breadcrumbThis">Renováveis na Europa</li>
+    </ol>
+</nav>
+
+<main id="main-content">
+    <div class="painel-header">
+        <h1><span data-i18n="h1">Renováveis na Europa</span> <span class="h1-sub" data-i18n="h1sub">(ano a ano, desde 2015)</span></h1>
+        <p data-i18n-html="subtitle">Quanto da eletricidade e da energia de cada país europeu é renovável, de que fontes vem a eletricidade e quanta solar e eólica está instalada, ano a ano desde 2015. Fonte: <strong>Eurostat</strong>.</p>
+        <p class="badge-global" id="badge"></p>
+    </div>
+
+    <div class="controlos" aria-label="Escolhas" data-i18n-aria="ariaControlos" data-barra-periodo data-bp-rotulo="#sel-ano" data-bp-ant="#ano-ant" data-bp-seg="#ano-seg" data-bp-escolhas="#ctrl-ind button">
+        <div class="controlos-linha">
+            <div class="grupo-ctrl">
+                <span class="ctrl-label" data-i18n="lblInd">Mostrar</span>
+                <div class="btn-toggle" id="ctrl-ind" role="group" aria-label="Indicador" data-i18n-aria="lblInd">
+                    <button type="button" data-v="eletricidade" class="active" data-i18n="indEletricidade" data-i18n-title="indEletricidadeTit" title="% de renováveis na eletricidade, na conta da meta">Eletricidade renovável</button>
+                    <button type="button" data-v="total" data-i18n="indTotal" data-i18n-title="indTotalTit" title="% de renováveis em toda a energia consumida">Toda a energia</button>
+                    <button type="button" data-v="producao" data-i18n="indProducao" data-i18n-title="indProducaoTit" title="% renovável da produção bruta de eletricidade">Produção</button>
+                    <button type="button" data-v="solar" data-i18n="indSolar" data-i18n-title="indSolarTit" title="Potência solar fotovoltaica instalada">Solar (GW)</button>
+                    <button type="button" data-v="eolica" data-i18n="indEolica" data-i18n-title="indEolicaTit" title="Potência eólica instalada">Eólica (GW)</button>
+                </div>
+            </div>
+        </div>
+        <div class="controlos-linha">
+            <div class="grupo-ctrl">
+                <label class="ctrl-label" for="sel-ano" data-i18n="lblAno">Ano</label>
+                <button type="button" class="btn-nav" id="ano-ant" title="Ano anterior" aria-label="Ano anterior" data-i18n-title="anoAnt" data-i18n-aria="anoAnt">&#10094;</button>
+                <select id="sel-ano"></select>
+                <button type="button" class="btn-nav" id="ano-seg" title="Ano seguinte" aria-label="Ano seguinte" data-i18n-title="anoSeg" data-i18n-aria="anoSeg">&#10095;</button>
+                <button type="button" class="btn-nav" id="ano-animar" title="Percorrer os anos" data-i18n-title="animarTit" aria-pressed="false">▶ <span data-i18n="animar">Animar</span></button>
+            </div>
+            <div class="grupo-ctrl grupo-acoes">
+                <button type="button" id="btn-partilhar" title="Copiar ou partilhar o link desta vista" data-i18n-title="shareTitle"><span aria-hidden="true">📤</span> <span data-i18n="share">Partilhar</span></button>
+                <span class="lang-switch" role="group" aria-label="Idioma / Language">
+                    <a href="#" data-lang="pt">PT</a><a href="#" data-lang="en">EN</a>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <nav class="mini-nav" aria-label="Navegação rápida da página" data-i18n-aria="ariaNav">
+        <a href="#bloco-mapa" class="mini-nav-chip" data-i18n="navMapa">🗺️ Mapa</a>
+        <a href="#bloco-ranking" class="mini-nav-chip" data-i18n="navRanking">🏆 Países ordenados</a>
+        <a href="#bloco-comparar" class="mini-nav-chip" data-i18n="navComparar">📈 Comparar países</a>
+        <a href="#bloco-mix" class="mini-nav-chip" data-i18n="navMix">🧩 Mix de um país</a>
+        <a href="#bloco-metodo" class="mini-nav-chip" data-i18n="navMetodo">🔎 Fontes e método</a>
+        <a href="#faq" class="mini-nav-chip" data-i18n="navFaq">❔ Perguntas</a>
+    </nav>
+
+    <div id="estado" class="estado-carregamento" data-i18n="loading">A carregar os dados…</div>
+
+    <div id="conteudo" hidden>
+        <div class="grafico-box" id="bloco-mapa">
+            <p class="resumo-frase" id="resumo-frase"></p>
+            <h2 id="titulo-mapa" data-i18n="h2Mapa">No mapa</h2>
+            <p class="grafico-intro" id="intro-mapa"></p>
+            <div id="mapa" class="grafico"></div>
+            <p class="nota-bloco" id="nota-mapa"></p>
+        </div>
+
+        <div class="grafico-box" id="bloco-ranking">
+            <h2 data-i18n="h2Ranking">Países ordenados</h2>
+            <p class="grafico-intro" id="intro-ranking"></p>
+            <div class="bloco-controlos">
+                <div class="grupo-ctrl">
+                    <span class="ctrl-label" data-i18n="lblOrdenar">Ordenar por</span>
+                    <div class="btn-toggle" id="ctrl-rank" role="group" aria-label="Ordenar por" data-i18n-aria="lblOrdenar">
+                        <button type="button" data-v="valor" class="active" data-i18n="rankValor">Valor no ano</button>
+                        <button type="button" data-v="subida" data-i18n="rankSubida">Subida desde 2015</button>
+                    </div>
+                </div>
+            </div>
+            <div id="grafico-ranking" class="grafico alto"></div>
+        </div>
+
+        <div class="grafico-box" id="bloco-comparar">
+            <h2 data-i18n="h2Comparar">Comparar países</h2>
+            <p class="grafico-intro" data-i18n="compararIntro">O indicador escolhido, ano a ano, para os países da lista. Junte países na lista ou clicando no mapa ou nas barras.</p>
+            <div class="bloco-controlos">
+                <div class="grupo-ctrl">
+                    <label class="ctrl-label" for="sel-juntar" data-i18n="lblJuntar">Juntar</label>
+                    <select id="sel-juntar"></select>
+                </div>
+            </div>
+            <div id="grafico-comparar" class="grafico"></div>
+            <div class="chips" id="chips"></div>
+        </div>
+
+        <div class="grafico-box" id="bloco-mix">
+            <h2 data-i18n="h2Mix">Mix de um país</h2>
+            <p class="grafico-intro" data-i18n="mixIntro">De que fontes veio a eletricidade produzida em cada ano, em percentagem da produção bruta. A parte não renovável inclui a hídrica feita com água antes bombeada.</p>
+            <div class="bloco-controlos">
+                <div class="grupo-ctrl">
+                    <label class="ctrl-label" for="sel-pais" data-i18n="lblPais">País</label>
+                    <select id="sel-pais"></select>
+                </div>
+            </div>
+            <div id="grafico-mix" class="grafico"></div>
+            <p class="nota-bloco" id="nota-mix"></p>
+        </div>
+
+        <div class="grafico-box" id="bloco-metodo">
+            <h2 data-i18n="h2Metodo">Fontes e método</h2>
+            <div class="metodo-box">
+                <p data-i18n-html="metodo1">Todos os números são do <strong>Eurostat</strong>. A <strong>eletricidade renovável</strong> e as <strong>renováveis em toda a energia</strong> são as percentagens da série SHARES (nrg_ind_ren), na conta da Diretiva das Renováveis, a mesma das metas europeias e nacionais: a hídrica e a eólica entram com a produção de um ano médio, a bombagem não conta, e a base é o consumo bruto, com as importações. O último ano sai primeiro provisório.</p>
+                <p data-i18n-html="metodo2">A <strong>produção</strong> e o <strong>mix</strong> são a produção bruta de eletricidade por fonte (nrg_bal_peh), real, a dividir por toda a produção do país: a «outra renovável» é a biomassa, o biogás, os resíduos renováveis, a geotermia, a solar térmica e as ondas; a não renovável inclui a hídrica feita com água antes bombeada. A <strong>potência</strong> é a instalada no fim de cada ano (nrg_inf_epcrw), com o autoconsumo que o Eurostat conta.</p>
+                <p data-i18n-html="metodo3">A União Europeia é a da própria série (os 27). Nas percentagens, a «subida desde 2015» é em pontos percentuais; na potência, em GW.</p>
+                <p id="metodo-dados"></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="cta-simulador">
+        <h2 data-i18n="ctaTitulo">E Portugal?</h2>
+        <p data-i18n="ctaTexto">As metas de Portugal para 2030, a produção de cada dia na Europa e os preços da eletricidade estão nestas páginas.</p>
+        <div class="botoes">
+            <a href="meta-2030" class="button-link" data-i18n="ctaMeta">🎯 Meta 2030 das renováveis</a>
+            <a href="europe-generation" class="button-link" id="cta-producao" data-i18n="ctaProducao">🗺️ Produção na Europa, dia a dia</a>
+            <a href="europe-prices" class="button-link" id="cta-precos" data-i18n="ctaPrecos">⚡ Preços da eletricidade na Europa</a>
+        </div>
+    </div>
+
+    <div class="link-section"><p>https://www.tiagofelicia.pt/europe-renewables</p></div>
+
+    <h2 id="faq" style="width:95%; max-width:1200px; margin:30px auto 12px auto; font-size:1.15em;" data-i18n="h2Faq">❔ Perguntas Frequentes</h2>
+    <div style="width:95%; max-width:1200px; margin:0 auto 30px auto;">
+        <details class="faq-item">
+            <summary><strong><span data-lang-block="pt">O que mostra esta página?</span><span data-lang-block="en">What does this page show?</span></strong></summary>
+            <div class="faq-content">
+                <div data-lang-block="pt"><p>A evolução das renováveis em cada país europeu, ano a ano desde 2015, com os números do <strong>Eurostat</strong>: quanto da eletricidade e de toda a energia consumida é renovável, de que fontes vem a eletricidade produzida (hídrica, eólica, solar e outras) e quanta solar e eólica está instalada.</p><p>Há um mapa com uma barra para escolher o ano, os países ordenados, a subida desde 2015, uma comparação entre países e o mix de cada país.</p></div>
+                <div data-lang-block="en"><p>How renewables have evolved in each European country, year by year since 2015, using <strong>Eurostat</strong> figures: how much of the electricity and of all the energy consumed is renewable, which sources the electricity produced comes from (hydro, wind, solar and others) and how much solar and wind capacity is installed.</p><p>There is a map with a year selector, the countries ranked, the rise since 2015, a comparison between countries and each country's mix.</p></div>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong><span data-lang-block="pt">Porque é que a eletricidade renovável é diferente da parte renovável da produção?</span><span data-lang-block="en">Why is renewable electricity different from the renewable share of generation?</span></strong></summary>
+            <div class="faq-content">
+                <div data-lang-block="pt"><p>Porque são contas diferentes. A <strong>eletricidade renovável</strong> segue a Diretiva das Renováveis, que mede as metas: a hídrica e a eólica entram com a produção de um ano médio (normalizadas), e divide-se pelo consumo bruto de eletricidade, com as importações. A <strong>parte renovável da produção</strong> é a produção real de cada ano a dividir por toda a produção do país.</p><p>Um país que exporta muita eletricidade renovável tem mais renováveis na produção do que no consumo; um que importa, o contrário.</p></div>
+                <div data-lang-block="en"><p>Because they are different calculations. <strong>Renewable electricity</strong> follows the Renewable Energy Directive, which measures the targets: hydro and wind count with the output of an average year (normalised), divided by gross electricity consumption, including imports. The <strong>renewable share of generation</strong> is each year's actual output divided by all the country's generation.</p><p>A country that exports a lot of renewable electricity has a higher renewable share in generation than in consumption; one that imports, the opposite.</p></div>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong><span data-lang-block="pt">Porque é que alguns países passam dos 100 %?</span><span data-lang-block="en">Why do some countries go above 100%?</span></strong></summary>
+            <div class="faq-content">
+                <div data-lang-block="pt"><p>Na eletricidade renovável, a base é o consumo do país: a <strong>Noruega</strong>, a <strong>Islândia</strong> e a <strong>Albânia</strong> produzem mais eletricidade renovável (sobretudo hídrica) do que consomem, e exportam o resto, por isso a conta passa dos 100 %.</p></div>
+                <div data-lang-block="en"><p>For renewable electricity, the base is the country's consumption: <strong>Norway</strong>, <strong>Iceland</strong> and <strong>Albania</strong> produce more renewable electricity (mostly hydro) than they consume and export the rest, so the figure goes above 100%.</p></div>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong><span data-lang-block="pt">Porque é que o último ano não é o mesmo em todos os indicadores?</span><span data-lang-block="en">Why is the latest year not the same for every indicator?</span></strong></summary>
+            <div class="faq-content">
+                <div data-lang-block="pt"><p>O Eurostat publica as percentagens de renováveis de um ano no ano seguinte, primeiro como provisórias (só a eletricidade e o total) e depois definitivas; a produção por fonte e a potência instalada saem mais tarde, perto de dois anos depois do fim do ano. Por isso a eletricidade e o total vão até um ano mais tarde do que o mix e a potência.</p></div>
+                <div data-lang-block="en"><p>Eurostat publishes a year's renewable shares the following year, first as provisional (only electricity and the total) and later as final; generation by source and installed capacity come out later, close to two years after the end of the year. That is why electricity and the total go one year further than the mix and capacity.</p></div>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong><span data-lang-block="pt">De onde vêm os dados?</span><span data-lang-block="en">Where does the data come from?</span></strong></summary>
+            <div class="faq-content">
+                <div data-lang-block="pt"><p>Do <strong>Eurostat</strong>: as percentagens de renováveis da série nrg_ind_ren (SHARES), a produção bruta por fonte da nrg_bal_peh e a potência instalada da nrg_inf_epcrw. Os ficheiros estão em <a href="https://dados.tiagofelicia.pt/data/renovaveis/" target="_blank" rel="noopener">dados.tiagofelicia.pt</a>, com licença CC BY 4.0, e são atualizados todas as semanas.</p></div>
+                <div data-lang-block="en"><p>From <strong>Eurostat</strong>: renewable shares from the nrg_ind_ren (SHARES) series, gross generation by source from nrg_bal_peh and installed capacity from nrg_inf_epcrw. The files are at <a href="https://dados.tiagofelicia.pt/data/renovaveis/" target="_blank" rel="noopener">dados.tiagofelicia.pt</a>, under a CC BY 4.0 licence, and are updated every week.</p></div>
+            </div>
+        </details>
+    </div>
+</main>
+
+<div id="footer-placeholder"></div>
+<button type="button" id="btn-voltar-topo" title="Voltar ao topo" aria-label="Voltar ao topo" data-i18n-title="topo" data-i18n-aria="topo">↑</button>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ==================================================================
+    // LÍNGUA (PT / EN): o mesmo ficheiro serve as duas, por ?lang=en
+    // ==================================================================
+    const LANG = new URLSearchParams(window.location.search).get('lang') === 'en' ? 'en' : 'pt';
+    const EN = LANG === 'en';
+    const LOC = EN ? 'en-GB' : 'pt-PT';
+    try {
+        Highcharts.setOptions({ lang: EN ? { decimalPoint: '.', thousandsSep: ',' } : {
+            decimalPoint: ',', thousandsSep: ' ',
+            months: ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
+            shortMonths: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
+            contextButtonTitle: 'Menu do gráfico', viewFullscreen: 'Ver em ecrã inteiro', exitFullscreen: 'Sair do ecrã inteiro',
+            printChart: 'Imprimir', downloadPNG: 'Descarregar PNG', downloadJPEG: 'Descarregar JPEG', downloadPDF: 'Descarregar PDF',
+            downloadSVG: 'Descarregar SVG', downloadCSV: 'Descarregar CSV', downloadXLS: 'Descarregar XLS', viewData: 'Ver a tabela de dados',
+            hideData: 'Esconder a tabela de dados', zoomIn: 'Aproximar', zoomOut: 'Afastar', resetZoom: 'Repor o zoom'
+        } });
+    } catch (_) {}
+
+    const I18N = {
+        pt: {
+            htmlLang: 'pt-PT', title: 'Renováveis na Europa, Ano a Ano desde 2015 | Tiago Felícia',
+            metaDesc: 'Eletricidade renovável, renováveis em toda a energia, mix de produção e solar e eólica instaladas em cada país europeu, ano a ano desde 2015. Dados do Eurostat.',
+            ogTitle: 'Renováveis na Europa, ano a ano',
+            skip: 'Saltar para o conteúdo', breadcrumbHome: 'Início', breadcrumbEuropa: 'Europa', breadcrumbThis: 'Renováveis na Europa',
+            h1: 'Renováveis na Europa', h1sub: '(ano a ano, desde 2015)',
+            subtitle: 'Quanto da eletricidade e da energia de cada país europeu é renovável, de que fontes vem a eletricidade e quanta solar e eólica está instalada, ano a ano desde 2015. Fonte: <strong>Eurostat</strong>.',
+            ariaControlos: 'Escolhas', lblInd: 'Mostrar', lblAno: 'Ano', anoAnt: 'Ano anterior', anoSeg: 'Ano seguinte',
+            animar: 'Animar', parar: 'Parar', animarTit: 'Percorrer os anos, desde 2015',
+            indEletricidade: 'Eletricidade renovável', indEletricidadeTit: '% de renováveis na eletricidade, na conta da meta',
+            indTotal: 'Toda a energia', indTotalTit: '% de renováveis em toda a energia consumida',
+            indProducao: 'Produção', indProducaoTit: '% renovável da produção bruta de eletricidade',
+            indSolar: 'Solar (GW)', indSolarTit: 'Potência solar fotovoltaica instalada',
+            indEolica: 'Eólica (GW)', indEolicaTit: 'Potência eólica instalada',
+            share: 'Partilhar', shareTitle: 'Copiar ou partilhar o link desta vista', copiado: 'Link copiado',
+            ariaNav: 'Navegação rápida da página', navMapa: '🗺️ Mapa', navRanking: '🏆 Países ordenados', navComparar: '📈 Comparar países',
+            navMix: '🧩 Mix de um país', navMetodo: '🔎 Fontes e método', navFaq: '❔ Perguntas',
+            loading: 'A carregar os dados…', erro: 'Não foi possível carregar os dados. Tente novamente dentro de alguns minutos.',
+            h2Mapa: 'No mapa', h2Ranking: 'Países ordenados', h2Comparar: 'Comparar países', h2Mix: 'Mix de um país', h2Metodo: 'Fontes e método', h2Faq: '❔ Perguntas Frequentes',
+            lblOrdenar: 'Ordenar por', rankValor: 'Valor no ano', rankSubida: 'Subida desde 2015',
+            compararIntro: 'O indicador escolhido, ano a ano, para os países da lista. Junte países na lista ou clicando no mapa ou nas barras.',
+            lblJuntar: 'Juntar', juntarOpcao: '+ juntar um país…', tirar: 'Tirar da comparação',
+            mixIntro: 'De que fontes veio a eletricidade produzida em cada ano, em percentagem da produção bruta. A parte não renovável inclui a hídrica feita com água antes bombeada.',
+            lblPais: 'País', ue: 'União Europeia',
+            ctaTitulo: 'E Portugal?', ctaTexto: 'As metas de Portugal para 2030, a produção de cada dia na Europa e os preços da eletricidade estão nestas páginas.',
+            ctaMeta: '🎯 Meta 2030 das renováveis', ctaProducao: '🗺️ Produção na Europa, dia a dia', ctaPrecos: '⚡ Preços da eletricidade na Europa',
+            topo: 'Voltar ao topo',
+            badge: 'Eurostat · percentagens até <strong>{q}</strong> · produção e potência até <strong>{p}</strong>',
+            metodo1: 'Todos os números são do <strong>Eurostat</strong>. A <strong>eletricidade renovável</strong> e as <strong>renováveis em toda a energia</strong> são as percentagens da série SHARES (nrg_ind_ren), na conta da Diretiva das Renováveis, a mesma das metas europeias e nacionais: a hídrica e a eólica entram com a produção de um ano médio, a bombagem não conta, e a base é o consumo bruto, com as importações. O último ano sai primeiro provisório.',
+            metodo2: 'A <strong>produção</strong> e o <strong>mix</strong> são a produção bruta de eletricidade por fonte (nrg_bal_peh), real, a dividir por toda a produção do país: a «outra renovável» é a biomassa, o biogás, os resíduos renováveis, a geotermia, a solar térmica e as ondas; a não renovável inclui a hídrica feita com água antes bombeada. A <strong>potência</strong> é a instalada no fim de cada ano (nrg_inf_epcrw), com o autoconsumo que o Eurostat conta.',
+            metodo3: 'A União Europeia é a da própria série (os 27). Nas percentagens, a «subida desde 2015» é em pontos percentuais; na potência, em GW.',
+            metodoDados: 'Os ficheiros, atualizados todas as semanas, estão em <a href="https://dados.tiagofelicia.pt/data/renovaveis/" target="_blank" rel="noopener">dados.tiagofelicia.pt</a> (licença CC BY 4.0): <code>quota_renovaveis.csv</code>, <code>producao_eletricidade.csv</code> e <code>potencia_renovavel.csv</code>.',
+            nomeInd: { eletricidade: 'renováveis na eletricidade', total: 'renováveis em toda a energia', producao: 'parte renovável da produção', solar: 'solar instalada', eolica: 'eólica instalada' },
+            eixoInd: { eletricidade: '% renovável (eletricidade)', total: '% renovável (toda a energia)', producao: '% renovável (produção)', solar: 'GW de solar', eolica: 'GW de eólica' },
+            introMapa: { eletricidade: 'A percentagem de renováveis na eletricidade de cada país em {ano}, na conta da meta (Eurostat).',
+                         total: 'A percentagem de renováveis em toda a energia consumida em {ano}: eletricidade, aquecimento e transportes.',
+                         producao: 'A parte renovável da eletricidade produzida em cada país em {ano}: a produção real, a dividir por toda a produção.',
+                         solar: 'A potência solar fotovoltaica instalada em cada país no fim de {ano}, em GW.',
+                         eolica: 'A potência eólica instalada em cada país no fim de {ano}, em GW (em terra e no mar).' },
+            notaMapa: 'Clique num país para o juntar à comparação e ver o mix. Portugal tem o contorno escuro; a cinzento, os países sem valor nesse ano.',
+            notaMapaGW: ' Os países grandes têm mais potência: para comparar o peso das renováveis, use as percentagens.',
+            introRankValor: 'Os países ordenados pelo valor em {ano}; a União Europeia a cinzento e Portugal a azul. Clique numa barra para juntar o país à comparação.',
+            introRankSubida: 'Quanto subiu cada país de 2015 a {ano} ({unid}); a União Europeia a cinzento e Portugal a azul.',
+            subidaSo2015: 'Escolha um ano depois de 2015 para ver a subida.',
+            provisorio: 'provisório', provisorios: 'valores provisórios', provCurto: 'prov.',
+            pontos: 'pontos', pontosCurto: 'p.p.',
+            frasePct: { eletricidade: 'Em {ano}, <strong>{v}</strong> da eletricidade de Portugal veio de fontes renováveis, na conta da meta{prov}: ',
+                        total: 'Em {ano}, <strong>{v}</strong> de toda a energia consumida em Portugal foi renovável{prov}: ',
+                        producao: 'Em {ano}, <strong>{v}</strong> da eletricidade produzida em Portugal foi renovável: ' },
+            fraseCauda: 'o <strong>{pos}.º</strong> de {n} países da UE; a média da UE foi {ue}.',
+            fraseGW: 'No fim de {ano}, Portugal tinha <strong>{v}</strong> de {ind}, o <strong>{pos}.º</strong> de {n} países da UE.',
+            fraseSubida: ' Desde 2015, Portugal {verbo} {d}; o país que mais {verbo2}: {top} ({dtop}).',
+            subiu: 'subiu', desceu: 'desceu', cresceu: 'cresceu', juntou: 'juntou', perdeu: 'perdeu',
+            mixSerie: { h: 'Hídrica', w: 'Eólica', s: 'Solar', o: 'Outra renovável', nr: 'Não renovável e bombagem' },
+            notaMix: '{pais}, {ano}: renovável {r} da produção bruta (hídrica {h}, eólica {w}, solar {s}).',
+            semMix: 'Não há a produção por fonte deste país no Eurostat.',
+            fonteGraf: 'Eurostat'
+        },
+        en: {
+            htmlLang: 'en', title: 'Renewables in Europe, Year by Year since 2015 | Tiago Felícia',
+            metaDesc: 'Renewable electricity, renewables in all energy, generation mix and installed solar and wind in every European country, year by year since 2015. Eurostat data.',
+            ogTitle: 'Renewables in Europe, year by year',
+            skip: 'Skip to content', breadcrumbHome: 'Home', breadcrumbEuropa: 'Europe', breadcrumbThis: 'Renewables in Europe',
+            h1: 'Renewables in Europe', h1sub: '(year by year, since 2015)',
+            subtitle: 'How much of each European country\'s electricity and energy is renewable, which sources the electricity comes from and how much solar and wind is installed, year by year since 2015. Source: <strong>Eurostat</strong>.',
+            ariaControlos: 'Choices', lblInd: 'Show', lblAno: 'Year', anoAnt: 'Previous year', anoSeg: 'Next year',
+            animar: 'Play', parar: 'Stop', animarTit: 'Step through the years since 2015',
+            indEletricidade: 'Renewable electricity', indEletricidadeTit: '% of renewables in electricity, as the target measures it',
+            indTotal: 'All energy', indTotalTit: '% of renewables in all energy consumed',
+            indProducao: 'Generation', indProducaoTit: 'Renewable % of gross electricity generation',
+            indSolar: 'Solar (GW)', indSolarTit: 'Installed solar PV capacity',
+            indEolica: 'Wind (GW)', indEolicaTit: 'Installed wind capacity',
+            share: 'Share', shareTitle: 'Copy or share the link to this view', copiado: 'Link copied',
+            ariaNav: 'Quick page navigation', navMapa: '🗺️ Map', navRanking: '🏆 Countries ranked', navComparar: '📈 Compare countries',
+            navMix: '🧩 A country\'s mix', navMetodo: '🔎 Sources and method', navFaq: '❔ Questions',
+            loading: 'Loading data…', erro: 'Could not load the data. Please try again in a few minutes.',
+            h2Mapa: 'On the map', h2Ranking: 'Countries ranked', h2Comparar: 'Compare countries', h2Mix: 'A country\'s mix', h2Metodo: 'Sources and method', h2Faq: '❔ Frequently Asked Questions',
+            lblOrdenar: 'Sort by', rankValor: 'Value in the year', rankSubida: 'Rise since 2015',
+            compararIntro: 'The chosen indicator, year by year, for the countries in the list. Add countries from the list or by clicking on the map or the bars.',
+            lblJuntar: 'Add', juntarOpcao: '+ add a country…', tirar: 'Remove from the comparison',
+            mixIntro: 'Which sources the electricity produced each year came from, as a percentage of gross generation. The non-renewable part includes hydro made with previously pumped water.',
+            lblPais: 'Country', ue: 'European Union',
+            ctaTitulo: 'And Portugal?', ctaTexto: 'Portugal\'s 2030 targets, daily generation in Europe and electricity prices are on these pages.',
+            ctaMeta: '🎯 Portugal\'s 2030 renewables target', ctaProducao: '🗺️ Generation in Europe, day by day', ctaPrecos: '⚡ Electricity prices in Europe',
+            topo: 'Back to top',
+            badge: 'Eurostat · shares up to <strong>{q}</strong> · generation and capacity up to <strong>{p}</strong>',
+            metodo1: 'All figures are from <strong>Eurostat</strong>. <strong>Renewable electricity</strong> and <strong>renewables in all energy</strong> are the shares of the SHARES series (nrg_ind_ren), as the Renewable Energy Directive counts them, the same used for the EU and national targets: hydro and wind count with the output of an average year, pumped storage does not count, and the base is gross consumption, including imports. The latest year comes out first as provisional.',
+            metodo2: '<strong>Generation</strong> and the <strong>mix</strong> are gross electricity generation by source (nrg_bal_peh), actual output, divided by all the country\'s generation: "other renewable" is biomass, biogas, renewable waste, geothermal, solar thermal and ocean; non-renewable includes hydro made with previously pumped water. <strong>Capacity</strong> is installed at the end of each year (nrg_inf_epcrw), including the self-consumption Eurostat counts.',
+            metodo3: 'The European Union is the series\' own aggregate (EU-27). For shares, the "rise since 2015" is in percentage points; for capacity, in GW.',
+            metodoDados: 'The files, updated every week, are at <a href="https://dados.tiagofelicia.pt/data/renovaveis/" target="_blank" rel="noopener">dados.tiagofelicia.pt</a> (CC BY 4.0 licence): <code>quota_renovaveis.csv</code>, <code>producao_eletricidade.csv</code> and <code>potencia_renovavel.csv</code>.',
+            nomeInd: { eletricidade: 'renewables in electricity', total: 'renewables in all energy', producao: 'renewable share of generation', solar: 'installed solar', eolica: 'installed wind' },
+            eixoInd: { eletricidade: '% renewable (electricity)', total: '% renewable (all energy)', producao: '% renewable (generation)', solar: 'GW of solar', eolica: 'GW of wind' },
+            introMapa: { eletricidade: 'The share of renewables in each country\'s electricity in {ano}, as the target measures it (Eurostat).',
+                         total: 'The share of renewables in all energy consumed in {ano}: electricity, heating and transport.',
+                         producao: 'The renewable share of the electricity produced in each country in {ano}: actual output divided by all generation.',
+                         solar: 'Solar PV capacity installed in each country at the end of {ano}, in GW.',
+                         eolica: 'Wind capacity installed in each country at the end of {ano}, in GW (onshore and offshore).' },
+            notaMapa: 'Click a country to add it to the comparison and see its mix. Portugal has the dark outline; grey, countries without a value that year.',
+            notaMapaGW: ' Large countries have more capacity: to compare the weight of renewables, use the shares.',
+            introRankValor: 'Countries ranked by their value in {ano}; the European Union in grey and Portugal in blue. Click a bar to add the country to the comparison.',
+            introRankSubida: 'How much each country rose from 2015 to {ano} ({unid}); the European Union in grey and Portugal in blue.',
+            subidaSo2015: 'Choose a year after 2015 to see the rise.',
+            provisorio: 'provisional', provisorios: 'provisional figures', provCurto: 'prov.',
+            pontos: 'points', pontosCurto: 'pp',
+            frasePct: { eletricidade: 'In {ano}, <strong>{v}</strong> of Portugal\'s electricity came from renewable sources, as the target measures it{prov}: ',
+                        total: 'In {ano}, <strong>{v}</strong> of all the energy consumed in Portugal was renewable{prov}: ',
+                        producao: 'In {ano}, <strong>{v}</strong> of the electricity produced in Portugal was renewable: ' },
+            fraseCauda: '<strong>{pos}{ord}</strong> of {n} EU countries; the EU average was {ue}.',
+            fraseGW: 'At the end of {ano}, Portugal had <strong>{v}</strong> of {ind}, <strong>{pos}{ord}</strong> of {n} EU countries.',
+            fraseSubida: ' Since 2015, Portugal has {verbo} {d}; the biggest increase: {top} ({dtop}).',
+            subiu: 'risen by', desceu: 'fallen by', cresceu: 'increase', juntou: 'added', perdeu: 'lost',
+            mixSerie: { h: 'Hydro', w: 'Wind', s: 'Solar', o: 'Other renewable', nr: 'Non-renewable and pumped storage' },
+            notaMix: '{pais}, {ano}: renewable {r} of gross generation (hydro {h}, wind {w}, solar {s}).',
+            semMix: 'Eurostat has no generation by source for this country.',
+            fonteGraf: 'Eurostat'
+        }
+    };
+    function T(k, v) {
+        let s = I18N[LANG][k] !== undefined ? I18N[LANG][k] : (I18N.pt[k] !== undefined ? I18N.pt[k] : k);
+        if (v && typeof s === 'string') Object.keys(v).forEach(x => { s = s.split('{' + x + '}').join(v[x]); });
+        return s;
+    }
+    function aplicarLingua() {
+        document.documentElement.lang = T('htmlLang');
+        document.title = T('title');
+        const selfUrl = 'https://www.tiagofelicia.pt/europe-renewables' + (EN ? '?lang=en' : '');
+        const canon = document.querySelector('link[rel="canonical"]'); if (canon) canon.href = selfUrl;
+        const meta = (sel, val) => { const el = document.querySelector(sel); if (el) el.setAttribute('content', val); };
+        meta('meta[property="og:url"]', selfUrl);
+        meta('meta[name="description"]', T('metaDesc'));
+        meta('meta[property="og:title"]', T('ogTitle'));
+        meta('meta[name="twitter:title"]', T('ogTitle'));
+        meta('meta[property="og:locale"]', EN ? 'en_GB' : 'pt_PT');
+        document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T(el.getAttribute('data-i18n')); });
+        document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = T(el.getAttribute('data-i18n-html')); });
+        document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = T(el.getAttribute('data-i18n-title')); });
+        document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', T(el.getAttribute('data-i18n-aria'))); });
+        document.querySelectorAll('.lang-switch a').forEach(a => a.classList.toggle('active', a.dataset.lang === LANG));
+        // As páginas da Europa noutra língua: as ligações seguem a língua
+        if (EN) ['cta-producao', 'cta-precos'].forEach(id => { const a = document.getElementById(id); if (a) a.href += '?lang=en'; });
+    }
+    document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('click', ev => {
+        ev.preventDefault();
+        if (a.dataset.lang === LANG) return;
+        const p = paramsAtuais();
+        if (a.dataset.lang === 'en') p.set('lang', 'en'); else p.delete('lang');
+        window.location.search = p.toString();
+    }));
+    aplicarLingua();
+
+    // ==================================================================
+    // CONFIGURAÇÃO
+    // ==================================================================
+    const URLS = { quotas: 'renovaveis/quota_renovaveis.csv', producao: 'renovaveis/producao_eletricidade.csv', potencia: 'renovaveis/potencia_renovavel.csv' };
+    const MAPA_URL = 'https://cdn.jsdelivr.net/npm/@highcharts/map-collection@2.3.3/custom/europe.topo.json';
+    const ANO_INICIO = 2015, UE = 'EU27_2020', MAX_COMPARAR = 8;
+    // Os países (o Eurostat tem também agregados, como a zona euro, que ficam de fora)
+    const UE27 = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'EL', 'ES', 'FI', 'FR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT',
+                  'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK'];
+    const NOMES = {
+        pt: { EU27_2020: 'União Europeia', AL: 'Albânia', AT: 'Áustria', BA: 'Bósnia e Herzegovina', BE: 'Bélgica', BG: 'Bulgária', CY: 'Chipre',
+              CZ: 'Chéquia', DE: 'Alemanha', DK: 'Dinamarca', EE: 'Estónia', EL: 'Grécia', ES: 'Espanha', FI: 'Finlândia', FR: 'França',
+              GE: 'Geórgia', HR: 'Croácia', HU: 'Hungria', IE: 'Irlanda', IS: 'Islândia', IT: 'Itália', LT: 'Lituânia', LU: 'Luxemburgo',
+              LV: 'Letónia', MD: 'Moldávia', ME: 'Montenegro', MK: 'Macedónia do Norte', MT: 'Malta', NL: 'Países Baixos', NO: 'Noruega',
+              PL: 'Polónia', PT: 'Portugal', RO: 'Roménia', RS: 'Sérvia', SE: 'Suécia', SI: 'Eslovénia', SK: 'Eslováquia', TR: 'Turquia',
+              UA: 'Ucrânia', XK: 'Kosovo' },
+        en: { EU27_2020: 'European Union', AL: 'Albania', AT: 'Austria', BA: 'Bosnia and Herzegovina', BE: 'Belgium', BG: 'Bulgaria', CY: 'Cyprus',
+              CZ: 'Czechia', DE: 'Germany', DK: 'Denmark', EE: 'Estonia', EL: 'Greece', ES: 'Spain', FI: 'Finland', FR: 'France',
+              GE: 'Georgia', HR: 'Croatia', HU: 'Hungary', IE: 'Ireland', IS: 'Iceland', IT: 'Italy', LT: 'Lithuania', LU: 'Luxembourg',
+              LV: 'Latvia', MD: 'Moldova', ME: 'Montenegro', MK: 'North Macedonia', MT: 'Malta', NL: 'Netherlands', NO: 'Norway',
+              PL: 'Poland', PT: 'Portugal', RO: 'Romania', RS: 'Serbia', SE: 'Sweden', SI: 'Slovenia', SK: 'Slovakia', TR: 'Türkiye',
+              UA: 'Ukraine', XK: 'Kosovo' }
+    };
+    const PAISES = Object.keys(NOMES.pt).filter(c => c !== UE);
+    const nome = c => NOMES[LANG][c] || c;
+    // O código no mapa: o do Eurostat em minúsculas, menos a Grécia (EL) e o Kosovo (XK)
+    const CHAVE_MAPA = c => ({ EL: 'gr', XK: 'kv' })[c] || c.toLowerCase();
+    // Os indicadores: as percentagens em %, a potência em GW
+    const INDS = { eletricidade: { gw: false }, total: { gw: false }, producao: { gw: false }, solar: { gw: true }, eolica: { gw: true } };
+    // Cores [claro, escuro]: Portugal azul e a UE cinzenta, como no resto do site; a escala do mapa num só tom
+    const COR = { pt: ['#2563eb', '#60a5fa'], ue: ['#475569', '#cbd5e1'], es: ['#15803d', '#4ade80'], baixa: ['#c2410c', '#fb923c'] };
+    const OUTRAS = [['#7c3aed', '#c4b5fd'], ['#db2777', '#f9a8d4'], ['#b45309', '#fcd34d'], ['#0e7490', '#67e8f9'], ['#be123c', '#fda4af'],
+                    ['#4d7c0f', '#bef264'], ['#1e3a8a', '#93c5fd']];
+    const ESCALA = { pct: { c: ['#ecfdf5', '#4ade80', '#14532d'], d: ['#14532d', '#22c55e', '#bbf7d0'] },
+                     solar: { c: ['#fef9c3', '#facc15', '#854d0e'], d: ['#713f12', '#eab308', '#fef08a'] },
+                     eolica: { c: ['#e0f2fe', '#38bdf8', '#0c4a6e'], d: ['#0c4a6e', '#0ea5e9', '#bae6fd'] } };
+    const BARRA = { pct: ['#4d9b3a', '#6aa84f'], solar: ['#ca8a04', '#eab308'], eolica: ['#0369a1', '#38bdf8'] };
+    const MIX_COR = { h: '#9DC3E6', w: '#C6E0B4', s: '#FFC000', o: '#70AD47', nr: '#808080' };
+
+    // ==================================================================
+    // FORMATAÇÃO
+    // ==================================================================
+    const nf = (min, max) => new Intl.NumberFormat(LOC, { minimumFractionDigits: min, maximumFractionDigits: max });
+    const _nf0 = nf(0, 0), _nf1 = nf(1, 1);
+    const vazio = v => v === null || v === undefined || !isFinite(v);
+    const menos = s => s.replace('-', '−');
+    const NB = ' ';
+    const fmtPct = v => vazio(v) ? '--' : menos(_nf1.format(v)) + (EN ? '%' : NB + '%');
+    const fmtGW = v => vazio(v) ? '--' : menos((Math.abs(v) < 10 ? _nf1 : _nf0).format(v)) + NB + 'GW';
+    const fmtVal = (ind, v) => INDS[ind].gw ? fmtGW(v) : fmtPct(v);
+    const sinal = v => (v > 0 ? '+' : '');
+    const fmtDelta = (ind, v) => vazio(v) ? '--' : sinal(v) + (INDS[ind].gw ? fmtGW(v) : menos(_nf1.format(v)) + NB + T('pontosCurto'));
+    const ordinal = n => EN ? (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th') : '';
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+    function _hcDark() {
+        const dk = document.documentElement.getAttribute('data-theme') === 'dark';
+        return { dk, bg: dk ? '#1e293b' : '#fff', txt: dk ? '#e2e8f0' : '#333', grelha: dk ? '#334155' : '#e6e6e6', suave: dk ? '#94a3b8' : '#5c636a' };
+    }
+    const corDe = (par, c) => par[c.dk ? 1 : 0];
+    function base(c, nomeFich) {
+        return {
+            chart: { backgroundColor: c.bg, style: { fontFamily: 'inherit' } },
+            title: { text: null },
+            credits: { enabled: true, text: T('fonteGraf') + ' · tiagofelicia.pt', href: 'https://www.tiagofelicia.pt/europe-renewables', style: { color: c.suave } },
+            exporting: { enabled: true, filename: nomeFich,
+                         buttons: { contextButton: { menuItems: ['viewFullscreen', 'printChart', 'separator', 'downloadPNG', 'downloadJPEG', 'downloadPDF', 'downloadSVG', 'separator', 'downloadCSV', 'downloadXLS'] } } },
+            legend: { itemStyle: { color: c.txt, fontWeight: 'normal' }, itemHoverStyle: { color: c.dk ? '#fff' : '#000' } },
+            tooltip: { useHTML: true, backgroundColor: c.dk ? '#0f172a' : '#fff', style: { color: c.txt } }
+        };
+    }
+    function limparGrafico(id, html) {
+        const g = Highcharts.charts.filter(Boolean).find(ch => ch.renderTo && ch.renderTo.id === id);
+        if (g) g.destroy();
+        if (html !== undefined) document.getElementById(id).innerHTML = html;
+    }
+    function ligarToggle(id, aoMudar) {
+        const grupo = document.getElementById(id);
+        grupo.addEventListener('click', e => {
+            const b = e.target.closest('button');
+            if (!b || b.classList.contains('active')) return;
+            ativarToggle(id, b.dataset.v);
+            aoMudar(b.dataset.v);
+        });
+    }
+    const ativarToggle = (id, v) => document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('active', x.dataset.v === v));
+
+    // ==================================================================
+    // DADOS
+    // ==================================================================
+    const D = { eletricidade: {}, total: {}, producao: {}, solar: {}, eolica: {} };   // D[ind][país][ano] = valor
+    const PROV = {};          // PROV[país][ano] = true quando a quota é provisória
+    const MIX = {};           // MIX[país][ano] = { h, w, s, o, nr } em % da produção bruta
+    function lerCSV(texto) {
+        const linhas = texto.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+        const cab = linhas.shift().split(',');
+        return linhas.map(l => { const v = l.split(','), r = {}; cab.forEach((c, i) => { r[c] = v[i] === undefined ? '' : v[i]; }); return r; });
+    }
+    const n = s => s === '' || s === undefined ? null : +s;
+    const guardar = (ind, p, a, v) => { if (!vazio(v)) (D[ind][p] = D[ind][p] || {})[a] = v; };
+    function lerDados(tq, tp, tk) {
+        lerCSV(tq).forEach(r => {
+            if (!NOMES.pt[r.pais]) return;
+            const a = +r.ano;
+            guardar('eletricidade', r.pais, a, n(r.eletricidade));
+            guardar('total', r.pais, a, n(r.total));
+            if (/p/.test(r.estado || '')) (PROV[r.pais] = PROV[r.pais] || {})[a] = true;
+        });
+        lerCSV(tp).forEach(r => {
+            if (!NOMES.pt[r.pais]) return;
+            const a = +r.ano, tot = n(r.total), ren = n(r.renovavel);
+            if (!(tot > 0) || vazio(ren)) return;
+            guardar('producao', r.pais, a, ren / tot * 100);
+            const h = n(r.hidrica) || 0, w = n(r.eolica) || 0, s = n(r.solar_fv) || 0;
+            (MIX[r.pais] = MIX[r.pais] || {})[a] = { h: h / tot * 100, w: w / tot * 100, s: s / tot * 100,
+                o: Math.max(0, ren - h - w - s) / tot * 100, nr: Math.max(0, tot - ren) / tot * 100, r: ren / tot * 100 };
+        });
+        lerCSV(tk).forEach(r => {
+            if (!NOMES.pt[r.pais]) return;
+            const a = +r.ano, s = n(r.solar_fv), w = n(r.eolica);
+            if (!vazio(s)) guardar('solar', r.pais, a, s / 1000);
+            if (!vazio(w)) guardar('eolica', r.pais, a, w / 1000);
+        });
+    }
+    const val = (ind, p, a) => (D[ind][p] && !vazio(D[ind][p][a])) ? D[ind][p][a] : null;
+    const prov = (ind, p, a) => (ind === 'eletricidade' || ind === 'total') && !!(PROV[p] && PROV[p][a]);
+    // Os anos de um indicador (desde 2015) com valor para Portugal ou para a UE
+    function anos(ind) {
+        const s = new Set();
+        [UE, 'PT'].forEach(p => Object.keys(D[ind][p] || {}).forEach(a => { if (+a >= ANO_INICIO) s.add(+a); }));
+        return [...s].sort((a, b) => a - b);
+    }
+    // A base da subida: 2015, ou o primeiro ano depois com valor
+    function valorBase(ind, p) {
+        const a = Object.keys(D[ind][p] || {}).map(Number).filter(x => x >= ANO_INICIO).sort((x, y) => x - y)[0];
+        return a === undefined ? null : { ano: a, v: D[ind][p][a] };
+    }
+
+    // ==================================================================
+    // ESTADO E URL
+    // ==================================================================
+    const URL0 = new URLSearchParams(window.location.search);
+    const E = { ind: 'eletricidade', ano: null, pais: 'PT', cmp: ['PT', 'ES', UE], rank: 'valor', anim: null };
+    function paramsAtuais() {
+        const p = new URLSearchParams();
+        if (EN) p.set('lang', 'en');
+        if (E.ind !== 'eletricidade') p.set('ind', E.ind);
+        if (E.ano && E.ano !== anos(E.ind).slice(-1)[0]) p.set('ano', E.ano);
+        if (E.pais !== 'PT') p.set('pais', E.pais);
+        if (E.cmp.join(',') !== ['PT', 'ES', UE].join(',')) p.set('cmp', E.cmp.join(','));
+        if (E.rank !== 'valor') p.set('ordem', E.rank);
+        return p;
+    }
+    function atualizarURL() {
+        const q = paramsAtuais().toString();
+        history.replaceState(null, '', window.location.pathname + (q ? '?' + q : '') + window.location.hash);
+    }
+    function partilharVista() {
+        const url = window.location.href;
+        const aviso = () => { const t = document.createElement('div'); t.className = 'toast-feedback'; t.textContent = T('copiado'); document.body.appendChild(t); setTimeout(() => t.remove(), 1800); };
+        if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share({ title: document.title, url }).catch(() => {}); return; }
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(aviso).catch(() => prompt('', url));
+        else prompt('', url);
+    }
+
+    // ==================================================================
+    // CONTROLOS
+    // ==================================================================
+    function renderControlos() {
+        const lista = anos(E.ind);
+        const sel = document.getElementById('sel-ano');
+        sel.innerHTML = lista.map(a => `<option value="${a}">${a}${prov(E.ind, 'PT', a) || prov(E.ind, UE, a) ? ` (${T('provCurto')})` : ''}</option>`).join('');
+        sel.value = E.ano;
+        document.getElementById('ano-ant').disabled = E.ano <= lista[0];
+        document.getElementById('ano-seg').disabled = E.ano >= lista[lista.length - 1];
+        ativarToggle('ctrl-ind', E.ind);
+        ativarToggle('ctrl-rank', E.rank);
+    }
+    function mudarAno(a) {
+        const lista = anos(E.ind);
+        if (!lista.length) return;
+        E.ano = Math.min(lista[lista.length - 1], Math.max(lista[0], a));
+        renderAno();
+    }
+    function renderAno() { renderControlos(); renderResumo(); renderMapa(); renderRanking(); renderMix(); atualizarURL(); }
+    function pararAnimacao() {
+        if (E.anim) { clearInterval(E.anim); E.anim = null; }
+        const b = document.getElementById('ano-animar');
+        b.classList.remove('ativo'); b.setAttribute('aria-pressed', 'false');
+        b.innerHTML = `▶ <span>${esc(T('animar'))}</span>`;
+    }
+    function animar() {
+        if (E.anim) { pararAnimacao(); return; }
+        const lista = anos(E.ind);
+        if (E.ano >= lista[lista.length - 1]) E.ano = lista[0] - 1;
+        const b = document.getElementById('ano-animar');
+        b.classList.add('ativo'); b.setAttribute('aria-pressed', 'true');
+        b.innerHTML = `⏸ <span>${esc(T('parar'))}</span>`;
+        const passo = () => {
+            if (E.ano >= lista[lista.length - 1]) { pararAnimacao(); return; }
+            mudarAno(E.ano + 1);
+        };
+        passo();
+        E.anim = setInterval(passo, 1300);
+    }
+
+    // ==================================================================
+    // RESUMO
+    // ==================================================================
+    // A posição de Portugal entre os países da UE com valor nesse ano
+    function posicaoUE(ind, a) {
+        const lista = UE27.filter(p => !vazio(val(ind, p, a))).sort((x, y) => val(ind, y, a) - val(ind, x, a));
+        return { pos: lista.indexOf('PT') + 1, n: lista.length };
+    }
+    function subidas(ind, a) {
+        return PAISES.map(p => { const b = valorBase(ind, p), v = val(ind, p, a); return b && !vazio(v) && b.ano < a ? { p, d: v - b.v } : null; })
+            .filter(Boolean).sort((x, y) => y.d - x.d);
+    }
+    function renderResumo() {
+        const ind = E.ind, a = E.ano, v = val(ind, 'PT', a);
+        const el = document.getElementById('resumo-frase');
+        if (vazio(v)) { el.innerHTML = ''; return; }
+        const { pos, n } = posicaoUE(ind, a);
+        let h = INDS[ind].gw
+            ? T('fraseGW', { ano: a, v: fmtVal(ind, v), ind: T('nomeInd')[ind], pos, ord: ordinal(pos), n })
+            : T('frasePct')[ind].split('{ano}').join(a).split('{v}').join(fmtVal(ind, v)).split('{prov}').join(prov(ind, 'PT', a) ? ` (${T('provisorio')})` : '')
+              + T('fraseCauda', { pos, ord: ordinal(pos), n, ue: fmtVal(ind, val(ind, UE, a)) });
+        const b = valorBase(ind, 'PT'), sub = subidas(ind, a);
+        if (b && b.ano < a && sub.length) {
+            const d = v - b.v;
+            const gw = INDS[ind].gw;
+            h += T('fraseSubida', { verbo: d >= 0 ? T(gw ? 'juntou' : 'subiu') : T(gw ? 'perdeu' : 'desceu'), d: fmtDelta(ind, Math.abs(d)).replace(/^\+/, ''),
+                                    verbo2: INDS[ind].gw ? T('cresceu') : T('subiu'), top: esc(nome(sub[0].p)), dtop: fmtDelta(ind, sub[0].d) });
+        }
+        el.innerHTML = h;
+    }
+
+    // ==================================================================
+    // MAPA
+    // ==================================================================
+    let TOPO = null, _topoPedido = null, _fundoPedido = null;
+    function carregarMapa() {
+        if (!_topoPedido) _topoPedido = Promise.all([
+            fetch(MAPA_URL).then(r => { if (!r.ok) throw new Error('mapa: HTTP ' + r.status); return r.json(); }),
+            carregarFundo().catch(err => console.warn(err))
+        ]).then(([j]) => { TOPO = j; return j; });
+        return _topoPedido;
+    }
+    // O fundo (terra e mar) é o dos outros mapas da Europa: europe_background.js (Natural Earth)
+    function carregarFundo() {
+        if (!_fundoPedido) _fundoPedido = new Promise((ok, erro) => {
+            if (typeof EUROPE_BG_GEOJSON !== 'undefined') { ok(); return; }
+            const s = document.createElement('script');
+            s.src = 'europe_background.js';
+            s.onload = () => ok();
+            s.onerror = () => erro(new Error('fundo do mapa'));
+            document.head.appendChild(s);
+        });
+        return _fundoPedido;
+    }
+    const temFundo = () => typeof EUROPE_BG_GEOJSON !== 'undefined';
+    function fundoMapa(c) {
+        if (!temFundo()) return [];
+        return [{ type: 'map', name: 'fundo', mapData: EUROPE_BG_GEOJSON, data: [], allAreas: true, colorAxis: false,
+                  nullColor: c.dk ? '#1e293b' : '#f4f4f1', borderColor: c.dk ? '#334155' : '#cfd4d8', borderWidth: 0.6,
+                  enableMouseTracking: false, showInLegend: false, includeInDataExport: false, accessibility: { enabled: false },
+                  states: { hover: { enabled: false }, inactive: { enabled: false } } }];
+    }
+    // Mercator sem rotação, como os outros mapas da Europa
+    const MAPA_VISTA = { projection: { name: 'WebMercator', rotation: [0] },
+                         fitToGeometry: { type: 'MultiPoint', coordinates: [[-10, 34.5], [40, 34.5], [40, 70.5], [-10, 70.5]] } };
+    function renderMapa() {
+        const c = _hcDark(), ind = E.ind, a = E.ano, gw = INDS[ind].gw;
+        document.getElementById('intro-mapa').textContent = T('introMapa')[ind].split('{ano}').join(a);
+        document.getElementById('nota-mapa').textContent = T('notaMapa') + (gw ? T('notaMapaGW') : '');
+        if (!TOPO) {
+            carregarMapa().then(() => renderMapa()).catch(err => { console.error(err); limparGrafico('mapa', `<div class="bloco-vazio">${esc(T('erro'))}</div>`); });
+            return;
+        }
+        const dados = [];
+        PAISES.forEach(p => {
+            const v = val(ind, p, a);
+            const ponto = { 'hc-key': CHAVE_MAPA(p), value: vazio(v) ? null : +v.toFixed(2), pais: p };
+            if (p === 'PT') { ponto.borderColor = c.dk ? '#f8fafc' : '#0f172a'; ponto.borderWidth = 2.5; }
+            dados.push(ponto);
+        });
+        const esc_ = ESCALA[gw ? ind : 'pct'][c.dk ? 'd' : 'c'];
+        const maxGW = Math.max(1, ...dados.map(p => p.value || 0));
+        const colorAxis = gw
+            ? { min: 0, max: Math.ceil(maxGW / 10) * 10, stops: [[0, esc_[0]], [0.5, esc_[1]], [1, esc_[2]]],
+                labels: { format: '{value} GW', style: { color: c.txt } } }
+            : { min: 0, max: 100, tickInterval: 25, stops: [[0, esc_[0]], [0.5, esc_[1]], [1, esc_[2]]],
+                labels: { format: EN ? '{value}%' : '{value} %', overflow: 'allow', style: { color: c.txt, textOverflow: 'clip', whiteSpace: 'nowrap' } } };
+        limparGrafico('mapa');
+        Highcharts.mapChart('mapa', Object.assign(base(c, `renovaveis-europa-${ind}-${a}`), {
+            // Com a animação dos anos a correr, sem o efeito de entrada (redesenha-se a cada ano)
+            chart: { map: TOPO, backgroundColor: c.bg, plotBackgroundColor: c.dk ? '#1a1f2e' : '#e3e9ec', style: { fontFamily: 'inherit' }, animation: !E.anim },
+            mapNavigation: { enabled: true, enableMouseWheelZoom: false, buttonOptions: { verticalAlign: 'top', theme: { fill: c.dk ? '#334155' : '#f1f5f9', style: { color: c.txt } } } },
+            mapView: MAPA_VISTA,
+            colorAxis,
+            legend: { title: { text: T('eixoInd')[ind], style: { color: c.txt, fontWeight: 'normal' } },
+                      layout: 'horizontal', align: 'center', verticalAlign: 'bottom', padding: 14,
+                      symbolWidth: Math.max(160, Math.min(320, document.getElementById('mapa').clientWidth - 60)) },
+            tooltip: { useHTML: true, backgroundColor: c.dk ? '#0f172a' : '#fff', style: { color: c.txt },
+                formatter() {
+                    const p = this.point.pais, v = val(ind, p, a), b = valorBase(ind, p);
+                    let s = `<b>${esc(nome(p))}</b>, ${a}: <b>${fmtVal(ind, v)}</b>${prov(ind, p, a) ? ` (${T('provisorio')})` : ''}`;
+                    if (b && b.ano < a && !vazio(v)) s += `<br>${b.ano} → ${a}: ${fmtDelta(ind, v - b.v)}`;
+                    return s;
+                } },
+            plotOptions: { series: { point: { events: { click() { escolherPais(this.pais); } } }, cursor: 'pointer' } },
+            series: fundoMapa(c).concat([{
+                name: T('eixoInd')[ind], data: dados, joinBy: 'hc-key', allAreas: !temFundo(), animation: !E.anim,
+                nullColor: temFundo() ? (c.dk ? '#3b4a5f' : '#d4d8dd') : (c.dk ? '#334155' : '#e5e7eb'),
+                borderColor: c.dk ? '#0f172a' : '#ffffff', borderWidth: 0.6,
+                states: { hover: { brightness: c.dk ? 0.15 : -0.1, borderColor: c.dk ? '#fff' : '#000' } }
+            }])
+        }));
+    }
+
+    // ==================================================================
+    // PAÍSES ORDENADOS
+    // ==================================================================
+    function renderRanking() {
+        const c = _hcDark(), ind = E.ind, a = E.ano, gw = INDS[ind].gw, subida = E.rank === 'subida';
+        const intro = document.getElementById('intro-ranking');
+        let lista;
+        if (subida) {
+            if (a <= ANO_INICIO) { intro.textContent = T('subidaSo2015'); limparGrafico('grafico-ranking', `<div class="bloco-vazio">${esc(T('subidaSo2015'))}</div>`); return; }
+            intro.textContent = T('introRankSubida', { ano: a, unid: gw ? 'GW' : T('pontos') });
+            lista = subidas(ind, a).map(x => ({ p: x.p, v: x.d }));
+            if (!gw) { const b = valorBase(ind, UE), v = val(ind, UE, a); if (b && b.ano < a && !vazio(v)) lista.push({ p: UE, v: v - b.v }); }
+        } else {
+            intro.textContent = T('introRankValor', { ano: a });
+            lista = PAISES.filter(p => !vazio(val(ind, p, a))).map(p => ({ p, v: val(ind, p, a) }));
+            // A UE em potência (centenas de GW) esmagava as barras: só nas percentagens
+            if (!gw && !vazio(val(ind, UE, a))) lista.push({ p: UE, v: val(ind, UE, a) });
+        }
+        lista.sort((x, y) => y.v - x.v);
+        const corBarra = corDe(BARRA[gw ? ind : 'pct'], c);
+        const dados = lista.map(x => ({ name: nome(x.p), y: +x.v.toFixed(gw ? 2 : 1), pais: x.p,
+            color: x.p === 'PT' ? corDe(COR.pt, c) : x.p === UE ? corDe(COR.ue, c) : (subida && x.v < 0 ? corDe(COR.baixa, c) : corBarra) }));
+        limparGrafico('grafico-ranking');
+        Highcharts.chart('grafico-ranking', Object.assign(base(c, `renovaveis-europa-${ind}-${subida ? 'subida' : 'ordem'}-${a}`), {
+            chart: { type: 'bar', backgroundColor: c.bg, style: { fontFamily: 'inherit' }, animation: !E.anim },
+            xAxis: { type: 'category', labels: { step: 1, style: { color: c.txt, fontSize: '11px' } }, lineColor: c.grelha, tickColor: c.grelha },
+            yAxis: { title: { text: subida ? (gw ? 'GW' : T('pontos')) : T('eixoInd')[ind], style: { color: c.txt } }, gridLineColor: c.grelha,
+                     labels: { style: { color: c.txt }, format: gw ? '{value}' : (subida ? '{value}' : (EN ? '{value}%' : '{value} %')) } },
+            legend: { enabled: false },
+            plotOptions: { series: { animation: !E.anim }, bar: { borderWidth: 0, pointPadding: 0.08, groupPadding: 0, cursor: 'pointer',
+                point: { events: { click() { if (this.pais !== UE) escolherPais(this.pais); } } },
+                dataLabels: { enabled: true, style: { color: c.txt, textOutline: 'none', fontWeight: 'normal', fontSize: '11px' },
+                    formatter() { return subida ? fmtDelta(ind, this.y) : fmtVal(ind, this.y); } } } },
+            tooltip: { formatter() { return `<b>${esc(this.point.name)}</b>: ${subida ? `${ANO_INICIO} → ${a}: ` : `${a}: `}<b>${subida ? fmtDelta(ind, this.y) : fmtVal(ind, this.y)}</b>`; } },
+            series: [{ name: T('eixoInd')[ind], data: dados }]
+        }));
+    }
+
+    // ==================================================================
+    // COMPARAR PAÍSES
+    // ==================================================================
+    function corPais(p, i, c) {
+        if (p === 'PT') return corDe(COR.pt, c);
+        if (p === UE) return corDe(COR.ue, c);
+        if (p === 'ES') return corDe(COR.es, c);
+        return corDe(OUTRAS[i % OUTRAS.length], c);
+    }
+    function renderComparar() {
+        const c = _hcDark(), ind = E.ind, gw = INDS[ind].gw, lista = anos(ind);
+        let k = 0;
+        const series = E.cmp.map(p => {
+            const cor = corPais(p, ['PT', UE, 'ES'].includes(p) ? 0 : k++, c);
+            return { name: nome(p), pais: p, color: cor, lineWidth: p === 'PT' ? 3 : 2, dashStyle: p === UE ? 'ShortDash' : 'Solid',
+                     marker: { enabled: true, radius: 3, symbol: 'circle' },
+                     data: lista.map(a => ({ x: a, y: vazio(val(ind, p, a)) ? null : +val(ind, p, a).toFixed(2), prov: prov(ind, p, a) })) };
+        });
+        limparGrafico('grafico-comparar');
+        Highcharts.chart('grafico-comparar', Object.assign(base(c, `renovaveis-europa-${ind}-comparar`), {
+            chart: { type: 'line', backgroundColor: c.bg, style: { fontFamily: 'inherit' } },
+            xAxis: { allowDecimals: false, tickInterval: 1, labels: { style: { color: c.txt } }, lineColor: c.grelha, tickColor: c.grelha, crosshair: true,
+                     plotLines: [{ value: E.ano, color: c.suave, width: 1, dashStyle: 'Dot', zIndex: 3 }] },
+            yAxis: { min: 0, softMax: gw ? null : 100, title: { text: T('eixoInd')[ind], style: { color: c.txt } }, gridLineColor: c.grelha,
+                     labels: { style: { color: c.txt }, format: gw ? '{value}' : (EN ? '{value}%' : '{value} %') } },
+            tooltip: { shared: true, useHTML: true, backgroundColor: c.dk ? '#0f172a' : '#fff', style: { color: c.txt },
+                formatter() {
+                    let s = `<b>${this.x}</b>`;
+                    this.points.slice().sort((x, y) => y.y - x.y).forEach(pt => {
+                        s += `<br><span style="color:${pt.color}">●</span> ${esc(pt.series.name)}: <b>${fmtVal(ind, pt.y)}</b>${pt.point.prov ? ` (${T('provisorio')})` : ''}`;
+                    });
+                    return s;
+                } },
+            series
+        }));
+        // Os países escolhidos, com o botão para tirar; a lista para juntar
+        k = 0;
+        document.getElementById('chips').innerHTML = E.cmp.map(p => {
+            const cor = corPais(p, ['PT', UE, 'ES'].includes(p) ? 0 : k++, c);
+            return `<span class="chip"><i style="background:${cor}"></i>${esc(nome(p))}<button type="button" data-tirar="${p}" title="${esc(T('tirar'))}" aria-label="${esc(T('tirar') + ': ' + nome(p))}">✕</button></span>`;
+        }).join('');
+        const sel = document.getElementById('sel-juntar');
+        const livres = [UE].concat(PAISES).filter(p => !E.cmp.includes(p) && Object.keys(D[ind][p] || {}).length)
+            .sort((x, y) => x === UE ? -1 : y === UE ? 1 : nome(x).localeCompare(nome(y), LOC));
+        sel.innerHTML = `<option value="">${esc(T('juntarOpcao'))}</option>` + livres.map(p => `<option value="${p}">${esc(nome(p))}</option>`).join('');
+        sel.disabled = E.cmp.length >= MAX_COMPARAR;
+    }
+    function juntar(p) {
+        if (!p || E.cmp.includes(p)) return;
+        if (E.cmp.length >= MAX_COMPARAR) E.cmp.splice(E.cmp.findIndex(x => !['PT', UE].includes(x)), 1);
+        E.cmp.push(p);
+        renderComparar(); atualizarURL();
+    }
+
+    // ==================================================================
+    // MIX DE UM PAÍS
+    // ==================================================================
+    function renderMix() {
+        const c = _hcDark(), p = E.pais;
+        const sel = document.getElementById('sel-pais');
+        const com = PAISES.filter(x => MIX[x]).sort((x, y) => nome(x).localeCompare(nome(y), LOC));
+        if (MIX[UE]) com.unshift(UE);
+        sel.innerHTML = com.map(x => `<option value="${x}">${esc(nome(x))}</option>`).join('');
+        sel.value = p;
+        const nota = document.getElementById('nota-mix');
+        if (!MIX[p]) { limparGrafico('grafico-mix', `<div class="bloco-vazio">${esc(T('semMix'))}</div>`); nota.textContent = ''; return; }
+        const lista = Object.keys(MIX[p]).map(Number).filter(a => a >= ANO_INICIO).sort((a, b) => a - b);
+        const nomes = T('mixSerie');
+        const series = ['nr', 'o', 's', 'w', 'h'].map(k => ({ name: nomes[k], color: MIX_COR[k],
+            data: lista.map(a => ({ x: a, y: +MIX[p][a][k].toFixed(1) })) }));
+        limparGrafico('grafico-mix');
+        Highcharts.chart('grafico-mix', Object.assign(base(c, `renovaveis-europa-mix-${p.toLowerCase()}`), {
+            chart: { type: 'column', backgroundColor: c.bg, style: { fontFamily: 'inherit' } },
+            xAxis: { allowDecimals: false, tickInterval: 1, labels: { style: { color: c.txt } }, lineColor: c.grelha, tickColor: c.grelha,
+                     plotBands: [{ from: E.ano - 0.5, to: E.ano + 0.5, color: c.dk ? 'rgba(148,163,184,0.12)' : 'rgba(37,99,235,0.07)' }] },
+            yAxis: { min: 0, max: 100, title: { text: '% ' + (EN ? 'of gross generation' : 'da produção bruta'), style: { color: c.txt } }, gridLineColor: c.grelha,
+                     labels: { style: { color: c.txt }, format: EN ? '{value}%' : '{value} %' }, reversedStacks: false },
+            plotOptions: { series: { animation: !E.anim }, column: { stacking: 'normal', borderWidth: 0.5, borderColor: c.bg, pointPadding: 0.05, groupPadding: 0.08 } },
+            tooltip: { shared: true, useHTML: true, backgroundColor: c.dk ? '#0f172a' : '#fff', style: { color: c.txt },
+                formatter() {
+                    let s = `<b>${esc(nome(p))}, ${this.x}</b>`;
+                    this.points.slice().reverse().forEach(pt => { s += `<br><span style="color:${pt.color}">●</span> ${esc(pt.series.name)}: <b>${fmtPct(pt.y)}</b>`; });
+                    return s;
+                } },
+            series
+        }));
+        const a = MIX[p][E.ano] ? E.ano : lista[lista.length - 1], m = MIX[p][a];
+        nota.textContent = T('notaMix', { ano: a, pais: nome(p), r: fmtPct(m.r), h: fmtPct(m.h), w: fmtPct(m.w), s: fmtPct(m.s) });
+    }
+    function escolherPais(p) {
+        if (!p || !NOMES.pt[p]) return;
+        if (MIX[p]) { E.pais = p; renderMix(); }
+        juntar(p);
+        atualizarURL();
+    }
+
+    // ==================================================================
+    // TUDO
+    // ==================================================================
+    function mudarIndicador(ind) {
+        pararAnimacao();
+        E.ind = ind;
+        const lista = anos(ind);
+        if (!lista.includes(E.ano)) E.ano = lista[lista.length - 1];
+        renderAno(); renderComparar();
+    }
+    function renderBadge() {
+        const ultQ = anos('eletricidade').slice(-1)[0], ultP = anos('producao').slice(-1)[0];
+        document.getElementById('badge').innerHTML = T('badge', { q: ultQ, p: ultP });
+        document.getElementById('metodo-dados').innerHTML = T('metodoDados');
+    }
+    async function texto(url) { const r = await fetchDados(url); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.text(); }
+    async function carregar() {
+        const [tq, tp, tk] = await Promise.all([texto(URLS.quotas), texto(URLS.producao), texto(URLS.potencia)]);
+        lerDados(tq, tp, tk);
+        if (!anos('eletricidade').length) throw new Error('sem dados');
+        // O que vem no link
+        if (INDS[URL0.get('ind')]) E.ind = URL0.get('ind');
+        const lista = anos(E.ind), aUrl = +URL0.get('ano');
+        E.ano = lista.includes(aUrl) ? aUrl : lista[lista.length - 1];
+        const pUrl = (URL0.get('pais') || '').toUpperCase();
+        if (MIX[pUrl]) E.pais = pUrl;
+        const cmp = (URL0.get('cmp') || '').toUpperCase().split(',').filter(p => NOMES.pt[p]);
+        if (cmp.length) E.cmp = [...new Set(cmp)].slice(0, MAX_COMPARAR);
+        if (URL0.get('ordem') === 'subida') E.rank = 'subida';
+        document.getElementById('estado').hidden = true;
+        document.getElementById('conteudo').hidden = false;
+        renderBadge();
+        renderAno(); renderComparar();
+    }
+    function falhou(err) {
+        console.error('Renováveis na Europa:', err);
+        const el = document.getElementById('estado');
+        el.hidden = false; el.className = 'estado-erro'; el.textContent = T('erro');
+    }
+
+    ligarToggle('ctrl-ind', mudarIndicador);
+    ligarToggle('ctrl-rank', v => { E.rank = v; renderRanking(); atualizarURL(); });
+    document.getElementById('sel-ano').addEventListener('change', e => { pararAnimacao(); mudarAno(+e.target.value); });
+    document.getElementById('ano-ant').addEventListener('click', () => { pararAnimacao(); mudarAno(E.ano - 1); });
+    document.getElementById('ano-seg').addEventListener('click', () => { pararAnimacao(); mudarAno(E.ano + 1); });
+    document.getElementById('ano-animar').addEventListener('click', animar);
+    document.getElementById('sel-juntar').addEventListener('change', e => { juntar(e.target.value); });
+    document.getElementById('chips').addEventListener('click', e => {
+        const b = e.target.closest('button[data-tirar]');
+        if (!b) return;
+        E.cmp = E.cmp.filter(p => p !== b.dataset.tirar);
+        renderComparar(); atualizarURL();
+    });
+    document.getElementById('sel-pais').addEventListener('change', e => { E.pais = e.target.value; renderMix(); atualizarURL(); });
+    document.getElementById('btn-partilhar').addEventListener('click', partilharVista);
+    // Teclado, como nos outros mapas da Europa: ← / → ano anterior / seguinte. Não mexe quando se escreve nem com Ctrl/Alt/⌘.
+    document.addEventListener('keydown', e => {
+        const alvo = e.target;
+        if (alvo && (/^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName) || alvo.isContentEditable)) return;
+        if (e.ctrlKey || e.metaKey || e.altKey || !E.ano) return;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); pararAnimacao(); mudarAno(E.ano - 1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); pararAnimacao(); mudarAno(E.ano + 1); }
+    });
+    document.addEventListener('themeChanged', () => { if (E.ano) { renderAno(); renderComparar(); } });
+
+    const btnTopo = document.getElementById('btn-voltar-topo');
+    window.addEventListener('scroll', () => btnTopo.classList.toggle('visible', window.scrollY > 600), { passive: true });
+    btnTopo.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    window.addEventListener('beforeprint', () => document.querySelectorAll('details.faq-item').forEach(d => {
+        if (!d.hasAttribute('open')) { d.setAttribute('open', ''); d.dataset.openedForPrint = '1'; }
+    }));
+    window.addEventListener('afterprint', () => document.querySelectorAll('details.faq-item[data-opened-for-print]').forEach(d => {
+        d.removeAttribute('open'); delete d.dataset.openedForPrint;
+    }));
+
+    carregarMapa().catch(() => {});
+    carregar().catch(falhou);
+});
+</script>
+
+<script src="/barra-periodo.js" defer></script>
+<script src="script.js"></script>
+<script src="cookie-consent.js"></script>
+</body>
+</html>
