@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://dados.tiagofelicia.pt https://www.googletagmanager.com https://raw.githubusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://stats.g.doubleclick.net https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-src https://www.paypal.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2c3e50" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+
+    <title>Previsão Eólica e Solar: Quanto Falha a Previsão da Véspera | Tiago Felícia</title>
+    <meta name="description" content="Quanto falhou a previsão da véspera do vento, do sol e do consumo em Portugal, mês a mês desde 2015, nas horas de preço zero ou negativo e face à Europa." />
+    <meta name="keywords" content="previsão eólica, previsão solar, erro de previsão, previsão da véspera, produção eólica, produção solar, consumo, REN, ENTSO-E, preço negativo, cortes, Portugal, Tiago Felícia" />
+    <meta name="author" content="Tiago Felícia" />
+
+    <link rel="canonical" href="https://www.tiagofelicia.pt/previsao-vento-sol" />
+    <link rel="alternate" hreflang="pt-pt" href="https://www.tiagofelicia.pt/previsao-vento-sol" />
+    <link rel="alternate" hreflang="x-default" href="https://www.tiagofelicia.pt/previsao-vento-sol" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Previsão do vento e do sol: quanto falha" />
+    <meta property="og:description" content="A previsão da véspera da produção eólica, da solar e do consumo em Portugal face ao que aconteceu, desde 2015, e nos outros países da Europa." />
+    <meta property="og:url" content="https://www.tiagofelicia.pt/previsao-vento-sol" />
+    <meta property="og:image" content="https://www.tiagofelicia.pt/images/social/social-share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="Previsão do vento e do sol — Tiago Felícia" />
+    <meta property="og:locale" content="pt_PT" />
+    <meta property="og:site_name" content="Tiago Felícia" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@tiagofelicia" />
+    <meta name="twitter:title" content="Previsão do vento e do sol: quanto falha" />
+    <meta name="twitter:description" content="A previsão da véspera da produção eólica, da solar e do consumo em Portugal face ao que aconteceu, desde 2015, e nos outros países da Europa." />
+    <meta name="twitter:image" content="https://www.tiagofelicia.pt/images/social/social-share.jpg" />
+
+    <link rel="icon" type="image/png" href="/images/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+    <link rel="shortcut icon" href="/images/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+    <link rel="manifest" href="/images/site.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="/theme.js"></script>
+    <script src="/dados.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/highcharts.js" integrity="sha384-SGSvmfhCM3hkGxTFp+XUzegWFyvDjY5Fp8XAwYgjU9m/ABGDZP155lxJcur+S8cc" crossorigin="anonymous"></script>
+    <script src="cores-graficos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/modules/exporting.js" integrity="sha384-TJE9ncU0vXo5KwYXnmu7CAHlkWo/9nOhkrBOhU6kS72Ofi4FzykryDfh+eqxniIc" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/modules/export-data.js" integrity="sha384-LyBxgyr7zYolp2N2sb66TW4ia0O2OQgB2LmYesJ++QzVNKqeDDKyHSwuPcTXTp15" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/modules/accessibility.js" integrity="sha384-sS4HBvki1hEKWbZcSkuClp+4/vLJOuzc6ns5B+G8Yuzme2a+hYQ+DZNJMI11XefP" crossorigin="anonymous"></script>
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-J4NWP00S4F"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {
+        'ad_storage': 'denied',
+        'ad_user_data': 'denied',
+        'ad_personalization': 'denied',
+        'analytics_storage': 'denied',
+        'wait_for_update': 500
+      });
+      if (localStorage.getItem('tf_cookie_consent') === 'accepted') {
+        gtag('consent', 'update', { 'analytics_storage': 'granted' });
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-J4NWP00S4F');
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      "name": "Erro da previsão da véspera da produção eólica, da solar e do consumo em Portugal e na Europa",
+      "description": "A previsão da véspera da produção eólica, da produção solar e do consumo de eletricidade em Portugal, publicada na plataforma ENTSO-E, face ao que de facto aconteceu, hora a hora desde 2015: o erro médio por hora e o real face ao previsto, por dia, mês e ano, com as horas de preço OMIE zero ou negativo à parte; e o mesmo, mês a mês desde 2026, para os países europeus.",
+      "url": "https://www.tiagofelicia.pt/previsao-vento-sol",
+      "inLanguage": "pt-PT",
+      "isAccessibleForFree": true,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "keywords": ["previsão eólica", "previsão solar", "erro de previsão", "previsão da véspera", "consumo de eletricidade", "ENTSO-E", "preço negativo"],
+      "spatialCoverage": { "@type": "Place", "name": "Portugal e Europa" },
+      "temporalCoverage": "2015-01-01/..",
+      "variableMeasured": [
+        { "@type": "PropertyValue", "name": "Erro médio por hora da previsão da véspera", "unitText": "%" },
+        { "@type": "PropertyValue", "name": "Produção real face à prevista na véspera", "unitText": "%" },
+        { "@type": "PropertyValue", "name": "Produção eólica e solar e consumo, previstos e reais", "unitText": "GWh" }
+      ],
+      "creator": {
+        "@type": "Person",
+        "name": "Tiago Felícia",
+        "url": "https://www.tiagofelicia.pt"
+      },
+      "distribution": [
+        { "@type": "DataDownload", "encodingFormat": "text/csv", "name": "Erro da previsão em Portugal, dia a dia", "contentUrl": "https://dados.tiagofelicia.pt/data/producao/erro-previsao/erro_previsao_pt_diario.csv" },
+        { "@type": "DataDownload", "encodingFormat": "text/csv", "name": "Erro da previsão em Portugal, mês a mês", "contentUrl": "https://dados.tiagofelicia.pt/data/producao/erro-previsao/erro_previsao_pt_mensal.csv" },
+        { "@type": "DataDownload", "encodingFormat": "text/csv", "name": "Erro da previsão nos países da Europa, mês a mês", "contentUrl": "https://dados.tiagofelicia.pt/data/producao/erro-previsao/erro_previsao_europa_mensal.csv" }
+      ]
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://www.tiagofelicia.pt/" },
+        { "@type": "ListItem", "position": 2, "name": "Previsão do vento e do sol", "item": "https://www.tiagofelicia.pt/previsao-vento-sol" }
+      ]
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [{
+        "@type": "Question",
+        "name": "Que previsão é esta?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "É a previsão da véspera que a REN publica na plataforma europeia ENTSO-E: para cada hora do dia seguinte, quanto vão produzir as eólicas (em terra e no mar) e as centrais solares, e quanto se vai consumir. O regulamento europeu manda publicá-la até às 18h (hora de Bruxelas) do dia anterior. Os outros países publicam a sua na mesma plataforma."
+        }
+      },{
+        "@type": "Question",
+        "name": "Como se mede o erro?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Em cada hora, conta-se a diferença entre o previsto e o real, sem sinal, e soma-se; depois divide-se pelo total real do período. Um erro de 15% quer dizer que, em média, cada hora falhou o equivalente a 15% do que se produziu. Como as horas em que se previu a mais e as em que se previu a menos não se anulam, o erro médio é sempre maior do que a diferença entre o total previsto e o total real, que a página mostra à parte (o real face ao previsto)."
+        }
+      },{
+        "@type": "Question",
+        "name": "Porque é que se produz menos do que o previsto quando o preço é zero ou negativo?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Porque nessas horas o preço não paga a produção, e parte das eólicas e das centrais solares para ou reduz. A previsão da véspera não conta com isso, por isso a diferença nessas horas vem sobretudo dessas paragens, e não de o tempo ter sido diferente do previsto. É uma leitura própria, a partir dos números: a página separa estas horas das outras para se ver a diferença."
+        }
+      },{
+        "@type": "Question",
+        "name": "Porque é que o consumo falha tão pouco?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "O consumo repete-se muito de semana para semana: depende sobretudo da hora, do dia da semana, dos feriados e da temperatura, que se preveem bem com um dia de antecedência. O vento e as nuvens mudam muito mais, e um erro de algumas horas na chegada de uma frente muda muito a produção."
+        }
+      },{
+        "@type": "Question",
+        "name": "Porque é que noutros países a previsão falha menos?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sobretudo pelo tamanho e pela dispersão das centrais: num país grande, com eólicas e painéis espalhados por muitas regiões, os erros de cada zona compensam-se uns aos outros. Num país mais pequeno, uma frente que chega umas horas mais cedo ou mais tarde pesa muito mais. As horas de preço zero ou negativo, frequentes em Portugal e em Espanha, também aumentam a diferença entre o previsto e o real."
+        }
+      },{
+        "@type": "Question",
+        "name": "O que acontece quando a previsão falha?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "O que falta ou sobra tem de ser compensado no próprio dia: no mercado intradiário, onde produtores e comercializadores acertam o que compraram e venderam, e, em tempo real, com a reserva que a REN mobiliza (outras centrais, a bombagem, as interligações). O custo dessa reserva entra nos encargos de regulação (ERC), que os tarifários indexados passam aos clientes."
+        }
+      },{
+        "@type": "Question",
+        "name": "De onde vêm os dados e como os posso descarregar?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A previsão da véspera e os valores reais vêm da plataforma ENTSO-E (Transparency Platform), hora a hora; as horas de preço zero ou negativo, do OMIE. Os ficheiros, com as somas por dia, mês e ano, estão em dados.tiagofelicia.pt, com licença CC BY 4.0, e são atualizados todas as manhãs."
+        }
+      }]
+    }
+    </script>
+
+    <style>
+        .metodo-box, .grafico-box, .cartao-fonte, .bloco-vazio, .cta-simulador { box-sizing: border-box; }
+        .metodo-box, .cta-simulador { max-width: min(1200px, 100%); }
+
+        .painel-header { text-align: center; margin-bottom: 16px; }
+        .painel-header h1 { margin: 0 0 8px 0; font-size: 1.4em; color: #2c3e50; }
+        .painel-header h1 .h1-sub { font-size: 0.6em; font-weight: 400; color: #5c636a; }
+        .painel-header p { margin: 4px auto 0; font-size: 0.9em; color: #5c636a; max-width: 900px; line-height: 1.55; }
+        .badge-global { text-align: center; font-size: 0.82em; color: #555; margin: 10px 0 0 0; }
+        .badge-global strong { color: #2c3e50; }
+
+        /* --- Controlos --- */
+        .controlos { width: 95%; max-width: 1200px; margin: 0 auto 14px auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 18px; }
+        .grupo-ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .ctrl-label { font-size: 0.75em; color: #5c636a; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+        .btn-toggle { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 5px; overflow: hidden; flex-wrap: wrap; }
+        .btn-toggle button { background: #fff; border: none; border-right: 1px solid #cbd5e1; padding: 6px 13px; font-size: 0.88em; cursor: pointer; color: #475569; transition: background 0.15s, color 0.15s; white-space: nowrap; }
+        .btn-toggle button:last-child { border-right: none; }
+        .btn-toggle button:hover:not(.active) { background: #f1f5f9; }
+        .btn-toggle button.active { background: #2563eb; color: #fff; font-weight: 600; }
+        .controlos select { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.9em; background: #fff; color: #2c3e50; max-width: 100%; }
+        .btn-nav { background: #fff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 5px 10px; cursor: pointer; color: #475569; font-size: 0.9em; }
+        .btn-nav:hover:not(:disabled) { background: #f1f5f9; }
+        .btn-nav:disabled { opacity: 0.4; cursor: default; }
+
+        /* O style.css tem regras genéricas para o <nav> do site; um <nav> dentro do <main> apanha-as */
+        .mini-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px auto 16px auto; width: 95%; max-width: 1200px; padding: 4px 0; background: transparent; position: static !important; z-index: auto; }
+        .mini-nav .mini-nav-chip { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; border-radius: 16px; padding: 5px 12px; font-size: 0.85em; font-weight: 500; text-decoration: none; transition: background 0.15s; }
+        .mini-nav .mini-nav-chip:hover { background: #e2e8f0; text-decoration: none; }
+
+        .grafico-box { width: 95%; max-width: 1200px; margin: 0 auto 14px auto; }
+        .grafico-box h2 { font-size: 1.15em; color: #2c3e50; margin: 30px 0 6px 0; }
+        .grafico-box h3 { font-size: 1em; color: #2c3e50; margin: 18px 0 6px 0; }
+        .grafico-intro { font-size: 0.88em; color: #5c636a; margin: 0 0 12px 0; line-height: 1.5; }
+        .grafico { width: 100%; height: 420px; }
+        .grafico.baixo { height: 340px; }
+        .grafico.alto { height: 720px; }
+        .bloco-vazio { padding: 26px 14px; text-align: center; color: #5c636a; font-size: 0.9em; background: #f8f9fa; border: 1px dashed #dee2e6; border-radius: 8px; }
+        .nota-bloco { font-size: 0.8em; color: #5c636a; margin: 6px 0 0; line-height: 1.5; }
+        .resumo-frase { font-size: 1em; color: #2c3e50; line-height: 1.6; margin: 0 0 14px 0; }
+        .leitura { font-size: 0.88em; color: #334155; background: #fff8e1; border: 1px solid #f5d76e; border-radius: 6px; padding: 10px 14px; margin: 10px 0 0; line-height: 1.55; }
+
+        /* --- Cartões --- */
+        .cartoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .cartao-fonte { background: #fff; border: 1px solid #dee2e6; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+        .cartao-fonte .rot { font-size: 0.8em; font-weight: 600; color: #334155; text-transform: uppercase; letter-spacing: 0.02em; }
+        .cartao-fonte .val { font-size: 1.6em; font-weight: 700; color: #1e293b; line-height: 1.15; }
+        .cartao-fonte .val small { font-size: 0.55em; font-weight: 500; color: #5c636a; }
+        .cartao-fonte .sub { font-size: 0.82em; color: #475569; line-height: 1.45; }
+        .cartao-fonte .compara { font-size: 0.8em; color: #334155; line-height: 1.45; border-top: 1px solid #eef0f2; padding-top: 6px; margin-top: 2px; }
+
+        /* --- Tabelas --- */
+        .tabela-box { width: 100%; margin: 12px 0 0; overflow-x: auto; }
+        .tabela-pv { border-collapse: collapse; width: 100%; font-size: 0.86em; background: #fff; }
+        .tabela-pv caption { text-align: left; padding: 8px 10px; font-weight: 600; color: #2c3e50; background: #f1f3f5; border: 1px solid #dee2e6; border-bottom: none; }
+        .tabela-pv th, .tabela-pv td { border: 1px solid #dee2e6; padding: 6px 10px; text-align: right; font-variant-numeric: tabular-nums; }
+        .tabela-pv thead th { background: #f1f3f5; font-weight: 600; vertical-align: bottom; }
+        .tabela-pv th[scope="row"] { text-align: left; font-weight: 600; white-space: nowrap; }
+        .tabela-pv tfoot td { text-align: left; font-size: 0.92em; color: #5c636a; background: #f8fafc; line-height: 1.5; }
+
+        .metodo-box { background: #f8f9fa; border: 1px solid #dee2e6; border-left: 4px solid #2563eb; border-radius: 0 6px 6px 0; padding: 12px 16px; font-size: 0.87em; color: #334155; margin: 0 0 14px 0; line-height: 1.55; }
+        .metodo-box p { margin: 0 0 8px 0; }
+        .metodo-box p:last-child { margin-bottom: 0; }
+        .estado-carregamento { text-align: center; color: #5c636a; padding: 40px 10px; font-size: 0.95em; }
+        .estado-erro { text-align: center; color: #c0392b; padding: 30px 10px; font-size: 0.95em; }
+
+        .cta-simulador { width: 95%; max-width: 1200px; margin: 30px auto; background: #eef6ff; border: 1px solid #b8daff; border-radius: 8px; padding: 18px 20px; text-align: center; }
+        .cta-simulador h2 { margin: 0 0 8px 0; font-size: 1.12em; color: #2c3e50; }
+        .cta-simulador p { margin: 0 0 14px 0; font-size: 0.92em; color: #555; }
+        .cta-simulador .botoes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .link-section { text-align: center; margin: 22px auto; }
+        .link-section p { font-family: monospace; font-size: 0.9em; color: #555; background-color: #e9ecef; padding: 8px 12px; border-radius: 4px; display: inline-block; margin: 0; overflow-wrap: anywhere; }
+
+        #btn-voltar-topo { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 50%; background: #2563eb; color: #fff; border: none; font-size: 1.2em; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 900; }
+        #btn-voltar-topo.visible { opacity: 1; pointer-events: auto; }
+        #btn-voltar-topo:hover { background: #1d4ed8; transform: translateY(-2px); }
+
+        @media (max-width: 900px) {
+            .cartoes { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (max-width: 700px) {
+            .grafico { height: 360px; }
+            .grafico.baixo { height: 300px; }
+            .grafico.alto { height: 760px; }
+            .btn-toggle button { padding: 5px 10px; font-size: 0.82em; }
+            .tabela-pv { font-size: 0.8em; }
+            .tabela-pv th, .tabela-pv td { padding: 4px 5px; }
+            .tabela-pv .col-opcional { display: none; }
+        }
+
+        /* --- Modo escuro --- */
+        [data-theme="dark"] #menu-placeholder { background: #0f172a !important; }
+        [data-theme="dark"] .painel-header h1, [data-theme="dark"] .badge-global strong,
+        [data-theme="dark"] .grafico-box h2, [data-theme="dark"] .grafico-box h3, [data-theme="dark"] .cta-simulador h2, [data-theme="dark"] .resumo-frase { color: #e2e8f0; }
+        [data-theme="dark"] .painel-header p, [data-theme="dark"] .painel-header h1 .h1-sub, [data-theme="dark"] .badge-global,
+        [data-theme="dark"] .grafico-intro, [data-theme="dark"] .estado-carregamento,
+        [data-theme="dark"] .ctrl-label, [data-theme="dark"] .nota-bloco { color: #94a3b8; }
+        [data-theme="dark"] .cta-simulador p { color: #cbd5e1; }
+        [data-theme="dark"] .leitura { background: #2a2414; border-color: #8a6d1d; color: #e2e8f0; }
+        [data-theme="dark"] .mini-nav .mini-nav-chip { background: #1e293b; color: #cbd5e1; border-color: #475569; }
+        [data-theme="dark"] .mini-nav .mini-nav-chip:hover { background: #334155; }
+        [data-theme="dark"] .bloco-vazio { background: #1e293b; border-color: #475569; color: #94a3b8; }
+        [data-theme="dark"] .btn-toggle { border-color: #475569; }
+        [data-theme="dark"] .btn-toggle button { background: #1e293b; color: #cbd5e1; border-right-color: #475569; }
+        [data-theme="dark"] .btn-toggle button:hover:not(.active) { background: #334155; }
+        [data-theme="dark"] .btn-toggle button.active { background: #2563eb; color: #fff; }
+        [data-theme="dark"] .controlos select, [data-theme="dark"] .btn-nav { background: #1e293b; border-color: #475569; color: #e2e8f0; }
+        [data-theme="dark"] .btn-nav:hover:not(:disabled) { background: #334155; }
+        [data-theme="dark"] .cartao-fonte { background: #1e293b; border-color: #475569; }
+        [data-theme="dark"] .cartao-fonte .rot, [data-theme="dark"] .cartao-fonte .compara { color: #cbd5e1; }
+        [data-theme="dark"] .cartao-fonte .val { color: #f1f5f9; }
+        [data-theme="dark"] .cartao-fonte .val small, [data-theme="dark"] .cartao-fonte .sub { color: #94a3b8; }
+        [data-theme="dark"] .cartao-fonte .compara { border-top-color: #334155; }
+        [data-theme="dark"] .metodo-box { background: #1e293b; border-color: #475569; border-left-color: #3b82f6; color: #cbd5e1; }
+        [data-theme="dark"] .cta-simulador { background: #1e3a5f; border-color: #3b82f6; }
+        [data-theme="dark"] .link-section p { background-color: #1e293b; color: #cbd5e1; }
+        [data-theme="dark"] main a:not(.button-link):not(.mini-nav-chip) { color: #93c5fd; }
+        [data-theme="dark"] .tabela-pv { background: #1e293b; }
+        [data-theme="dark"] .tabela-pv caption { background: #0f172a; color: #e2e8f0; border-color: #475569; }
+        [data-theme="dark"] .tabela-pv th, [data-theme="dark"] .tabela-pv td { border-color: #475569; color: #e2e8f0; }
+        [data-theme="dark"] .tabela-pv thead th { background: #0f172a; }
+        [data-theme="dark"] .tabela-pv tfoot td { background: #16202e; color: #94a3b8; }
+
+        @page { size: A4 portrait; margin: 10mm; }
+        @media print {
+            #menu-placeholder, #footer-placeholder, .breadcrumb, .skip-link, .mini-nav, .controlos,
+            .link-section, #btn-voltar-topo, .cta-simulador,
+            .highcharts-exporting-group, .highcharts-button { display: none !important; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { background: #fff !important; color: #000 !important; }
+            .grafico-box, .metodo-box, .cartao-fonte { break-inside: avoid; page-break-inside: avoid; }
+            details.faq-item { display: block !important; }
+            details.faq-item > div { display: block !important; }
+        }
+    </style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Saltar para o conteúdo</a>
+
+<div id="menu-placeholder"></div>
+<nav class="breadcrumb" aria-label="breadcrumb">
+    <ol>
+        <li><a href="/">Início</a></li>
+        <li>Produção</li>
+        <li aria-current="page">Previsão do vento e do sol</li>
+    </ol>
+</nav>
+
+<main id="main-content">
+    <div class="painel-header">
+        <h1>Previsão do vento e do sol <span class="h1-sub">(quanto falha a previsão da véspera)</span></h1>
+        <p>Na véspera de cada dia, a <strong>REN</strong> publica quanto espera que produzam as eólicas e as centrais solares e quanto se vai consumir, hora a hora. Aqui está quanto essa previsão falhou, desde 2015, o que acontece nas horas de preço zero ou negativo e como se compara com os outros países da Europa. O que a previsão não acerta tem de ser compensado no próprio dia, por outras centrais, pela bombagem ou por Espanha.</p>
+        <p class="badge-global" id="badge"></p>
+    </div>
+
+    <div class="controlos" aria-label="Escolhas" data-barra-periodo data-bp-rotulo="#sel-ano" data-bp-ant="#ano-ant" data-bp-seg="#ano-seg" data-bp-escolhas="#ctrl-fonte button">
+        <div class="grupo-ctrl">
+            <label class="ctrl-label" for="sel-ano">Ano</label>
+            <button type="button" class="btn-nav" id="ano-ant" title="Ano anterior" aria-label="Ano anterior">&#10094;</button>
+            <select id="sel-ano"></select>
+            <button type="button" class="btn-nav" id="ano-seg" title="Ano seguinte" aria-label="Ano seguinte">&#10095;</button>
+        </div>
+        <div class="grupo-ctrl">
+            <span class="ctrl-label">Fonte</span>
+            <div class="btn-toggle" id="ctrl-fonte" role="group" aria-label="Fonte">
+                <button type="button" data-v="eolica" class="active">🌬️ Eólica</button>
+                <button type="button" data-v="solar">☀️ Solar</button>
+                <button type="button" data-v="consumo">🔌 Consumo</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="mini-nav" aria-label="Navegação rápida da página">
+        <a href="#bloco-resumo" class="mini-nav-chip">🎯 Quanto falhou</a>
+        <a href="#bloco-anos" class="mini-nav-chip">📈 Ano a ano</a>
+        <a href="#bloco-meses" class="mini-nav-chip">📅 Mês a mês</a>
+        <a href="#bloco-preco0" class="mini-nav-chip">💸 Preço zero ou negativo</a>
+        <a href="#bloco-dias" class="mini-nav-chip">🔍 Dia a dia</a>
+        <a href="#bloco-europa" class="mini-nav-chip">🇪🇺 Na Europa</a>
+        <a href="#bloco-metodo" class="mini-nav-chip">🔎 Fontes e método</a>
+        <a href="#faq" class="mini-nav-chip">❔ Perguntas</a>
+    </nav>
+
+    <div id="estado" class="estado-carregamento">A carregar os dados…</div>
+
+    <div id="conteudo" hidden>
+        <!-- ====================== QUANTO FALHOU ====================== -->
+        <div class="grafico-box" id="bloco-resumo">
+            <h2 id="titulo-resumo">Quanto falhou</h2>
+            <p class="resumo-frase" id="resumo-frase"></p>
+            <div class="cartoes" id="cartoes"></div>
+            <p class="nota-bloco" id="nota-periodo" hidden>⚠️ De outubro de 2016 a março de 2018, o erro da previsão da eólica é anormalmente baixo (5 a 10% por hora, contra 14 a 19% nos outros anos): a previsão publicada nesse período pode não ser a da véspera.</p>
+            <p class="nota-bloco">O erro médio por hora soma, hora a hora, a diferença entre o previsto e o real (sem sinal) e divide pelo total real. As horas em que se previu a mais e as em que se previu a menos não se anulam: por isso é maior do que a diferença entre os totais, que aparece por baixo.</p>
+        </div>
+
+        <!-- ====================== ANO A ANO ====================== -->
+        <div class="grafico-box" id="bloco-anos">
+            <h2>Ano a ano</h2>
+            <p class="grafico-intro">O erro médio por hora da previsão da véspera em cada ano, desde 2015. O último ponto vazio é o ano em curso, até ao último dia publicado. De outubro de 2016 a março de 2018 a eólica falha metade do habitual: a previsão publicada nesse período pode não ser a da véspera (ver Fontes e método).</p>
+            <div id="grafico-anos" class="grafico"></div>
+        </div>
+
+        <!-- ====================== MÊS A MÊS ====================== -->
+        <div class="grafico-box" id="bloco-meses">
+            <h2 id="titulo-meses">Mês a mês</h2>
+            <p class="grafico-intro">O erro médio por hora em cada mês do ano escolhido. O vento falha mais nos meses de frentes e tempestades; o sol, nos meses de nuvens e de muitas horas de preço zero ou negativo.</p>
+            <div id="grafico-meses" class="grafico"></div>
+            <h3>Produziu-se mais ou menos do que o previsto?</h3>
+            <p class="grafico-intro">O total real de cada mês face ao total previsto na véspera: abaixo de zero, produziu-se menos do que o previsto.</p>
+            <div id="grafico-sinal" class="grafico baixo"></div>
+        </div>
+
+        <!-- ====================== PREÇO ZERO OU NEGATIVO ====================== -->
+        <div class="grafico-box" id="bloco-preco0">
+            <h2>Quando o preço é zero ou negativo</h2>
+            <p class="resumo-frase" id="frase-preco0"></p>
+            <div id="grafico-preco0" class="grafico baixo"></div>
+            <p class="leitura"><strong>Leitura própria:</strong> nas horas de preço zero ou negativo, o preço não paga a produção, e parte das eólicas e das centrais solares para ou reduz. A previsão da véspera não conta com isso, por isso a diferença nestas horas vem sobretudo dessas paragens, e não de o tempo ter sido diferente do previsto.</p>
+            <div class="tabela-box" id="tabela-preco0"></div>
+        </div>
+
+        <!-- ====================== DIA A DIA ====================== -->
+        <div class="grafico-box" id="bloco-dias">
+            <h2 id="titulo-dias">Dia a dia</h2>
+            <p class="grafico-intro">O total previsto na véspera e o real de cada dia do ano escolhido, em GWh. Na tabela, os dias em que a previsão mais falhou (em energia).</p>
+            <div id="grafico-dias" class="grafico"></div>
+            <div class="tabela-box" id="tabela-dias"></div>
+        </div>
+
+        <!-- ====================== NA EUROPA ====================== -->
+        <div class="grafico-box" id="bloco-europa">
+            <h2 id="titulo-europa">Na Europa</h2>
+            <p class="grafico-intro" id="intro-europa"></p>
+            <div id="grafico-europa" class="grafico alto"></div>
+            <p class="nota-bloco" id="nota-europa"></p>
+        </div>
+
+        <!-- ====================== MÉTODO E FONTES ====================== -->
+        <div class="grafico-box" id="bloco-metodo">
+            <h2>Fontes e método</h2>
+            <div class="metodo-box">
+                <p><strong>A previsão</strong> é a previsão da véspera que a REN publica na plataforma europeia <strong>ENTSO-E</strong> (Transparency Platform): a produção eólica (em terra e no mar) e a solar (art. 14.1.D do Regulamento (UE) n.º 543/2013) e o consumo (art. 6.1.B), para cada hora do dia seguinte. <strong>O real</strong> é o que a REN publica na mesma plataforma depois de cada dia: a produção eólica e solar (art. 16.1.B e C) e o consumo (art. 6.1.A). Por isso a produção e o consumo podem diferir um pouco dos números da REN usados no Balanço Energético.</p>
+                <p><strong>O erro médio por hora</strong> de um período é a soma, hora a hora, de |previsto − real|, a dividir pela soma do real. <strong>O real face ao previsto</strong> é a diferença entre os totais, em % do previsto. Só entram as horas com a previsão e o real; as horas sem a previsão (em julho de 2018, por exemplo, não há a do vento e do sol) ficam de fora.</p>
+                <p><strong>Outubro de 2016 a março de 2018:</strong> nestes 18 meses, o erro da previsão da eólica é anormalmente baixo (5 a 10% por hora, contra 14 a 19% nos outros anos), enquanto o da solar não muda. Os valores são os que a ENTSO-E tem, mas a previsão publicada nesse período pode não ser a da véspera.</p>
+                <p><strong>As horas de preço zero ou negativo</strong> são as horas em que o OMIE PT (a média da hora) foi zero ou negativo. Até setembro de 2025 o mercado era horário; depois, a média dos quatro quartos de hora.</p>
+                <p><strong>Na Europa</strong>, as contas são as mesmas, com a previsão e o real que o operador da rede de cada país publica na ENTSO-E, desde janeiro de 2026. Ficam de fora a Dinamarca, a Itália, a Noruega e a Suécia, que têm várias zonas de preço: a previsão é só de uma delas. Em cada fonte, ficam também de fora os países com pouca produção (menos de 300 GWh no período) e os que têm o total previsto e o real muito diferentes (um é mais do dobro do outro), sinal de que não contam as mesmas centrais.</p>
+                <p id="metodo-dados"></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="cta-simulador">
+        <h2>Ver um dia em detalhe</h2>
+        <p>A previsão da véspera e o que aconteceu, hora a hora, para cada dia desde 2026, e o que custou acertar a diferença.</p>
+        <div class="botoes">
+            <a href="balanco-omie" class="button-link">⚡ Balanço Diário</a>
+            <a href="omie-diario" class="button-link">📈 OMIE Diário</a>
+            <a href="erc" class="button-link">⚖️ Custos de regulação (ERC)</a>
+            <a href="europe-generation" class="button-link">🗺️ Produção na Europa</a>
+            <a href="resumo-do-dia" class="button-link">📰 Resumo do dia</a>
+        </div>
+    </div>
+
+    <div class="link-section"><p>https://www.tiagofelicia.pt/previsao-vento-sol</p></div>
+
+    <h2 id="faq" style="width:95%; max-width:1200px; margin:30px auto 12px auto; font-size:1.15em;">❔ Perguntas Frequentes</h2>
+    <div style="width:95%; max-width:1200px; margin:0 auto 30px auto;">
+        <details class="faq-item">
+            <summary><strong>Que previsão é esta?</strong></summary>
+            <div class="faq-content">
+                <p>É a previsão da véspera que a <strong>REN</strong> publica na plataforma europeia <strong>ENTSO-E</strong>: para cada hora do dia seguinte, quanto vão produzir as eólicas (em terra e no mar) e as centrais solares, e quanto se vai consumir.</p>
+                <p>O regulamento europeu manda publicá-la até às 18h (hora de Bruxelas) do dia anterior. Os outros países publicam a sua na mesma plataforma.</p>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong>Como se mede o erro?</strong></summary>
+            <div class="faq-content">
+                <p>Em cada hora, conta-se a diferença entre o previsto e o real, sem sinal, e soma-se; depois divide-se pelo total real do período. Um erro de 15% quer dizer que, em média, cada hora falhou o equivalente a 15% do que se produziu.</p>
+                <p>Como as horas em que se previu a mais e as em que se previu a menos não se anulam, o erro médio é sempre maior do que a diferença entre o total previsto e o total real, que a página mostra à parte (o real face ao previsto).</p>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong>Porque é que se produz menos do que o previsto quando o preço é zero ou negativo?</strong></summary>
+            <div class="faq-content">
+                <p>Porque nessas horas o preço não paga a produção, e parte das eólicas e das centrais solares para ou reduz. A previsão da véspera não conta com isso, por isso a diferença nessas horas vem sobretudo dessas paragens, e não de o tempo ter sido diferente do previsto.</p>
+                <p>É uma leitura própria, a partir dos números: a página separa estas horas das outras para se ver a diferença.</p>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong>Porque é que o consumo falha tão pouco?</strong></summary>
+            <div class="faq-content">
+                <p>O consumo repete-se muito de semana para semana: depende sobretudo da hora, do dia da semana, dos feriados e da temperatura, que se preveem bem com um dia de antecedência. O vento e as nuvens mudam muito mais, e um erro de algumas horas na chegada de uma frente muda muito a produção.</p>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong>Porque é que noutros países a previsão falha menos?</strong></summary>
+            <div class="faq-content">
+                <p>Sobretudo pelo tamanho e pela dispersão das centrais: num país grande, com eólicas e painéis espalhados por muitas regiões, os erros de cada zona compensam-se uns aos outros. Num país mais pequeno, uma frente que chega umas horas mais cedo ou mais tarde pesa muito mais.</p>
+                <p>As horas de preço zero ou negativo, frequentes em Portugal e em Espanha, também aumentam a diferença entre o previsto e o real.</p>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong>O que acontece quando a previsão falha?</strong></summary>
+            <div class="faq-content">
+                <p>O que falta ou sobra tem de ser compensado no próprio dia: no mercado intradiário, onde produtores e comercializadores acertam o que compraram e venderam, e, em tempo real, com a reserva que a REN mobiliza (outras centrais, a bombagem, as interligações).</p>
+                <p>O custo dessa reserva entra nos encargos de regulação (<a href="erc">ERC</a>), que os tarifários indexados passam aos clientes.</p>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong>De onde vêm os dados e como os posso descarregar?</strong></summary>
+            <div class="faq-content">
+                <p>A previsão da véspera e os valores reais vêm da plataforma <strong>ENTSO-E</strong> (Transparency Platform), hora a hora; as horas de preço zero ou negativo, do <strong>OMIE</strong>. Os ficheiros, com as somas por dia, mês e ano, estão em <a href="https://dados.tiagofelicia.pt/data/producao/erro-previsao/" target="_blank" rel="noopener">dados.tiagofelicia.pt</a>, com licença CC BY 4.0, e são atualizados todas as manhãs.</p>
+            </div>
+        </details>
+    </div>
+</main>
+
+<div id="footer-placeholder"></div>
+<button type="button" id="btn-voltar-topo" title="Voltar ao topo" aria-label="Voltar ao topo">↑</button>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    try {
+        Highcharts.setOptions({ lang: {
+            decimalPoint: ',', thousandsSep: ' ',
+            months: ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
+            shortMonths: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
+            weekdays: ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'],
+            contextButtonTitle: 'Menu do gráfico', viewFullscreen: 'Ver em ecrã inteiro', exitFullscreen: 'Sair do ecrã inteiro',
+            printChart: 'Imprimir', downloadPNG: 'Descarregar PNG', downloadJPEG: 'Descarregar JPEG', downloadPDF: 'Descarregar PDF',
+            downloadSVG: 'Descarregar SVG', downloadCSV: 'Descarregar CSV', downloadXLS: 'Descarregar XLS', viewData: 'Ver a tabela de dados',
+            hideData: 'Esconder a tabela de dados'
+        } });
+    } catch (_) {}
+
+    // ==================================================================
+    // CONFIGURAÇÃO
+    // ==================================================================
+    const PASTA = 'producao/erro-previsao/';
+    const URL_PASTA = 'https://dados.tiagofelicia.pt/data/producao/erro-previsao/';
+    const FONTES = {
+        eolica: { nome: 'Eólica', icone: '🌬️', de: 'da eólica', na: 'na eólica', produz: true },
+        solar: { nome: 'Solar', icone: '☀️', de: 'da solar', na: 'na solar', produz: true },
+        consumo: { nome: 'Consumo', icone: '🔌', de: 'do consumo', na: 'no consumo', produz: false }
+    };
+    const ORDEM = ['eolica', 'solar', 'consumo'];
+    const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    const MESES_LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const HORAS_DIA_MIN = 20;          // um dia com menos horas com a previsão e o real fica fora da tabela dos dias
+    const HORAS_P0_MIN = 3;            // um mês com menos horas de preço zero ou negativo não tem coluna própria
+    const EUROPA_MIN_GWH = 300;        // na Europa, uma fonte com menos produção (ou consumo) no período fica de fora
+    const EUROPA_RACIO_MAX = 2;        // ... e também a que tem o total previsto mais do dobro do real (ou o inverso)
+    // Os países com várias zonas de preço ficam de fora no ficheiro (a previsão é só de uma zona)
+    const NOMES = { al: 'Albânia', at: 'Áustria', ba: 'Bósnia e Herzegovina', be: 'Bélgica', bg: 'Bulgária', ch: 'Suíça',
+        cy: 'Chipre', cz: 'Chéquia', de: 'Alemanha', dk: 'Dinamarca', ee: 'Estónia', es: 'Espanha', fi: 'Finlândia', fr: 'França',
+        ge: 'Geórgia', gr: 'Grécia', hr: 'Croácia', hu: 'Hungria', ie: 'Irlanda', it: 'Itália', lt: 'Lituânia', lv: 'Letónia',
+        md: 'Moldávia', me: 'Montenegro', mk: 'Macedónia do Norte', nl: 'Países Baixos', no: 'Noruega', pl: 'Polónia', pt: 'Portugal',
+        ro: 'Roménia', rs: 'Sérvia', se: 'Suécia', si: 'Eslovénia', sk: 'Eslováquia', xk: 'Kosovo' };
+    // Cores [tema claro, tema escuro]: a eólica e a solar como na secção «O que se previa na véspera» do Balanço
+    // Diário; o consumo em laranja (como a linha do consumo); Portugal azul e Espanha verde, como no resto do site
+    const COR = { eolica: ['#4E8A2E', '#86C564'], solar: ['#B8860B', '#FFC000'], consumo: ['#c2410c', '#fb923c'],
+                  previsto: ['#64748b', '#94a3b8'], p0: ['#b91c1c', '#f87171'], outras: ['#64748b', '#94a3b8'],
+                  pt: ['#2563eb', '#60a5fa'], es: ['#15803d', '#4ade80'], pais: ['#94a3b8', '#64748b'] };
+
+    // ==================================================================
+    // FORMATAÇÃO
+    // ==================================================================
+    const vazio = v => v === null || v === undefined || !isFinite(v);
+    const fmt = (v, c = 1) => vazio(v) ? '—' : Number(v).toLocaleString('pt-PT', { minimumFractionDigits: c, maximumFractionDigits: c }).replace('-', '−');
+    const fmtPct = (v, c = 1) => vazio(v) ? '—' : fmt(v, c) + '%';
+    const fmtPctS = (v, c = 1) => vazio(v) ? '—' : (v > 0 ? '+' : '') + fmt(v, c) + '%';
+    const fmtGWh = v => vazio(v) ? '—' : fmt(v, Math.abs(v) >= 100 ? 0 : 1) + ' GWh';
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const fmtData = iso => { const [a, m, d] = iso.split('-'); return `${d}/${m}/${a}`; };
+    const diasNoAno = a => (a % 4 === 0 && (a % 100 !== 0 || a % 400 === 0)) ? 366 : 365;
+    // «produziu-se 12,3% menos do que o previsto» / «consumiu-se 0,6% mais…» / «o mesmo que o previsto»
+    function textoReal(f, pct) {
+        if (vazio(pct)) return '';
+        const verbo = FONTES[f].produz ? 'produziu-se' : 'consumiu-se';
+        if (Math.abs(pct) < 0.05) return `${verbo} o mesmo que o previsto`;
+        return `${verbo} ${fmt(Math.abs(pct), 1)}% ${pct < 0 ? 'menos' : 'mais'} do que o previsto`;
+    }
+
+    function _hcDark() {
+        const dk = document.documentElement.getAttribute('data-theme') === 'dark';
+        return { dk, bg: dk ? '#1e293b' : '#fff', txt: dk ? '#e2e8f0' : '#333', grelha: dk ? '#334155' : '#e6e6e6',
+                 suave: dk ? '#94a3b8' : '#5c636a' };
+    }
+    const corDe = (k, c) => COR[k][c.dk ? 1 : 0];
+    function base(c, nome, fonte) {
+        return {
+            chart: { backgroundColor: c.bg, style: { fontFamily: 'inherit' } },
+            title: { text: null },
+            credits: { enabled: true, text: `${fonte} · tiagofelicia.pt`, href: 'https://www.tiagofelicia.pt/previsao-vento-sol', style: { color: c.suave } },
+            exporting: { enabled: true, filename: nome,
+                         buttons: { contextButton: { menuItems: ['viewFullscreen', 'printChart', 'separator', 'downloadPNG', 'downloadJPEG', 'downloadPDF', 'downloadSVG', 'separator', 'downloadCSV', 'downloadXLS'] } } },
+            legend: { itemStyle: { color: c.txt, fontWeight: 'normal' }, itemHoverStyle: { color: c.dk ? '#fff' : '#000' } },
+            tooltip: { useHTML: true, backgroundColor: c.dk ? '#0f172a' : '#fff', style: { color: c.txt } }
+        };
+    }
+    function limparGrafico(id) {
+        const g = Highcharts.charts.filter(Boolean).find(ch => ch.renderTo && ch.renderTo.id === id);
+        if (g) g.destroy();
+    }
+
+    // ==================================================================
+    // DADOS
+    // ==================================================================
+    const ANUAL = {}, MENSAL = {}, DIARIO = [], EUROPA = [];
+    let ULTIMO_DIA = null;
+    const E = { ano: null, fonte: 'eolica' };
+
+    function lerCSV(texto) {
+        const linhas = texto.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+        const cab = linhas.shift().split(',');
+        return linhas.map(l => { const v = l.split(','), r = {}; cab.forEach((c, i) => { r[c] = v[i] === undefined || v[i] === '' ? null : (c === 'pais' || c === 'mes' || c === 'dia' || c === 'data_iso' ? v[i] : +v[i]); }); return r; });
+    }
+    // As somas de uma fonte numa linha (ou a soma de várias linhas)
+    function somas(linhas, f) {
+        const s = { prev: 0, real: 0, erro: 0, horas: 0, prev0: 0, real0: 0, erro0: 0, horas0: 0 };
+        let tem = false;
+        (Array.isArray(linhas) ? linhas : [linhas]).forEach(r => {
+            if (!r || vazio(r[`${f}_real_gwh`]) || vazio(r[`${f}_prev_gwh`])) return;
+            tem = true;
+            s.prev += r[`${f}_prev_gwh`]; s.real += r[`${f}_real_gwh`]; s.erro += r[`${f}_erro_gwh`] || 0; s.horas += r[`${f}_horas`] || 0;
+            if (!vazio(r[`${f}_prev_p0_gwh`])) {
+                s.prev0 += r[`${f}_prev_p0_gwh`]; s.real0 += r[`${f}_real_p0_gwh`]; s.erro0 += r[`${f}_erro_p0_gwh`] || 0; s.horas0 += r[`${f}_horas_p0`] || 0;
+            }
+        });
+        return tem ? s : null;
+    }
+    const erroPct = s => s && s.real > 0 ? s.erro / s.real * 100 : null;
+    // As horas de preço zero ou negativo de um período: as da fonte com mais horas com dados (numa hora sem a previsão
+    // ou sem o real de uma fonte, essa fonte não conta)
+    const horasP0 = r => Math.max(0, ...['eolica', 'solar'].map(f => { const x = somas(r, f); return x ? x.horas0 : 0; }));
+    const realVsPrev = (real, prev) => prev > 0 ? (real - prev) / prev * 100 : null;
+    const anos = () => Object.keys(ANUAL).map(Number).sort((a, b) => a - b);
+    const anoParcial = a => ANUAL[a] && ANUAL[a].dias < diasNoAno(a);
+    const ateAno = a => anoParcial(a) && ULTIMO_DIA && ULTIMO_DIA.startsWith(String(a)) ? fmtData(ULTIMO_DIA).slice(0, 5) : null;
+    const rotuloAno = a => ateAno(a) ? `${a} (até ${ateAno(a)})` : String(a);
+
+    function lerDados(ta, tm, td, te) {
+        lerCSV(ta).forEach(r => { ANUAL[r.ano] = r; });
+        lerCSV(tm).forEach(r => { MENSAL[r.mes] = r; });
+        lerCSV(td).forEach(r => DIARIO.push(r));
+        if (te) lerCSV(te).forEach(r => EUROPA.push(r));
+        ULTIMO_DIA = DIARIO.length ? DIARIO[DIARIO.length - 1].data_iso : null;
+    }
+
+    // ==================================================================
+    // QUANTO FALHOU
+    // ==================================================================
+    function renderResumo() {
+        const a = E.ano, A = ANUAL[a], B = ANUAL[a - 1];
+        document.getElementById('titulo-resumo').textContent = `Quanto falhou em ${rotuloAno(a)}`;
+        // Out/2016–mar/2018: a eólica com metade do erro habitual (ver Fontes e método)
+        document.getElementById('nota-periodo').hidden = !(a >= 2016 && a <= 2018);
+        const s = {}, sb = {};
+        ORDEM.forEach(f => { s[f] = somas(A, f); sb[f] = somas(B, f); });
+        const partes = ORDEM.filter(f => s[f]).map(f => `<strong>${fmtPct(erroPct(s[f]))}</strong> ${FONTES[f].na}`);
+        let frase = `Em ${rotuloAno(a)}, o erro médio por hora da previsão da véspera foi de ${partes.length > 1 ? partes.slice(0, -1).join(', ') + ' e ' + partes[partes.length - 1] : partes.join('')}.`;
+        const s0 = s.solar;
+        if (s0 && s0.horas0 >= HORAS_P0_MIN && s0.prev0 > 0)
+            frase += ` Nas ${fmt(horasP0(A), 0)} horas com o OMIE PT a zero ou negativo, ${textoReal('solar', realVsPrev(s0.real0, s0.prev0)).replace('produziu-se', 'a solar produziu')}.`;
+        document.getElementById('resumo-frase').innerHTML = frase;
+        // Os erros médios desde o início, para comparar
+        const media = f => { const t = anos().filter(x => !anoParcial(x)).map(x => somas(ANUAL[x], f)).filter(Boolean);
+                             const r = t.reduce((m, x) => m + x.real, 0); return r > 0 ? t.reduce((m, x) => m + x.erro, 0) / r * 100 : null; };
+        const completos = anos().filter(x => !anoParcial(x));
+        document.getElementById('cartoes').innerHTML = ORDEM.map(f => {
+            const x = s[f];
+            if (!x) return `<div class="cartao-fonte"><span class="rot">${FONTES[f].icone} ${FONTES[f].nome}</span><span class="sub">Sem dados neste ano.</span></div>`;
+            const rv = realVsPrev(x.real, x.prev);
+            return `<div class="cartao-fonte"><span class="rot">${FONTES[f].icone} ${FONTES[f].nome}</span>`
+                + `<span class="val">${fmtPct(erroPct(x))} <small>de erro médio por hora</small></span>`
+                + `<span class="sub">Previsto na véspera: ${fmtGWh(x.prev)}; real: ${fmtGWh(x.real)}. No total, ${textoReal(f, rv)}.</span>`
+                + `<span class="compara">${sb[f] ? `Em ${a - 1}: ${fmtPct(erroPct(sb[f]))}` : ''}`
+                + `${completos.length > 1 ? `${sb[f] ? ' · ' : ''}de ${completos[0]} a ${completos[completos.length - 1]}: ${fmtPct(media(f))}` : ''}</span></div>`;
+        }).join('');
+    }
+
+    // ==================================================================
+    // ANO A ANO
+    // ==================================================================
+    function renderAnos() {
+        limparGrafico('grafico-anos');
+        const c = _hcDark(), lista = anos();
+        Highcharts.chart('grafico-anos', Highcharts.merge(base(c, 'erro-previsao-vespera-ano-a-ano', 'ENTSO-E'), {
+            chart: { type: 'line' },
+            xAxis: { allowDecimals: false, labels: { style: { color: c.txt } }, lineColor: c.grelha, tickColor: c.grelha,
+                     plotBands: [{ from: E.ano - 0.5, to: E.ano + 0.5, color: c.dk ? 'rgba(148,163,184,0.10)' : 'rgba(148,163,184,0.15)' }] },
+            yAxis: { min: 0, title: { text: 'Erro médio por hora', style: { color: c.txt } }, gridLineColor: c.grelha,
+                     labels: { format: '{value}%', style: { color: c.txt } } },
+            tooltip: { shared: true, formatter: function () {
+                const a = this.x;
+                return `<b>${rotuloAno(a)}</b><br>` + this.points.map(p => `<span style="color:${p.color}">●</span> ${esc(p.series.name)}: <b>${fmtPct(p.y)}</b>`
+                    + ` <small>(${textoReal(p.series.userOptions.f, p.point.rv)})</small>`).join('<br>');
+            } },
+            plotOptions: { line: { marker: { enabled: true, radius: 4, symbol: 'circle' }, lineWidth: 2 } },
+            series: ORDEM.map(f => ({ name: FONTES[f].nome, f, color: corDe(f, c),
+                data: lista.map(a => { const x = somas(ANUAL[a], f); return x ? { x: a, y: erroPct(x), rv: realVsPrev(x.real, x.prev),
+                    marker: anoParcial(a) ? { fillColor: c.bg, lineColor: corDe(f, c), lineWidth: 2, radius: 5 } : undefined } : { x: a, y: null }; }) }))
+        }));
+    }
+
+    // ==================================================================
+    // MÊS A MÊS
+    // ==================================================================
+    function mesesDoAno(a) { return MESES.map((_, i) => MENSAL[`${a}-${String(i + 1).padStart(2, '0')}`] || null); }
+    function renderMeses() {
+        limparGrafico('grafico-meses'); limparGrafico('grafico-sinal');
+        const c = _hcDark(), a = E.ano, linhas = mesesDoAno(a);
+        document.getElementById('titulo-meses').textContent = `Mês a mês em ${a}`;
+        Highcharts.chart('grafico-meses', Highcharts.merge(base(c, `erro-previsao-vespera-${a}`, 'ENTSO-E'), {
+            chart: { type: 'column' },
+            xAxis: { categories: MESES, labels: { style: { color: c.txt } }, lineColor: c.grelha, tickColor: c.grelha },
+            yAxis: { min: 0, title: { text: 'Erro médio por hora', style: { color: c.txt } }, gridLineColor: c.grelha,
+                     labels: { format: '{value}%', style: { color: c.txt } } },
+            plotOptions: { column: { borderWidth: 0, pointPadding: 0.05, groupPadding: 0.12 } },
+            tooltip: { shared: true, formatter: function () {
+                return `<b>${MESES_LONGOS[this.points[0].point.index]} de ${a}</b><br>` + this.points.map(p => `<span style="color:${p.color}">●</span> ${esc(p.series.name)}: <b>${fmtPct(p.y)}</b>`).join('<br>');
+            } },
+            series: ORDEM.map(f => ({ name: FONTES[f].nome, color: corDe(f, c), data: linhas.map(r => { const x = somas(r, f); return x ? erroPct(x) : null; }) }))
+        }));
+        Highcharts.chart('grafico-sinal', Highcharts.merge(base(c, `real-face-ao-previsto-${a}`, 'ENTSO-E'), {
+            chart: { type: 'column' },
+            xAxis: { categories: MESES, labels: { style: { color: c.txt } }, lineColor: c.grelha, tickColor: c.grelha },
+            yAxis: { title: { text: 'Real face ao previsto', style: { color: c.txt } }, gridLineColor: c.grelha,
+                     labels: { format: '{value}%', style: { color: c.txt } },
+                     plotLines: [{ value: 0, color: c.txt, width: 1, zIndex: 3 }] },
+            plotOptions: { column: { borderWidth: 0, pointPadding: 0.05, groupPadding: 0.12 } },
+            tooltip: { shared: false, formatter: function () {
+                const p = this.point;
+                return `<b>${MESES_LONGOS[p.index]} de ${a}</b>, ${esc(this.series.name.toLowerCase())}<br>Previsto: ${fmtGWh(p.prev)} · real: ${fmtGWh(p.real)}<br>${textoReal(this.series.userOptions.f, p.y)}`;
+            } },
+            series: ORDEM.map(f => ({ name: FONTES[f].nome, f, color: corDe(f, c), visible: f !== 'consumo',
+                data: linhas.map(r => { const x = somas(r, f); return x ? { y: realVsPrev(x.real, x.prev), prev: x.prev, real: x.real } : null; }) }))
+        }));
+    }
+
+    // ==================================================================
+    // PREÇO ZERO OU NEGATIVO
+    // ==================================================================
+    function renderPreco0() {
+        limparGrafico('grafico-preco0');
+        const c = _hcDark(), a = E.ano, f = E.fonte === 'consumo' ? 'solar' : E.fonte, F = FONTES[f];
+        const x = somas(ANUAL[a], f);
+        const el = document.getElementById('frase-preco0');
+        if (!x || x.horas0 < HORAS_P0_MIN) {
+            el.innerHTML = `Em ${rotuloAno(a)}, ${x ? `só houve ${fmt(horasP0(ANUAL[a]), 0)} horas` : 'não há dados de horas'} com o OMIE PT a zero ou negativo. Estas horas tornaram-se frequentes a partir de 2024.`;
+        } else {
+            const rv0 = realVsPrev(x.real0, x.prev0), rvo = realVsPrev(x.real - x.real0, x.prev - x.prev0);
+            el.innerHTML = `Em ${rotuloAno(a)}, houve <strong>${fmt(horasP0(ANUAL[a]), 0)} horas</strong> com o OMIE PT a zero ou negativo. Nessas horas, ${F.na === 'na solar' ? 'a solar' : 'a eólica'} `
+                + `${textoReal(f, rv0).replace('produziu-se', 'produziu')} (${fmtGWh(x.real0)} contra ${fmtGWh(x.prev0)}); nas outras horas, ${textoReal(f, rvo).replace('produziu-se ', '')}.`
+                + (E.fonte === 'consumo' ? ' (Esta secção mostra a solar quando se escolhe o consumo.)' : '');
+        }
+        const linhas = mesesDoAno(a);
+        Highcharts.chart('grafico-preco0', Highcharts.merge(base(c, `${f}-preco-zero-ou-negativo-${a}`, 'ENTSO-E · OMIE'), {
+            chart: { type: 'column' },
+            xAxis: { categories: MESES, labels: { style: { color: c.txt } }, lineColor: c.grelha, tickColor: c.grelha },
+            yAxis: { title: { text: `${F.nome}: real face ao previsto`, style: { color: c.txt } }, gridLineColor: c.grelha,
+                     labels: { format: '{value}%', style: { color: c.txt } },
+                     plotLines: [{ value: 0, color: c.txt, width: 1, zIndex: 3 }] },
+            plotOptions: { column: { borderWidth: 0, pointPadding: 0.05, groupPadding: 0.12 } },
+            tooltip: { shared: false, formatter: function () {
+                const p = this.point;
+                return `<b>${MESES_LONGOS[p.index]} de ${a}</b>, ${esc(this.series.name.toLowerCase())} (${fmt(p.horas, 0)} h)<br>Previsto: ${fmtGWh(p.prev)} · real: ${fmtGWh(p.real)}<br>${textoReal(f, p.y)}`;
+            } },
+            series: [
+                { name: 'Horas de preço zero ou negativo', color: corDe('p0', c),
+                  data: linhas.map(r => { const s = somas(r, f); return s && s.horas0 >= HORAS_P0_MIN && s.prev0 > 0 ? { y: realVsPrev(s.real0, s.prev0), prev: s.prev0, real: s.real0, horas: s.horas0 } : null; }) },
+                { name: 'Outras horas', color: corDe('outras', c),
+                  data: linhas.map(r => { const s = somas(r, f); return s && s.prev - s.prev0 > 0 ? { y: realVsPrev(s.real - s.real0, s.prev - s.prev0), prev: s.prev - s.prev0, real: s.real - s.real0, horas: s.horas - s.horas0 } : null; }) }
+            ]
+        }));
+        // Ano a ano: as horas de preço zero ou negativo e a diferença nessas horas e nas outras, na eólica e na solar
+        const linhasTab = anos().map(ano => {
+            const so = somas(ANUAL[ano], 'solar'), eo = somas(ANUAL[ano], 'eolica');
+            const h = horasP0(ANUAL[ano]);
+            if (h < 1) return '';
+            // Sem previsão de produção nessas horas (por exemplo, a solar de noite), não há comparação
+            const cel = s => s && s.horas0 >= HORAS_P0_MIN && s.prev0 > 0 ? `${fmtPctS(realVsPrev(s.real0, s.prev0))}<span class="col-opcional"> / ${fmtPctS(realVsPrev(s.real - s.real0, s.prev - s.prev0))}</span>` : '—';
+            return `<tr${ano === a ? ' style="font-weight:600"' : ''}><th scope="row">${rotuloAno(ano)}</th><td>${fmt(h, 0)}</td><td>${cel(so)}</td><td>${cel(eo)}</td></tr>`;
+        }).join('');
+        document.getElementById('tabela-preco0').innerHTML = linhasTab ? `<table class="tabela-pv"><caption>Ano a ano: o real face ao previsto nas horas de preço zero ou negativo<span class="col-opcional"> / nas outras horas</span></caption>`
+            + `<thead><tr><th scope="col" style="text-align:left">Ano</th><th scope="col">Horas de preço ≤ 0</th><th scope="col">☀️ Solar</th><th scope="col">🌬️ Eólica</th></tr></thead><tbody>${linhasTab}</tbody>`
+            + `<tfoot><tr><td colspan="4">Abaixo de zero, produziu-se menos do que o previsto. Os anos sem horas de preço zero ou negativo não aparecem.</td></tr></tfoot></table>` : '';
+    }
+
+    // ==================================================================
+    // DIA A DIA
+    // ==================================================================
+    function renderDias() {
+        limparGrafico('grafico-dias');
+        const c = _hcDark(), a = E.ano, f = E.fonte, F = FONTES[f];
+        document.getElementById('titulo-dias').textContent = `Dia a dia em ${a}: ${F.nome.toLowerCase()}`;
+        const dias = DIARIO.filter(r => r.data_iso.startsWith(String(a)));
+        const ms = iso => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+        const ok = r => !vazio(r[`${f}_real_gwh`]) && !vazio(r[`${f}_prev_gwh`]) && (r[`${f}_horas`] || 0) >= HORAS_DIA_MIN;
+        Highcharts.chart('grafico-dias', Highcharts.merge(base(c, `${f}-prevista-e-real-${a}`, 'ENTSO-E'), {
+            chart: { type: 'line', zooming: { type: 'x' } },
+            xAxis: { type: 'datetime', labels: { style: { color: c.txt } }, lineColor: c.grelha, tickColor: c.grelha },
+            yAxis: { min: 0, title: { text: 'GWh por dia', style: { color: c.txt } }, gridLineColor: c.grelha, labels: { style: { color: c.txt } } },
+            plotOptions: { line: { marker: { enabled: false }, lineWidth: 1.5 } },
+            tooltip: { shared: true, xDateFormat: '%A, %e de %B de %Y', formatter: function () {
+                const r = this.points[0].point.r;
+                const s = somas(r, f);
+                return `<b>${fmtData(r.data_iso)}</b><br>` + this.points.map(p => `<span style="color:${p.color}">●</span> ${esc(p.series.name)}: <b>${fmtGWh(p.y)}</b>`).join('<br>')
+                    + (s ? `<br>Erro médio por hora: ${fmtPct(erroPct(s))}` : '');
+            } },
+            series: [
+                { name: 'Previsto na véspera', color: corDe('previsto', c), dashStyle: 'ShortDash', data: dias.filter(ok).map(r => ({ x: ms(r.data_iso), y: r[`${f}_prev_gwh`], r })) },
+                { name: 'Real', color: corDe(f, c), data: dias.filter(ok).map(r => ({ x: ms(r.data_iso), y: r[`${f}_real_gwh`], r })) }
+            ]
+        }));
+        const fora = dias.filter(r => !ok(r) && !vazio(r[`${f}_horas`])).length;
+        const top = dias.filter(ok).sort((x, y) => y[`${f}_erro_gwh`] - x[`${f}_erro_gwh`]).slice(0, 10);
+        const linha = r => {
+            const s = somas(r, f), dia = fmtData(r.data_iso);
+            const link = r.data_iso >= '2026-01-01' ? `<a href="balanco-omie?data=${r.data_iso}" title="Ver o dia no Balanço Diário">${dia}</a>` : dia;
+            return `<tr><th scope="row">${link}</th><td>${fmtGWh(s.prev)}</td><td>${fmtGWh(s.real)}</td><td>${fmtPctS(realVsPrev(s.real, s.prev))}</td>`
+                + `<td>${fmtGWh(s.erro)}</td><td class="col-opcional">${fmtPct(erroPct(s))}</td>${F.produz ? `<td class="col-opcional">${fmt(s.horas0, 0)}</td>` : ''}</tr>`;
+        };
+        document.getElementById('tabela-dias').innerHTML = top.length ? `<table class="tabela-pv"><caption>Os 10 dias de ${a} em que a previsão ${F.de} mais falhou</caption>`
+            + `<thead><tr><th scope="col" style="text-align:left">Dia</th><th scope="col">Previsto</th><th scope="col">Real</th><th scope="col">Real face ao previsto</th>`
+            + `<th scope="col">Soma dos erros de cada hora</th><th scope="col" class="col-opcional">Erro médio por hora</th>${F.produz ? '<th scope="col" class="col-opcional">Horas de preço ≤ 0</th>' : ''}</tr></thead>`
+            + `<tbody>${top.map(linha).join('')}</tbody><tfoot><tr><td colspan="${F.produz ? 7 : 6}">Ordenados pela soma dos erros de cada hora, em energia. Os dias de 2026 em diante ligam ao Balanço Diário, com a previsão hora a hora.`
+            + `${fora ? ` Ficam de fora ${fora} dia${fora > 1 ? 's' : ''} sem a previsão da véspera em pelo menos ${HORAS_DIA_MIN} horas.` : ''}</td></tr></tfoot></table>` : '';
+    }
+
+    // ==================================================================
+    // NA EUROPA
+    // ==================================================================
+    function renderEuropa() {
+        limparGrafico('grafico-europa');
+        const c = _hcDark(), f = E.fonte, F = FONTES[f];
+        const anosEu = [...new Set(EUROPA.map(r => +r.mes.slice(0, 4)))].sort((x, y) => x - y);
+        const el = document.getElementById('intro-europa'), nota = document.getElementById('nota-europa'), box = document.getElementById('grafico-europa');
+        if (!anosEu.length) { el.textContent = 'Os dados dos outros países ainda não estão disponíveis.'; nota.textContent = ''; box.hidden = true; return; }
+        box.hidden = false;
+        const a = anosEu.includes(E.ano) ? E.ano : anosEu[anosEu.length - 1];
+        const linhas = EUROPA.filter(r => r.mes.startsWith(String(a)));
+        const ultMes = linhas.reduce((m, r) => r.mes > m ? r.mes : m, '');
+        const porPais = {};
+        linhas.forEach(r => (porPais[r.pais] = porPais[r.pais] || []).push(r));
+        const todos = Object.keys(porPais).map(p => ({ pais: p, s: somas(porPais[p], f) })).filter(x => x.s);
+        const horasMax = Math.max(0, ...todos.map(x => x.s.horas));
+        const foraPouco = [], foraDif = [];
+        const lista = todos.filter(x => {
+            if (x.s.real < EUROPA_MIN_GWH || x.s.horas < horasMax / 2) { foraPouco.push(x.pais); return false; }
+            const r = x.s.prev / x.s.real;
+            if (r > EUROPA_RACIO_MAX || r < 1 / EUROPA_RACIO_MAX) { foraDif.push(x.pais); return false; }
+            return true;
+        }).map(x => ({ ...x, erro: erroPct(x.s), rv: realVsPrev(x.s.real, x.s.prev) })).sort((x, y) => x.erro - y.erro);
+        const pos = lista.findIndex(x => x.pais === 'pt') + 1;
+        const periodo = ultMes && ultMes < `${a}-12` ? `${a} (até ${MESES_LONGOS[+ultMes.slice(5, 7) - 1]})` : String(a);
+        el.innerHTML = `O erro médio por hora da previsão da véspera ${F.de} em cada país, em ${periodo}, do que falhou menos para o que falhou mais.`
+            + (pos ? ` Portugal (a azul) é o <strong>${pos}.º</strong> de ${lista.length}${lista.find(x => x.pais === 'es') ? '; Espanha, a verde' : ''}.` : '')
+            + (E.ano < anosEu[0] ? ` Os outros países só estão aqui desde ${anosEu[0]}: mostra-se ${a}.` : '');
+        const nomes = ps => ps.map(p => NOMES[p] || p.toUpperCase()).sort((x, y) => x.localeCompare(y, 'pt')).join(', ');
+        nota.textContent = 'Ficam de fora a Dinamarca, a Itália, a Noruega e a Suécia (a previsão é só de uma das zonas de preço de cada um)'
+            + (foraPouco.length ? `; com ${f === 'consumo' ? 'pouco consumo' : 'pouca produção'} ou poucas horas com a previsão, ${nomes(foraPouco)}` : '')
+            + (foraDif.length ? `; com o total previsto e o real muito diferentes, sinal de que não contam as mesmas centrais, ${nomes(foraDif)}` : '') + '.';
+        box.style.height = Math.max(360, 26 * lista.length + 90) + 'px';
+        Highcharts.chart('grafico-europa', Highcharts.merge(base(c, `erro-previsao-${f}-europa-${a}`, 'ENTSO-E'), {
+            chart: { type: 'bar' },
+            xAxis: { type: 'category', labels: { step: 1, style: { color: c.txt, fontSize: '11px' } }, lineColor: c.grelha, tickColor: c.grelha },
+            yAxis: { min: 0, title: { text: `Erro médio por hora ${F.de}`, style: { color: c.txt } }, gridLineColor: c.grelha,
+                     labels: { format: '{value}%', style: { color: c.txt } } },
+            legend: { enabled: false },
+            plotOptions: { bar: { borderWidth: 0, pointPadding: 0.08, groupPadding: 0, dataLabels: { enabled: true, style: { color: c.txt, textOutline: 'none', fontWeight: 'normal', fontSize: '11px' },
+                formatter: function () { return fmtPct(this.y); } } } },
+            tooltip: { formatter: function () {
+                const p = this.point;
+                return `<b>${esc(p.name)}</b>, ${periodo}<br>Erro médio por hora: <b>${fmtPct(p.y)}</b><br>Previsto: ${fmtGWh(p.s.prev)} · real: ${fmtGWh(p.s.real)}<br>${textoReal(f, p.rv)}`;
+            } },
+            series: [{ name: `Erro médio por hora ${F.de}, ${periodo}`,
+                data: lista.map(x => ({ name: NOMES[x.pais] || x.pais.toUpperCase(), y: x.erro, s: x.s, rv: x.rv,
+                    color: x.pais === 'pt' ? corDe('pt', c) : x.pais === 'es' ? corDe('es', c) : corDe('pais', c) })) }]
+        }));
+    }
+
+    // ==================================================================
+    // TUDO
+    // ==================================================================
+    function renderBadge() {
+        const l = anos();
+        document.getElementById('badge').innerHTML = `Portugal desde <strong>${l[0]}</strong>, até <strong>${ULTIMO_DIA ? fmtData(ULTIMO_DIA) : '—'}</strong>`
+            + (EUROPA.length ? ` · outros países desde <strong>${EUROPA.reduce((m, r) => r.mes < m ? r.mes : m, '9999').slice(0, 4)}</strong>` : '');
+        document.getElementById('metodo-dados').innerHTML =
+            `Os ficheiros, atualizados todas as manhãs, estão em <a href="${URL_PASTA}" target="_blank" rel="noopener">dados.tiagofelicia.pt</a> (licença CC BY 4.0): `
+            + `<code>erro_previsao_pt_diario.csv</code>, <code>erro_previsao_pt_mensal.csv</code> e <code>erro_previsao_pt_anual.csv</code> (as somas da previsão, do real e do erro, com as horas de preço zero ou negativo à parte) `
+            + `e <code>erro_previsao_europa_mensal.csv</code> (os países da Europa, mês a mês). A previsão e o real de Portugal, hora a hora, estão em <code>producao/entsoe-pt-previsao/</code>.`;
+    }
+    function preencherAnos() {
+        const sel = document.getElementById('sel-ano'), lista = anos();
+        sel.innerHTML = lista.slice().reverse().map(a => `<option value="${a}"${a === E.ano ? ' selected' : ''}>${rotuloAno(a)}</option>`).join('');
+        document.getElementById('ano-ant').disabled = E.ano <= lista[0];
+        document.getElementById('ano-seg').disabled = E.ano >= lista[lista.length - 1];
+    }
+    function guardarURL() {
+        const u = new URL(window.location.href);
+        if (E.ano === anoPorOmissao()) u.searchParams.delete('ano'); else u.searchParams.set('ano', E.ano);
+        if (E.fonte === 'eolica') u.searchParams.delete('fonte'); else u.searchParams.set('fonte', E.fonte);
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+    }
+    // O ano em curso, se já tiver um mês; senão, o anterior
+    function anoPorOmissao() {
+        const l = anos(), u = l[l.length - 1];
+        return ANUAL[u].dias >= 28 || l.length === 1 ? u : l[l.length - 2];
+    }
+    function renderTudo() { renderBadge(); preencherAnos(); renderResumo(); renderAnos(); renderMeses(); renderPreco0(); renderDias(); renderEuropa(); }
+    function mudarAno(a) {
+        const l = anos();
+        if (!l.includes(a) || a === E.ano) return;
+        E.ano = a; guardarURL(); preencherAnos();
+        renderResumo(); renderAnos(); renderMeses(); renderPreco0(); renderDias(); renderEuropa();
+    }
+
+    async function texto(url) { const r = await fetchDados(url); if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.text(); }
+    async function carregar() {
+        const [ta, tm, td, te] = await Promise.all([texto(PASTA + 'erro_previsao_pt_anual.csv'), texto(PASTA + 'erro_previsao_pt_mensal.csv'),
+            texto(PASTA + 'erro_previsao_pt_diario.csv'),
+            texto(PASTA + 'erro_previsao_europa_mensal.csv').catch(e => { console.warn('Previsão: Europa indisponível', e); return null; })]);
+        lerDados(ta, tm, td, te);
+        if (!anos().length) throw new Error('sem dados de Portugal');
+        const q = new URLSearchParams(window.location.search);
+        const pa = +q.get('ano'), pf = q.get('fonte');
+        E.ano = anos().includes(pa) ? pa : anoPorOmissao();
+        if (FONTES[pf]) E.fonte = pf;
+        document.querySelectorAll('#ctrl-fonte button').forEach(b => b.classList.toggle('active', b.dataset.v === E.fonte));
+        document.getElementById('estado').hidden = true;
+        document.getElementById('conteudo').hidden = false;
+        renderTudo();
+    }
+    function falhou(err) {
+        console.error('Previsão do vento e do sol:', err);
+        const el = document.getElementById('estado');
+        el.hidden = false; el.className = 'estado-erro'; el.textContent = 'Não foi possível carregar os dados. Tente novamente dentro de alguns minutos.';
+    }
+
+    document.getElementById('ctrl-fonte').addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b || b.classList.contains('active') || !E.ano) return;
+        document.querySelectorAll('#ctrl-fonte button').forEach(x => x.classList.toggle('active', x === b));
+        E.fonte = b.dataset.v; guardarURL();
+        renderPreco0(); renderDias(); renderEuropa();
+    });
+    document.getElementById('sel-ano').addEventListener('change', e => mudarAno(+e.target.value));
+    document.getElementById('ano-ant').addEventListener('click', () => mudarAno(E.ano - 1));
+    document.getElementById('ano-seg').addEventListener('click', () => mudarAno(E.ano + 1));
+    document.addEventListener('themeChanged', () => { if (E.ano) renderTudo(); });
+
+    const btnTopo = document.getElementById('btn-voltar-topo');
+    window.addEventListener('scroll', () => btnTopo.classList.toggle('visible', window.scrollY > 600), { passive: true });
+    btnTopo.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    window.addEventListener('beforeprint', () => document.querySelectorAll('details.faq-item').forEach(d => {
+        if (!d.hasAttribute('open')) { d.setAttribute('open', ''); d.dataset.openedForPrint = '1'; }
+    }));
+    window.addEventListener('afterprint', () => document.querySelectorAll('details.faq-item[data-opened-for-print]').forEach(d => {
+        d.removeAttribute('open'); delete d.dataset.openedForPrint;
+    }));
+
+    carregar().catch(falhou);
+});
+</script>
+
+<script src="script.js"></script>
+<script src="cookie-consent.js"></script>
+<script src="/barra-periodo.js" defer></script>
+</body>
+</html>

@@ -21,12 +21,16 @@
  * - «Guardar imagem»: PNG do bloco à vista (título, logótipo, endereço e tabelas; com a comparação, se ligada),
  *   sempre no tema claro e com a largura do computador, para publicar nas redes sociais. Usa o html2canvas,
  *   carregado só no primeiro clique.
+ * - «Anos anteriores» (só com data-anteriores="<ficheiro.json>" no .anos-reg): os períodos antigos não vêm no HTML
+ *   (seriam dezenas de tabelas escondidas); o botão carrega o JSON no primeiro clique e mostra uma lista com eles.
+ *   Cada período passa a ser um bloco como os outros (aviso, «Comparar com», imagem). ?ano=<data-ano> de um período
+ *   antigo carrega-o logo ao abrir.
  */
 (function () {
     'use strict';
     const raiz = document.querySelector('.anos-reg');
-    const blocos = [...document.querySelectorAll('.ano-bloco')]
-        .sort((a, b) => (a.dataset.de < b.dataset.de ? -1 : a.dataset.de > b.dataset.de ? 1 : 0));
+    const porData = (a, b) => (a.dataset.de < b.dataset.de ? -1 : a.dataset.de > b.dataset.de ? 1 : 0);
+    const blocos = [...document.querySelectorAll('.ano-bloco')].sort(porData);
     if (!raiz || !blocos.length) return;   // com um só bloco: sem seletor, mas com o botão da imagem
 
     // ---------- estilos (os mesmos nas 7 páginas) ----------
@@ -49,6 +53,10 @@
         .anos-img { background: #fff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 5px 12px; cursor: pointer; color: #334155; font: inherit; }
         .anos-img:hover { background: #f1f5f9; }
         .anos-img:disabled { opacity: 0.6; cursor: wait; }
+        .anos-antigos { margin-top: 10px; font-size: 0.92em; }
+        .anos-antigos[hidden] { display: none; }
+        .anos-antigos select { font: inherit; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 5px; background: #fff; color: #1e293b; margin-left: 6px; }
+        .anos-antigos .anos-fonte { display: block; margin-top: 6px; font-size: 0.88em; color: #475569; }
         .ano-delta { display: block; font-size: 0.74em; font-weight: normal; color: #475569; white-space: nowrap; margin-top: 1px; line-height: 1.35; }
         .anos-col { white-space: nowrap; }
         .ano-bloco td.anos-pior, .ano-bloco .anos-pior { color: #b42318; font-weight: 600; }
@@ -65,7 +73,8 @@
         [data-theme="dark"] .anos-aviso { background: #172554; color: #e2e8f0; border-left-color: #60a5fa; }
         [data-theme="dark"] .anos-aviso.pendente { background: #3b2f0b; border-left-color: #fbbf24; }
         [data-theme="dark"] .anos-aviso button { color: #93c5fd; }
-        [data-theme="dark"] .anos-img, [data-theme="dark"] .anos-var select { background: #1e293b; color: #cbd5e1; border-color: #475569; }
+        [data-theme="dark"] .anos-img, [data-theme="dark"] .anos-var select, [data-theme="dark"] .anos-antigos select { background: #1e293b; color: #cbd5e1; border-color: #475569; }
+        [data-theme="dark"] .anos-antigos .anos-fonte { color: #cbd5e1; }
         [data-theme="dark"] .anos-img:hover { background: #334155; }
         [data-theme="dark"] .ano-delta { color: #cbd5e1; }
     `;
@@ -296,7 +305,7 @@
     };
     // A tabela, ou a caixa que a faz deslizar no telemóvel (.pp-rolo)
     const caixaDe = tab => (tab.parentElement && /-rolo\b/.test(tab.parentElement.className) ? tab.parentElement : tab);
-    blocos.forEach(b => {
+    function ligacoesDe(b) {
         const tabs = [...b.querySelectorAll('table')];
         tabs.slice(1).forEach(tab => {
             const c = caixaDe(tab), antes = c.previousElementSibling;
@@ -306,7 +315,8 @@
             const c = caixaDe(tabs[tabs.length - 1]), depois = c.nextElementSibling;
             if (depois && depois.tagName === 'BR') depois.replaceWith(novaLigacao()); else c.after(novaLigacao());
         }
-    });
+    }
+    blocos.forEach(ligacoesDe);
 
     // ---------- seletor, aviso, comparação e imagem ----------
     raiz.innerHTML = '';
@@ -314,6 +324,21 @@
     grupo.className = 'anos-botoes';
     grupo.setAttribute('role', 'group');
     grupo.setAttribute('aria-label', raiz.dataset.titulo || 'Ano');
+    // «Anos anteriores»: um botão à esquerda e, por baixo, a lista dos períodos (os blocos chegam do JSON)
+    const fichAnt = raiz.dataset.anteriores || '';
+    const antigo = b => b.hasAttribute('data-anterior');
+    const listaAnt = document.createElement('div');
+    listaAnt.className = 'anos-antigos';
+    listaAnt.hidden = true;
+    listaAnt.innerHTML = '<label>Período <select></select></label><span class="anos-fonte"></span>';
+    const selAnt = listaAnt.querySelector('select');
+    if (fichAnt) {
+        const bt = document.createElement('button');
+        bt.type = 'button';
+        bt.dataset.anteriores = '1';
+        bt.innerHTML = `Anos anteriores<span class="ano-estado">até ${(+blocos[0].dataset.de.slice(0, 4)) - 1}</span>`;
+        grupo.appendChild(bt);
+    }
     blocos.forEach(b => {
         const bt = document.createElement('button');
         bt.type = 'button';
@@ -338,8 +363,51 @@
     btImg.textContent = '📷 Guardar imagem';
     btImg.title = 'Guardar a tabela à vista como imagem (PNG), para partilhar';
     acoes.append(caixa, btImg);
-    grupo.hidden = blocos.length < 2;
-    raiz.append(grupo, aviso, acoes);
+    grupo.hidden = blocos.length < 2 && !fichAnt;
+    raiz.append(grupo, listaAnt, aviso, acoes);
+
+    // Os blocos dos anos anteriores, feitos a partir do JSON (com o cabeçalho e as classes do 1.º bloco da página)
+    let _anteriores = null;
+    function carregarAnteriores() {
+        if (!fichAnt) return Promise.resolve([]);
+        if (!_anteriores) _anteriores = fetch(fichAnt).then(r => {
+            if (!r.ok) throw new Error(`${fichAnt}: HTTP ${r.status}`);
+            return r.json();
+        }).then(dados => {
+            const modelo = blocos.find(b => !antigo(b));
+            const wrap = modelo.querySelector('[class$="-wrapper"]');
+            const pre = wrap ? wrap.className.replace(/-wrapper.*$/, '') : 'tar';
+            const marca = modelo.querySelector(`.${pre}-brand`);
+            const novos = (dados.blocos || []).map(x => {
+                const d = document.createElement('div');
+                d.className = 'ano-bloco';
+                Object.entries({ ano: x.ano, rotulo: x.rotulo, de: x.de, ate: x.ate }).forEach(([k, v]) => { d.dataset[k] = v; });
+                d.setAttribute('data-anterior', '');
+                d.hidden = true;
+                const tit = document.createElement('div'); tit.className = `${pre}-title`; tit.textContent = x.titulo;
+                const data = document.createElement('div'); data.className = `${pre}-date`;
+                data.textContent = `Em vigor de ${fmt(x.de)} a ${fmt(x.ate)}`;
+                d.innerHTML = `<div class="${pre}-wrapper"><div class="${pre}-header-top"></div></div>`;
+                const w = d.firstElementChild, topo = w.firstElementChild;
+                topo.append(tit);
+                if (marca) topo.append(marca.cloneNode(true));
+                w.append(data);
+                x.tabelas.forEach((t, i) => { if (i) w.insertAdjacentHTML('beforeend', '<br>'); w.insertAdjacentHTML('beforeend', t); });
+                ligacoesDe(d);
+                return d;
+            });
+            if (novos.length) modelo.before(...novos);
+            blocos.push(...novos);
+            blocos.sort(porData);
+            const antigos = blocos.filter(antigo);
+            selAnt.innerHTML = antigos.slice().reverse().map(b => `<option value="${b.dataset.ano}">${b.dataset.rotulo}</option>`).join('');
+            const btA = grupo.querySelector('button[data-anteriores]');
+            if (btA && antigos.length) btA.querySelector('.ano-estado').textContent = `${antigos[0].dataset.de.slice(0, 4)}–${antigos[antigos.length - 1].dataset.ate.slice(0, 4)}`;
+            listaAnt.querySelector('.anos-fonte').textContent = dados.fonte ? `Fonte: ${dados.fonte}.` : '';
+            return antigos;
+        }).catch(e => { _anteriores = null; throw e; });
+        return _anteriores;
+    }
 
     let atual = null;
     function atualizarURL() {
@@ -352,10 +420,12 @@
         atual = b;
         blocos.forEach(x => { x.hidden = x !== b; });
         grupo.querySelectorAll('button').forEach(bt => {
-            const sim = bt.dataset.ano === b.dataset.ano;
+            const sim = bt.dataset.anteriores ? antigo(b) : bt.dataset.ano === b.dataset.ano;
             bt.classList.toggle('ativo', sim);
             bt.setAttribute('aria-pressed', sim ? 'true' : 'false');
         });
+        listaAnt.hidden = !antigo(b);
+        if (antigo(b)) selAnt.value = b.dataset.ano;
         // Aviso
         const e = estadoDe(b);
         const futuro = blocos.find(x => estadoDe(x) === 'futuro' && !pendente(x));
@@ -383,9 +453,28 @@
         acoes.hidden = caixa.hidden && btImg.hidden;
         if (mudarURL) atualizarURL();
     }
+    let ultimoAntigo = '';
+    function abrirAnteriores(ano) {
+        const bt = grupo.querySelector('button[data-anteriores]');
+        if (bt) bt.disabled = true;
+        return carregarAnteriores().then(antigos => {
+            const b = antigos.find(x => x.dataset.ano === (ano || ultimoAntigo)) || antigos[antigos.length - 1];
+            if (b) mostrar(b, true);
+        }).catch(e => {
+            console.error('Anos anteriores:', e);
+            aviso.innerHTML = 'Não foi possível carregar os anos anteriores. Tente novamente dentro de alguns minutos.';
+            aviso.hidden = false;
+        }).finally(() => { if (bt) bt.disabled = false; });
+    }
     grupo.addEventListener('click', e => {
         const bt = e.target.closest('button');
-        if (bt) mostrar(blocos.find(b => b.dataset.ano === bt.dataset.ano), true);
+        if (!bt) return;
+        if (bt.dataset.anteriores) { if (!antigo(atual)) abrirAnteriores(); return; }
+        mostrar(blocos.find(b => b.dataset.ano === bt.dataset.ano), true);
+    });
+    selAnt.addEventListener('change', () => {
+        const b = blocos.find(x => x.dataset.ano === selAnt.value);
+        if (b) { ultimoAntigo = b.dataset.ano; mostrar(b, true); }
     });
     aviso.addEventListener('click', e => {
         const bt = e.target.closest('button[data-ir]');
@@ -396,4 +485,13 @@
 
     const pedido = new URLSearchParams(window.location.search).get('ano');
     mostrar(blocos.find(b => b.dataset.ano === pedido) || emVigor, false);
+    // Um link para um período antigo (ou para comparar com um): carrega os anos anteriores logo ao abrir
+    const pedidoCmp = new URLSearchParams(window.location.search).get('comparar');
+    if (fichAnt && ((pedido && !blocos.some(b => b.dataset.ano === pedido)) || (pedidoCmp && !blocos.some(b => b.dataset.ano === pedidoCmp)))) {
+        carregarAnteriores().then(() => {
+            const b = blocos.find(x => x.dataset.ano === pedido) || atual;
+            alvo = pedidoCmp || alvo;
+            mostrar(b, false);
+        }).catch(e => console.error('Anos anteriores:', e));
+    }
 })();

@@ -519,7 +519,7 @@
         <p><strong>Tarifários indexados:</strong> o preço final de cada tarifário em cada quarto de hora, como na página Preços Horários (a energia com a TAR de energia, sem IVA), do dia seguinte quando já saiu; o resumo mostra a mediana e o intervalo entre tarifários, sem nomes. <strong>Europa:</strong> a média do dia de cada zona de preço da ENTSO-E, em hora local, como no Mapa de Preços da Europa: a média europeia é pesada pelo consumo de cada país e as zonas de interligação sem consumidores ficam de fora.</p>
         <p><strong>Gás natural:</strong> o índice diário MIBGAS PT e ES. <strong>Futuros:</strong> o OMIP PT (carga base) e o MIBGAS ES (o hub espanhol; Portugal não tem produtos a prazo) do mês, do trimestre e do ano seguintes, na última sessão, com a variação face à sessão anterior e à de uma semana antes, sempre para a mesma entrega.</p>
         <p><strong>ERC:</strong> os encargos de regulação da REN pesados pelo consumo (o total de encargos a dividir pelo consumo, por dia de mercado); os dias que a REN ainda não publicou têm a previsão própria, com a margem do erro médio do último ano.</p>
-        <p><strong>Produção:</strong> o último dia completo publicado pela REN, fonte a fonte, com a hídrica sem a que veio de bombagem, que conta à parte com as baterias, como no Balanço Energético Diário; o dia de hoje vai até ao último quarto de hora publicado; os recordes comparam com todos os dias desde 2010; as emissões de CO₂ são de ciclo de vida (fatores do IPCC), pesadas pela produção, como na intensidade carbónica dos balanços. <strong>Consumo e abastecimento:</strong> o mesmo dia. O abastecimento divide o consumo pelas renováveis, pelas centrais fósseis e pelo saldo importador, como nos balanços da REN. <strong>Origem das importações:</strong> em cada hora, o que sai de Espanha leva a mistura do que lá se produziu mais o que entrou de França (com a mistura francesa), com os dados da ENTSO-E; o saldo importador é o da REN, quarto de hora a quarto de hora, e o armazenamento fica de fora. As emissões do consumo juntam às da produção nacional que ficou cá as do que se importou (ciclo de vida, fatores do IPCC; nuclear 12 g/kWh). <strong>Albufeiras:</strong> a água guardada nas albufeiras com dados no SNIRH, com o valor provisório do InfoÁgua nos dias que o SNIRH ainda não publicou, com as contas da página das albufeiras. <strong>Reservas de gás:</strong> o enchimento publicado pelo GIE (AGSI). <strong>CO₂:</strong> o preço dos leilões de licenças de emissão (EUA) da EEX; a média da semana é pesada pelo volume de cada leilão.</p>
+        <p><strong>Produção:</strong> o último dia completo publicado pela REN, fonte a fonte, com a hídrica sem a que veio de bombagem, que conta à parte com as baterias, como no Balanço Energético Diário; o dia de hoje vai até ao último quarto de hora publicado; os recordes comparam com todos os dias desde 2010; as emissões de CO₂ são de ciclo de vida (fatores do IPCC), pesadas pela produção, como na intensidade carbónica dos balanços. <strong>Previsão da véspera:</strong> a que a REN publica na ENTSO-E para cada hora, face ao que aconteceu: o erro médio por hora soma, hora a hora, a diferença entre o previsto e o real (sem sinal) e divide pelo total real; chega na manhã seguinte. <strong>Consumo e abastecimento:</strong> o mesmo dia. O abastecimento divide o consumo pelas renováveis, pelas centrais fósseis e pelo saldo importador, como nos balanços da REN. <strong>Origem das importações:</strong> em cada hora, o que sai de Espanha leva a mistura do que lá se produziu mais o que entrou de França (com a mistura francesa), com os dados da ENTSO-E; o saldo importador é o da REN, quarto de hora a quarto de hora, e o armazenamento fica de fora. As emissões do consumo juntam às da produção nacional que ficou cá as do que se importou (ciclo de vida, fatores do IPCC; nuclear 12 g/kWh). <strong>Albufeiras:</strong> a água guardada nas albufeiras com dados no SNIRH, com o valor provisório do InfoÁgua nos dias que o SNIRH ainda não publicou, com as contas da página das albufeiras. <strong>Reservas de gás:</strong> o enchimento publicado pelo GIE (AGSI). <strong>CO₂:</strong> o preço dos leilões de licenças de emissão (EUA) da EEX; a média da semana é pesada pelo volume de cada leilão.</p>
         <p id="metodo-dados">O resumo de cada dia está num ficheiro JSON em <a href="https://dados.tiagofelicia.pt/data/resumo/" target="_blank" rel="noopener">dados.tiagofelicia.pt</a>, com licença CC BY 4.0.</p>
     </div>
 
@@ -1109,6 +1109,23 @@ document.addEventListener('DOMContentLoaded', function () {
             + `${g}<line class="eixo" x1="${x0}" x2="${W - 4}" y1="${y(0)}" y2="${y(0)}"/>${a}${cons}`
             + `<line class="cursor" id="cursor-perfil" x1="0" x2="0" y1="${y0}" y2="${y0 + ch}" visibility="hidden"/>${eixoX}</svg>`;
     }
+    // A previsão da véspera do vento, do sol e do consumo (ENTSO-E): quanto falhou no dia e no mês; chega na manhã seguinte
+    function textoPrevisao(pv, dia) {
+        if (!pv) return '';
+        if (pv.pendente) return `<p class="linha-info">🌬️ A comparação com a previsão da véspera chega na manhã seguinte, quando a ENTSO-E publica o dia.</p>`;
+        const F = pv.fontes || {}, fe = F.eolica, fs = F.solar, fc = F.consumo;
+        if (fe && vazio(fe.erro_pct) && fs && vazio(fs.erro_pct))
+            return `<p class="linha-info">🌬️ A previsão da véspera do vento e do sol de ${diaMes(dia)} não está nos dados da ENTSO-E.</p>`;
+        const mes = MESES[+dia.slice(5, 7) - 1];
+        const val = x => x && !vazio(x.erro_pct) ? `<strong>${fmtPct(x.erro_pct)}</strong>` : '—';
+        const noMes = x => x && x.mes && !vazio(x.mes.erro_pct) ? fmtPct(x.mes.erro_pct) : '—';
+        let t = `<p class="linha-info">🌬️ A previsão da véspera falhou, em média, ${val(fe)} por hora no vento e ${val(fs)} no sol (em ${mes}: ${noMes(fe)} e ${noMes(fs)})`
+            + (fc && !vazio(fc.erro_pct) ? `; no consumo, ${fmtPct(fc.erro_pct)}` : '') + '.';
+        const z = fs && fs.preco0;
+        if (z && z.horas >= 1 && !vazio(z.real_vs_prevista_pct) && Math.abs(z.real_vs_prevista_pct) >= 0.5)
+            t += ` ${z.horas === 1 ? 'Na única hora' : `Nas ${fmt(z.horas, 0)} horas`} de preço zero ou negativo, a solar produziu ${fmt(Math.abs(z.real_vs_prevista_pct), 0)}% ${z.real_vs_prevista_pct < 0 ? 'menos' : 'mais'} do que o previsto.`;
+        return t + '</p>';
+    }
     function renderGeracao() {
         const p = E.R.producao, el = $('b-geracao');
         if (!p || !p.mix_gwh) { $('q-geracao').textContent = ''; el.innerHTML = '<p class="sem-dados">Sem dados da REN para este dia.</p>'; return; }
@@ -1139,6 +1156,7 @@ document.addEventListener('DOMContentLoaded', function () {
                        pc.renovavel_pct && `mais renovável: <strong>${fmtPct(pc.renovavel_pct.valor)}</strong> da produção às ${pc.renovavel_pct.hora}`,
                        p.emissoes && p.emissoes.min && `menos CO₂: <strong>${fmt(p.emissoes.min.valor, 0)} g/kWh</strong> às ${p.emissoes.min.hora}`].filter(Boolean);
         const recordes = (p.recordes || []).map(r => `<p class="recorde">🏆 ${esc(textoRecorde(p.dia, r))}</p>`).join('');
+        const previsao = textoPrevisao(p.previsao, p.dia);
         // Fonte a fonte, face à semana anterior e ao ano anterior
         const col = c => c && c.mix_gwh;
         const cab = `<thead><tr><th scope="col" style="text-align:left">Fonte</th><th scope="col">${esc(Quando(p.dia, false))}</th><th scope="col">%</th>`
@@ -1152,8 +1170,9 @@ document.addEventListener('DOMContentLoaded', function () {
         el.innerHTML = `<div class="kpis">${k}</div>${recordes}${barra}${legenda}`
             + (p.perfil ? graficoPerfil(p.perfil, largura(el)) : '')
             + (picos.length ? `<p class="linha-info">Picos: ${picos.join(' · ')}.</p>` : '')
+            + previsao
             + `<p class="nota-cartao">A linha é o consumo: quando fica acima das áreas, a diferença veio de Espanha; quando fica abaixo, a energia a mais foi exportada ou guardada (bombagem e baterias). No gráfico, a hídrica inclui a que veio de bombagem, que a REN não separa por quarto de hora; na barra e na tabela, a bombagem conta à parte. As emissões são de ciclo de vida (fatores do IPCC), por kWh produzido em Portugal.</p>`
-            + tabela + ligacoes([['balanco-omie', 'Balanço Energético Diário'], ['balanco-historico', 'Balanço desde 2010']]);
+            + tabela + ligacoes([['balanco-omie', 'Balanço Energético Diário'], ['balanco-historico', 'Balanço desde 2010'], ['previsao-vento-sol', 'Previsão do vento e do sol']]);
         const svg = $('graf-perfil');
         if (svg && p.perfil) {
             const pf = p.perfil, cur = $('cursor-perfil'), x0 = +svg.dataset.x0, passo = +svg.dataset.passo;
