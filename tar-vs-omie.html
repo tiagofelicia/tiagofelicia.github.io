@@ -72,7 +72,7 @@
       "@context": "https://schema.org",
       "@type": "Dataset",
       "name": "Tarifas de acesso às redes (TAR) de energia em BTN e preço do mercado OMIE, por período, desde 2010",
-      "description": "Em cada período em que a tarifa de acesso às redes (TAR) esteve em vigor desde 2010: a TAR de energia em BTN da tarifa simples, bi-horária e tri-horária (ERSE) e o OMIE PT médio do período, em cada período horário dos ciclos diário e semanal, em €/MWh; desde 2026, também o OMIP anual (o preço dos futuros do ano, antes de ele começar).",
+      "description": "Em cada período em que a tarifa de acesso às redes (TAR) esteve em vigor desde 2010: a TAR de energia em BTN da tarifa simples, bi-horária e tri-horária (ERSE) e o OMIE PT médio do período, em cada período horário dos ciclos diário e semanal, em €/MWh; e o OMIP anual de cada ano (o preço dos futuros do ano, antes de ele começar).",
       "url": "https://www.tiagofelicia.pt/tar-vs-omie",
       "inLanguage": "pt-PT",
       "isAccessibleForFree": true,
@@ -328,7 +328,7 @@
             <div class="metodo-box">
                 <p><strong>A TAR</strong> é a tarifa de acesso às redes de energia em BTN até 20,7 kVA dos quadros de tarifas e preços da <strong>ERSE</strong>, em cada período em que esteve em vigor (até 2014, a de mais de 2,3 kVA: até 2,3 kVA havia uma tarifa simples à parte). Passa de €/kWh para €/MWh multiplicando por 1000 (0,0921 €/kWh = 92,1 €/MWh). Nos ciclos diário e semanal, a TAR de cada período horário é a mesma.</p>
                 <p><strong>O OMIE</strong> é o preço do mercado diário para Portugal (OMIE PT), a média dos quartos de hora do período em que a TAR esteve em vigor; na tarifa bi-horária e na tri-horária, só os quartos de hora de cada período horário, no ciclo escolhido (diário ou semanal). O período em curso vai até ao último dia já leiloado.</p>
-                <p><strong>O OMIP anual</strong> é o preço dos futuros do ano inteiro para Portugal (o produto anual do OMIP) na última sessão antes de 1 de janeiro desse ano, e fica fixo o ano todo, ao lado do OMIE real. Num ano que ainda não começou (quando a ERSE já publicou a TAR), é a sessão mais recente, e a soma usa-o no lugar do OMIE. Há OMIP desde o ano de 2026. Na tarifa bi-horária e na tri-horária, o OMIP de cada período horário é uma <strong>previsão própria</strong>: cada dia leva o produto mais curto da mesma sessão que o cobre (dia, semana, mês ou trimestre), mais a diferença entre o OMIE desse período horário e o OMIE médio do mesmo mês nos 12 meses completos antes da sessão; o conjunto é acertado ao produto anual. Usa os períodos horários de hoje: os novos períodos da BTN, que entram entre julho e dezembro de 2027 conforme o contador, não estão aqui.</p>
+                <p><strong>O OMIP anual</strong> é o preço dos futuros do ano inteiro para Portugal (o produto anual do OMIP) na última sessão antes de 1 de janeiro desse ano, e fica fixo o ano todo, ao lado do OMIE real. Num ano que ainda não começou (quando a ERSE já publicou a TAR), é a sessão mais recente, e a soma usa-o no lugar do OMIE. De 2010 a 2025 só há o produto anual, sem os mensais e os trimestrais da sessão, o que muda a previsão de cada período horário menos de 0,1 €/MWh; em 2010 e 2011, como o OMIE daqui só começa em 2010, os meses em falta nos 12 meses antes da sessão vêm do mesmo mês mais próximo. Na tarifa bi-horária e na tri-horária, o OMIP de cada período horário é uma <strong>previsão própria</strong>: cada dia leva o produto mais curto da mesma sessão que o cobre (dia, semana, mês ou trimestre), mais a diferença entre o OMIE desse período horário e o OMIE médio do mesmo mês nos 12 meses completos antes da sessão; o conjunto é acertado ao produto anual. Usa os períodos horários de hoje: os novos períodos da BTN, que entram entre julho e dezembro de 2027 conforme o contador, não estão aqui.</p>
                 <p><strong>Comparar com outras fontes:</strong> os dias contam-se pela hora de Portugal e os feriados nacionais contam como dias normais, como na BTN. Há fontes que contam os dias pela hora de Espanha (CET), como o OMIE os publica, ou que tratam os feriados como domingo no ciclo semanal (o dia inteiro em vazio): por isso, as médias podem ser um pouco diferentes (em novembro de 2026, a média de Portugal foi de 169,14 €/MWh pelo dia português e de 169,16 €/MWh pelo dia espanhol).</p>
                 <p>De 15/06/2022 a 31/12/2023 vigorou o mecanismo ibérico, que limitou o preço do gás nas centrais: o OMIE ficou mais baixo, mas os consumidores pagavam à parte o custo desse ajuste, que não está aqui.</p>
                 <p><strong>A soma não é o preço final</strong>: faltam as perdas nas redes, a margem e os custos do comercializador, a potência contratada, as taxas e o IVA.</p>
@@ -515,6 +515,12 @@ document.addEventListener('DOMContentLoaded', function () {
             t = `Na tarifa simples, em ${em(pri.rot)}, o OMIE foi de <strong>${fmtMWh(a.omie)}</strong> e a TAR de <strong>${fmtMWh(a.tar)}</strong> (soma ${fmtMWh(a.soma)}). `;
             t += `Com o mercado mais caro, em ${em(caro.rot)}, o OMIE chegou a <strong>${fmtMWh(c.omie)}</strong> e a TAR ficou em <strong>${fmtMWh(c.tar)}</strong>: a soma foi ${fmtMWh(c.soma)}. `;
             if (baixa !== caro) t += `A TAR mais baixa foi em ${em(baixa.rot)}: ${fmtMWh(baixa.v[0].tar)}. `;
+            const comOmip = fechados.filter(x => x.v[0].omip !== null);
+            if (comOmip.length) {
+                const desvio = x => Math.abs(x.v[0].omie - x.v[0].omip);
+                const d = comOmip.reduce((m, x) => desvio(x) > desvio(m) ? x : m, comOmip[0]);
+                t += `O maior desvio entre o OMIP anual e o OMIE foi em ${em(d.rot)}: antes de o ano começar, o OMIP estava em <strong>${fmtMWh(d.v[0].omip)}</strong>, e o OMIE foi de <strong>${fmtMWh(d.v[0].omie)}</strong>. `;
+            }
             t += `Em ${em(ult.rot)}: OMIE ${fmtMWh(u.omie)} + TAR ${fmtMWh(u.tar)} = <strong>${fmtMWh(u.soma)}</strong>`;
             t += u.omip !== null ? `; antes de o ano começar, o OMIP do ano estava em <strong>${fmtMWh(u.omip)}</strong>. ` : '. ';
         } else {
@@ -626,8 +632,10 @@ document.addEventListener('DOMContentLoaded', function () {
             + ' A TAR de 2022, de 2023 e de 2024 mudou a meio do ano, por isso esses anos têm dois períodos.';
         const nota = document.getElementById('nota-omip'), com = LINHAS.filter(r => r.omip_sessao);
         if (!com.length) { nota.hidden = true; return; }
-        const sessoes = com.map(r => `${nomePeriodo(r)}, a de ${fmtData(r.omip_sessao)}${r.ate_omie ? '' : ' (o ano ainda não começou: a mais recente)'}`).join('; ');
-        nota.innerHTML = `${s.simples ? 'O <strong>OMIP anual</strong> (colunas mais claras, a tracejado)' : 'Os losangos são o <strong>OMIP anual</strong>, que'} é o preço dos futuros do ano inteiro para Portugal na última sessão antes de o ano começar, e fica fixo o ano todo: ${sessoes}. `
+        const atual = com.filter(r => r.ate_omie).pop(), fut = com.filter(r => !r.ate_omie);
+        const sessoes = (atual ? ` (para ${atual.de.slice(0, 4)}, a de ${fmtData(atual.omip_sessao)})` : '') + ', e fica fixo o ano todo'
+            + fut.map(r => `; para ${r.de.slice(0, 4)}, que ainda não começou, é a sessão mais recente (${fmtData(r.omip_sessao)})`).join('');
+        nota.innerHTML = `${s.simples ? 'O <strong>OMIP anual</strong> (colunas mais claras, a tracejado)' : 'Os losangos são o <strong>OMIP anual</strong>, que'} é o preço dos futuros do ano inteiro para Portugal na última sessão antes de o ano começar${sessoes}. ${com[0].de > LINHAS[0].de ? `Há desde ${com[0].de.slice(0, 4)}; a` : 'A'} sessão de cada ano aparece ao passar sobre o gráfico. `
             + 'A TAR do ano é fixada antes de o ano começar, também com o preço esperado do mercado: quando o OMIE real se afasta muito, a TAR pode ser revista a meio do ano.'
             + (s.simples ? '' : ' O OMIP é um só preço para todas as horas: em cada período horário, é uma previsão própria (o OMIP de cada mês mais a diferença entre o OMIE desse período horário e a média do mês, nos 12 meses antes da sessão).');
         nota.hidden = false;
