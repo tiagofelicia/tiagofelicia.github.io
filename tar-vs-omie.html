@@ -444,6 +444,17 @@ document.addEventListener('DOMContentLoaded', function () {
     };
     const COR_OMIE_PER = { v: ['#000000', '#e2e8f0'], fv: ['#b38600', '#FFC000'], c: ['#2F5597', '#6c95e0'], p: ['#009a47', '#00B050'] };
     const MARCA = { v: 'circle', fv: 'square', c: 'square', p: 'triangle' };
+    // As linhas OMIE + TAR de cada período horário começam desligadas. As que se ligarem na legenda ficam guardadas no
+    // browser (tar_omie_somas, na política de cookies) e valem nos dois ciclos e na bi e na tri-horária.
+    const CHAVE_SOMAS = 'tar_omie_somas';
+    const SOMAS = new Set((() => {
+        try { const l = JSON.parse(localStorage.getItem(CHAVE_SOMAS)); return Array.isArray(l) ? l.filter(x => typeof x === 'string') : []; }
+        catch (_) { return []; }
+    })());
+    function guardarSoma(cod, ligada) {
+        if (ligada) SOMAS.add(cod); else SOMAS.delete(cod);
+        try { localStorage.setItem(CHAVE_SOMAS, JSON.stringify([...SOMAS])); } catch (_) {}
+    }
 
     // ==================================================================
     // FORMATAÇÃO
@@ -572,6 +583,13 @@ document.addEventListener('DOMContentLoaded', function () {
                     marker: { enabled: true, symbol: 'diamond', radius: 5, fillColor: c.bg, lineWidth: 2, lineColor: COR_OMIE_PER[p.cod][k] },
                     data: P.map(x => x.v[i].omip) }));
             }
+            // OMIE + TAR de cada período, a tracejado e desligadas por omissão; num ano que ainda não começou, com o
+            // OMIP (ponto oco, como na tarifa simples)
+            s.periodos.forEach((p, i) => series.push({ type: 'line', name: `OMIE + TAR ${p.nome.toLowerCase()}`, color: COR_OMIE_PER[p.cod][k],
+                dashStyle: 'Dash', lineWidth: 2, zIndex: 3, visible: SOMAS.has(p.cod),
+                marker: { enabled: true, radius: 4, symbol: MARCA[p.cod] },
+                data: P.map(x => x.futuro ? { y: x.v[i].soma, marker: { fillColor: c.bg, lineColor: COR_OMIE_PER[p.cod][k], lineWidth: 2 } } : x.v[i].soma),
+                events: { show() { guardarSoma(p.cod, true); }, hide() { guardarSoma(p.cod, false); } } }));
         }
         Highcharts.chart('grafico', {
             chart: { type: 'column', backgroundColor: c.bg, style: { fontFamily: 'inherit' } },
@@ -579,7 +597,8 @@ document.addEventListener('DOMContentLoaded', function () {
             credits: { enabled: true, text: comOmip ? 'OMIE · OMIP · ERSE · tiagofelicia.pt' : 'OMIE · ERSE · tiagofelicia.pt', href: 'https://www.tiagofelicia.pt/tar-vs-omie', style: { color: c.suave } },
             exporting: { enabled: true, filename: `tar-vs-omie-${E.tarifa}${s.simples ? '' : '-' + E.ciclo}`,
                          buttons: { contextButton: { menuItems: ['viewFullscreen', 'printChart', 'separator', 'downloadPNG', 'downloadJPEG', 'downloadPDF', 'downloadSVG', 'separator', 'downloadCSV', 'downloadXLS'] } } },
-            legend: { itemStyle: { color: c.txt, fontWeight: 'normal' }, itemHoverStyle: { color: c.dk ? '#fff' : '#000' } },
+            legend: { itemStyle: { color: c.txt, fontWeight: 'normal' }, itemHoverStyle: { color: c.dk ? '#fff' : '#000' },
+                      itemHiddenStyle: { color: c.dk ? '#64748b' : '#b0b6bf' } },
             xAxis: { categories: P.map(x => x.rot), labels: { style: { color: c.txt, fontSize: '11px' } }, lineColor: c.grelha, tickColor: c.grelha },
             yAxis: { title: { text: '€/MWh (sem IVA)', style: { color: c.txt } }, gridLineColor: c.grelha, labels: { style: { color: c.txt } },
                      plotLines: [{ value: 0, color: c.txt, width: 1, zIndex: 3 }] },
@@ -636,7 +655,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function renderNotas(s, P) {
         document.getElementById('nota-grafico').textContent = (s.simples
             ? 'As colunas são o OMIE PT médio e a TAR de energia de cada período em que a TAR esteve em vigor; a linha é a soma dos dois.'
-            : 'As colunas são a TAR de energia de cada período horário e as linhas o OMIE PT médio nas mesmas horas, em cada período em que a TAR esteve em vigor; as somas estão na tabela.')
+            : 'As colunas são a TAR de energia de cada período horário e as linhas o OMIE PT médio nas mesmas horas, em cada período em que a TAR esteve em vigor. As somas OMIE + TAR estão na tabela e ligam-se na legenda (linhas a tracejado).')
             + ' A TAR de 2022, de 2023 e de 2024 mudou a meio do ano, por isso esses anos têm dois períodos.';
         const nota = document.getElementById('nota-omip'), com = LINHAS.filter(r => r.omip_sessao);
         if (!com.length) { nota.hidden = true; return; }
