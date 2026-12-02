@@ -183,7 +183,7 @@
         .grafico-box { width: 95%; max-width: 1200px; margin: 0 auto 14px auto; }
         .grafico-box h2 { font-size: 1.15em; color: #2c3e50; margin: 30px 0 6px 0; }
         .grafico-intro { font-size: 0.88em; color: #5c636a; margin: 0 0 12px 0; line-height: 1.5; }
-        .grafico { width: 100%; height: 460px; }
+        .grafico { width: 100%; height: 920px; height: clamp(460px, 85vh, 920px); }
         .nota-bloco { font-size: 0.8em; color: #5c636a; margin: 6px 0 0; line-height: 1.5; }
         .resumo-frase { font-size: 1em; color: #2c3e50; line-height: 1.6; margin: 0 0 14px 0; }
 
@@ -218,7 +218,7 @@
         #btn-voltar-topo:hover { background: #1d4ed8; transform: translateY(-2px); }
 
         @media (max-width: 700px) {
-            .grafico { height: 400px; }
+            .grafico { height: 700px; height: clamp(400px, 75vh, 700px); }
             .btn-toggle button { padding: 5px 10px; font-size: 0.82em; }
             .tabela-to { font-size: 0.8em; }
             .tabela-to th, .tabela-to td { padding: 4px 5px; }
@@ -428,16 +428,22 @@ document.addEventListener('DOMContentLoaded', function () {
                                                       ['v', 'Vazio', 'tar_tri_v', 'omie_td_v', 'omie_ts_v']] }
     };
     // Cores [tema claro, tema escuro]. Na tarifa simples: o OMIE PT no azul do OMIE do site, a TAR em laranja e a soma
-    // escura. Na bi-horária e na tri-horária, um tom por período horário, do mais forte para o mais leve (fora de vazio
-    // ou ponta, cheias, vazio): a TAR em laranja (colunas) e o OMIE em azul (linhas). Pares separados para quem não
-    // distingue cores; as linhas com contraste de 3:1 ou mais nos dois temas.
+    // escura.
     const COR = { omie: ['#007bff', '#60a5fa'], tar: ['#c2410c', '#fb923c'], soma: ['#1e293b', '#e2e8f0'],
                   omip: ['rgba(0, 123, 255, 0.22)', 'rgba(96, 165, 250, 0.28)'] };
-    const TONS = {
-        tar: { forte: ['#7c2d12', '#fed7aa'], medio: ['#c2410c', '#fb923c'], leve: ['#f97316', '#ea580c'] },
-        omie: { forte: ['#172554', '#e0f2fe'], medio: ['#1d4ed8', '#93c5fd'], leve: ['#3b82f6', '#3b82f6'] }
+    // Na bi-horária e na tri-horária, as cores da análise avançada do simulador de eletricidade: a TAR em colunas nas
+    // cores do ciclo (as do consumo: bi diário verde, bi semanal azul, tri diário dourado, tri semanal laranja) e o
+    // OMIE em linhas, uma cor por período horário (vazio preto, fora de vazio dourado, cheias azul, ponta verde). As
+    // colunas claras quase não se veem no fundo: levam um contorno do mesmo tom [tema claro, tema escuro]. Cada linha
+    // tem o seu marcador, porque as cheias e a ponta ficam próximas para quem não distingue cores, no tema escuro.
+    const COR_TAR = {
+        bd: { fv: '#E2EFDA', v: '#A9D18E', borda: ['#548235', '#C6E0B4'] },
+        bs: { fv: '#DAE3F3', v: '#8FAADC', borda: ['#2F5597', '#B4C6E7'] },
+        td: { p: '#FFF2CC', c: '#FFE699', v: '#BF9000', borda: ['#7F6000', '#FFD966'] },
+        ts: { p: '#FBE5D6', c: '#F4B183', v: '#C55A11', borda: ['#843C0C', '#F4B084'] }
     };
-    const tomDe = (tarifa, i) => (tarifa === 'tri' ? ['forte', 'medio', 'leve'] : ['forte', 'leve'])[i];
+    const COR_OMIE_PER = { v: ['#000000', '#e2e8f0'], fv: ['#b38600', '#FFC000'], c: ['#2F5597', '#6c95e0'], p: ['#009a47', '#00B050'] };
+    const MARCA = { v: 'circle', fv: 'square', c: 'square', p: 'triangle' };
 
     // ==================================================================
     // FORMATAÇÃO
@@ -479,9 +485,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     function selecao() {
         const t = TARIFAS[E.tarifa], col = E.ciclo === 'semanal' ? 4 : 3;
-        const periodos = t.periodos.map((p, i) => ({ cod: p[0], nome: p[1], colTar: p[2], colOmie: p[col],
-                                                     colOmip: p[col].replace(/^omie/, 'omip'), tom: tomDe(E.tarifa, i) }));
-        return { t, periodos, simples: E.tarifa === 'simples',
+        const periodos = t.periodos.map(p => ({ cod: p[0], nome: p[1], colTar: p[2], colOmie: p[col],
+                                                colOmip: p[col].replace(/^omie/, 'omip') }));
+        return { t, periodos, simples: E.tarifa === 'simples', ciclo: (E.tarifa === 'tri' ? 't' : 'b') + (E.ciclo === 'semanal' ? 's' : 'd'),
                  nome: E.tarifa === 'simples' ? 'tarifa simples' : `${t.nome} (ciclo ${E.ciclo === 'semanal' ? 'semanal' : 'diário'})` };
     }
     // Em cada período da TAR e em cada período horário: o OMIE real, o OMIP anual, a TAR e a soma. A soma usa o OMIE
@@ -552,16 +558,18 @@ document.addEventListener('DOMContentLoaded', function () {
                           marker: { enabled: true, radius: 4, symbol: 'circle' },
                           data: P.map(x => x.futuro ? { y: x.v[0].soma, marker: { fillColor: c.bg, lineColor: COR.soma[k], lineWidth: 2 } } : x.v[0].soma) });
         } else {
-            s.periodos.forEach((p, i) => series.push({ name: `TAR ${p.nome.toLowerCase()}`, color: TONS.tar[p.tom][k], data: P.map(x => x.v[i].tar) }));
-            s.periodos.forEach((p, i) => series.push({ type: 'line', name: `OMIE ${p.nome.toLowerCase()}`, color: TONS.omie[p.tom][k], lineWidth: 2, zIndex: 4,
-                                                       marker: { enabled: true, radius: 3, symbol: 'circle' }, data: P.map(x => x.v[i].omie) }));
+            const cc = COR_TAR[s.ciclo];
+            s.periodos.forEach((p, i) => series.push({ name: `TAR ${p.nome.toLowerCase()}`, color: cc[p.cod], borderColor: cc.borda[k], borderWidth: 1,
+                                                       data: P.map(x => x.v[i].tar) }));
+            s.periodos.forEach((p, i) => series.push({ type: 'line', name: `OMIE ${p.nome.toLowerCase()}`, color: COR_OMIE_PER[p.cod][k], lineWidth: 2, zIndex: 4,
+                                                       marker: { enabled: true, radius: 4, symbol: MARCA[p.cod] }, data: P.map(x => x.v[i].omie) }));
             if (comOmip) {
                 // Uma só entrada na legenda para os losangos do OMIP de todos os períodos horários
                 series.push({ id: 'omip', type: 'line', lineWidth: 0, name: 'OMIP anual (previsão própria)', color: c.suave, data: [],
                               marker: { enabled: true, symbol: 'diamond', radius: 5, fillColor: c.bg, lineWidth: 2, lineColor: c.suave } });
                 s.periodos.forEach((p, i) => series.push({ type: 'line', linkedTo: 'omip', lineWidth: 0, zIndex: 5, name: `OMIP ${p.nome.toLowerCase()}`,
-                    color: TONS.omie[p.tom][k], states: { hover: { lineWidthPlus: 0 } },
-                    marker: { enabled: true, symbol: 'diamond', radius: 5, fillColor: c.bg, lineWidth: 2, lineColor: TONS.omie[p.tom][k] },
+                    color: COR_OMIE_PER[p.cod][k], states: { hover: { lineWidthPlus: 0 } },
+                    marker: { enabled: true, symbol: 'diamond', radius: 5, fillColor: c.bg, lineWidth: 2, lineColor: COR_OMIE_PER[p.cod][k] },
                     data: P.map(x => x.v[i].omip) }));
             }
         }
@@ -590,7 +598,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 } else {
                     x.v.forEach((y, i) => {
                         const p = s.periodos[i];
-                        h += `<br>${ponto(TONS.tar[p.tom][k])} <b>${p.nome}</b>: `
+                        h += `<br><span style="display:inline-block;width:9px;height:9px;vertical-align:middle;background:${COR_TAR[s.ciclo][p.cod]};border:1px solid ${COR_TAR[s.ciclo].borda[k]}"></span> <b>${p.nome}</b>: `
                             + [!vazio(y.omie) ? `OMIE ${fmt(y.omie)}` : '', y.omip !== null ? `OMIP ${fmt(y.omip)}` : '', `TAR ${fmt(y.tar)}`].filter(Boolean).join(' · ')
                             + ` · soma <b>${fmt(y.soma)}</b>`;
                     });
