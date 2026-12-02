@@ -72,7 +72,7 @@
       "@context": "https://schema.org",
       "@type": "Dataset",
       "name": "Tarifas de acesso às redes (TAR) de energia em BTN e preço do mercado OMIE, por período, desde 2010",
-      "description": "Em cada período em que a tarifa de acesso às redes (TAR) esteve em vigor desde 2010: a TAR de energia em BTN da tarifa simples, bi-horária e tri-horária (ERSE) e o OMIE PT médio do período, em cada período horário dos ciclos diário e semanal, em €/MWh.",
+      "description": "Em cada período em que a tarifa de acesso às redes (TAR) esteve em vigor desde 2010: a TAR de energia em BTN da tarifa simples, bi-horária e tri-horária (ERSE) e o OMIE PT médio do período, em cada período horário dos ciclos diário e semanal, em €/MWh; desde 2026, também o OMIP anual (o preço dos futuros do ano, antes de ele começar).",
       "url": "https://www.tiagofelicia.pt/tar-vs-omie",
       "inLanguage": "pt-PT",
       "isAccessibleForFree": true,
@@ -82,7 +82,8 @@
       "temporalCoverage": "2010-01-01/..",
       "variableMeasured": [
         { "@type": "PropertyValue", "name": "Tarifa de acesso às redes de energia em BTN", "unitText": "EUR/MWh" },
-        { "@type": "PropertyValue", "name": "Preço médio do mercado diário OMIE PT", "unitText": "EUR/MWh" }
+        { "@type": "PropertyValue", "name": "Preço médio do mercado diário OMIE PT", "unitText": "EUR/MWh" },
+        { "@type": "PropertyValue", "name": "OMIP anual PT (futuros do ano, na última sessão antes de ele começar)", "unitText": "EUR/MWh" }
       ],
       "creator": {
         "@type": "Person",
@@ -141,10 +142,17 @@
         }
       },{
         "@type": "Question",
+        "name": "O que é o OMIP anual que aparece no gráfico?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "É o preço dos futuros do ano inteiro no mercado a prazo ibérico (OMIP), para Portugal: o preço a que, antes de o ano começar, se comprava a energia para esse ano. Aqui é a última sessão antes de 1 de janeiro, e fica fixa o ano todo; num ano que ainda não começou, é a sessão mais recente. A TAR do ano é fixada antes de o ano começar, também com o preço esperado do mercado: quando o OMIE real se afasta muito, a TAR pode ser revista a meio do ano. Na tarifa bi-horária e na tri-horária, o OMIP de cada período horário é uma previsão própria: o OMIP é um só preço para todas as horas."
+        }
+      },{
+        "@type": "Question",
         "name": "De onde vêm os dados e como os posso descarregar?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "A TAR vem dos quadros de tarifas e preços da ERSE de cada período; o OMIE PT, do OMIE, quarto de hora a quarto de hora. Os ficheiros estão em dados.tiagofelicia.pt, com licença CC BY 4.0: a TAR e o OMIE por período são atualizados todos os dias."
+          "text": "A TAR vem dos quadros de tarifas e preços da ERSE de cada período; o OMIE PT, do OMIE, quarto de hora a quarto de hora; o OMIP, do histórico das sessões do OMIP. Os ficheiros estão em dados.tiagofelicia.pt, com licença CC BY 4.0: a TAR, o OMIE e o OMIP por período são atualizados todos os dias."
         }
       }]
     }
@@ -187,6 +195,9 @@
         .tabela-to thead th { background: #f1f3f5; font-weight: 600; vertical-align: bottom; }
         .tabela-to th[scope="row"] { text-align: left; font-weight: 600; white-space: nowrap; }
         .tabela-to td.neg { color: #b42318; }
+        .tabela-to thead th.grupo { text-align: center; }
+        .tabela-to tr.futuro th, .tabela-to tr.futuro td { font-style: italic; }
+        .tabela-to small.omip { display: block; color: #5c636a; font-size: 0.85em; white-space: nowrap; }
         .tabela-to tfoot td { text-align: left; font-size: 0.92em; color: #5c636a; background: #f8fafc; line-height: 1.5; }
 
         .metodo-box { background: #f8f9fa; border: 1px solid #dee2e6; border-left: 4px solid #2563eb; border-radius: 0 6px 6px 0; padding: 12px 16px; font-size: 0.87em; color: #334155; margin: 0 0 14px 0; line-height: 1.55; }
@@ -234,6 +245,7 @@
         [data-theme="dark"] .tabela-to caption { background: #0f172a; color: #e2e8f0; border-color: #475569; }
         [data-theme="dark"] .tabela-to th, [data-theme="dark"] .tabela-to td { border-color: #475569; color: #e2e8f0; }
         [data-theme="dark"] .tabela-to td.neg { color: #fca5a5; }
+        [data-theme="dark"] .tabela-to small.omip { color: #94a3b8; }
         [data-theme="dark"] .tabela-to thead th { background: #0f172a; }
         [data-theme="dark"] .tabela-to tfoot td { background: #16202e; color: #94a3b8; }
 
@@ -285,10 +297,6 @@
                 <button type="button" data-v="semanal">Semanal</button>
             </div>
         </div>
-        <div class="grupo-ctrl" id="grupo-periodo" hidden>
-            <span class="ctrl-label">Período horário</span>
-            <div class="btn-toggle" id="ctrl-periodo" role="group" aria-label="Período horário"></div>
-        </div>
     </div>
 
     <div id="estado" class="estado-carregamento">A carregar os dados…</div>
@@ -298,7 +306,8 @@
             <h2 id="titulo-grafico">OMIE e TAR em cada período</h2>
             <p class="resumo-frase" id="resumo-frase"></p>
             <div id="grafico" class="grafico"></div>
-            <p class="nota-bloco">As colunas são o OMIE PT médio e a TAR de energia de cada período em que a TAR esteve em vigor; a linha é a soma dos dois. A TAR de 2022, de 2023 e de 2024 mudou a meio do ano, por isso esses anos têm dois períodos.</p>
+            <p class="nota-bloco" id="nota-grafico">As colunas são o OMIE PT médio e a TAR de energia de cada período em que a TAR esteve em vigor; a linha é a soma dos dois. A TAR de 2022, de 2023 e de 2024 mudou a meio do ano, por isso esses anos têm dois períodos.</p>
+            <p class="nota-bloco" id="nota-omip" hidden></p>
         </div>
 
         <div class="grafico-box" id="bloco-tabela">
@@ -318,10 +327,12 @@
             <h2>Fontes e método</h2>
             <div class="metodo-box">
                 <p><strong>A TAR</strong> é a tarifa de acesso às redes de energia em BTN até 20,7 kVA dos quadros de tarifas e preços da <strong>ERSE</strong>, em cada período em que esteve em vigor (até 2014, a de mais de 2,3 kVA: até 2,3 kVA havia uma tarifa simples à parte). Passa de €/kWh para €/MWh multiplicando por 1000 (0,0921 €/kWh = 92,1 €/MWh). Nos ciclos diário e semanal, a TAR de cada período horário é a mesma.</p>
-                <p><strong>O OMIE</strong> é o preço do mercado diário para Portugal (OMIE PT), a média dos quartos de hora do período em que a TAR esteve em vigor; na tarifa bi-horária e na tri-horária, só os quartos de hora do período horário escolhido, no ciclo escolhido (diário ou semanal). O período em curso vai até ao último dia já leiloado.</p>
+                <p><strong>O OMIE</strong> é o preço do mercado diário para Portugal (OMIE PT), a média dos quartos de hora do período em que a TAR esteve em vigor; na tarifa bi-horária e na tri-horária, só os quartos de hora de cada período horário, no ciclo escolhido (diário ou semanal). O período em curso vai até ao último dia já leiloado.</p>
+                <p><strong>O OMIP anual</strong> é o preço dos futuros do ano inteiro para Portugal (o produto anual do OMIP) na última sessão antes de 1 de janeiro desse ano, e fica fixo o ano todo, ao lado do OMIE real. Num ano que ainda não começou (quando a ERSE já publicou a TAR), é a sessão mais recente, e a soma usa-o no lugar do OMIE. Há OMIP desde o ano de 2026. Na tarifa bi-horária e na tri-horária, o OMIP de cada período horário é uma <strong>previsão própria</strong>: cada dia leva o produto mais curto da mesma sessão que o cobre (dia, semana, mês ou trimestre), mais a diferença entre o OMIE desse período horário e o OMIE médio do mesmo mês nos 12 meses completos antes da sessão; o conjunto é acertado ao produto anual. Usa os períodos horários de hoje: os novos períodos da BTN, que entram entre julho e dezembro de 2027 conforme o contador, não estão aqui.</p>
+                <p><strong>Comparar com outras fontes:</strong> os dias contam-se pela hora de Portugal e os feriados nacionais contam como dias normais, como na BTN. Há fontes que contam os dias pela hora de Espanha (CET), como o OMIE os publica, ou que tratam os feriados como domingo no ciclo semanal (o dia inteiro em vazio): por isso, as médias podem ser um pouco diferentes (em novembro de 2026, a média de Portugal foi de 169,14 €/MWh pelo dia português e de 169,16 €/MWh pelo dia espanhol).</p>
                 <p>De 15/06/2022 a 31/12/2023 vigorou o mecanismo ibérico, que limitou o preço do gás nas centrais: o OMIE ficou mais baixo, mas os consumidores pagavam à parte o custo desse ajuste, que não está aqui.</p>
                 <p><strong>A soma não é o preço final</strong>: faltam as perdas nas redes, a margem e os custos do comercializador, a potência contratada, as taxas e o IVA.</p>
-                <p id="metodo-dados">Os ficheiros, com licença CC BY 4.0, estão em <a href="https://dados.tiagofelicia.pt/data/agregados/tar_omie_btn.csv" target="_blank" rel="noopener">dados.tiagofelicia.pt</a>: <code>tar_omie_btn.csv</code> (a TAR e o OMIE de cada período, atualizado todos os dias) e <code>tar_btn_historico.csv</code> (todas as TAR em BTN desde 2009).</p>
+                <p id="metodo-dados">Os ficheiros, com licença CC BY 4.0, estão em <a href="https://dados.tiagofelicia.pt/data/agregados/tar_omie_btn.csv" target="_blank" rel="noopener">dados.tiagofelicia.pt</a>: <code>tar_omie_btn.csv</code> (a TAR, o OMIE e o OMIP anual de cada período, atualizado todos os dias) e <code>tar_btn_historico.csv</code> (todas as TAR em BTN desde 2009).</p>
             </div>
         </div>
     </div>
@@ -370,9 +381,16 @@
             </div>
         </details>
         <details class="faq-item">
+            <summary><strong>O que é o OMIP anual que aparece no gráfico?</strong></summary>
+            <div class="faq-content">
+                <p>É o preço dos futuros do ano inteiro no mercado a prazo ibérico (OMIP), para Portugal: o preço a que, antes de o ano começar, se comprava a energia para esse ano. Aqui é a última sessão antes de 1 de janeiro, e fica fixa o ano todo; num ano que ainda não começou, é a sessão mais recente. A TAR do ano é fixada antes de o ano começar, também com o preço esperado do mercado: quando o OMIE real se afasta muito, a TAR pode ser revista a meio do ano.</p>
+                <p>Na tarifa bi-horária e na tri-horária, o OMIP de cada período horário é uma previsão própria: o OMIP é um só preço para todas as horas. Os futuros de cada sessão estão no <a href="omip">OMIP</a>.</p>
+            </div>
+        </details>
+        <details class="faq-item">
             <summary><strong>De onde vêm os dados e como os posso descarregar?</strong></summary>
             <div class="faq-content">
-                <p>A TAR vem dos quadros de tarifas e preços da <strong>ERSE</strong> de cada período; o OMIE PT, do <strong>OMIE</strong>, quarto de hora a quarto de hora. Os ficheiros estão em <a href="https://dados.tiagofelicia.pt/data/agregados/" target="_blank" rel="noopener">dados.tiagofelicia.pt</a>, com licença CC BY 4.0: a TAR e o OMIE por período são atualizados todos os dias.</p>
+                <p>A TAR vem dos quadros de tarifas e preços da <strong>ERSE</strong> de cada período; o OMIE PT, do <strong>OMIE</strong>, quarto de hora a quarto de hora; o OMIP, do histórico das sessões do <strong>OMIP</strong>. Os ficheiros estão em <a href="https://dados.tiagofelicia.pt/data/agregados/" target="_blank" rel="noopener">dados.tiagofelicia.pt</a>, com licença CC BY 4.0: a TAR, o OMIE e o OMIP por período são atualizados todos os dias.</p>
             </div>
         </details>
     </div>
@@ -399,7 +417,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // ==================================================================
     const URL_DADOS = 'agregados/tar_omie_btn.csv';
     const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-    // Os períodos horários de cada tarifa: [código, nome, coluna da TAR, colunas do OMIE no ciclo diário e semanal]
+    // Os períodos horários de cada tarifa: [código, nome, coluna da TAR, coluna do OMIE no ciclo diário, no semanal]
+    // (o OMIP de cada período está na coluna com o mesmo nome a começar por omip)
     const TARIFAS = {
         simples: { nome: 'tarifa simples', periodos: [['t', 'Todas as horas', 'tar_simples', 'omie', 'omie']] },
         bi: { nome: 'tarifa bi-horária', periodos: [['fv', 'Fora de vazio', 'tar_bi_fv', 'omie_bd_fv', 'omie_bs_fv'],
@@ -408,8 +427,17 @@ document.addEventListener('DOMContentLoaded', function () {
                                                       ['c', 'Cheias', 'tar_tri_c', 'omie_td_c', 'omie_ts_c'],
                                                       ['v', 'Vazio', 'tar_tri_v', 'omie_td_v', 'omie_ts_v']] }
     };
-    // Cores [tema claro, tema escuro]: o OMIE PT no azul do OMIE do site; a TAR em laranja; a soma escura
-    const COR = { omie: ['#007bff', '#60a5fa'], tar: ['#c2410c', '#fb923c'], soma: ['#1e293b', '#e2e8f0'] };
+    // Cores [tema claro, tema escuro]. Na tarifa simples: o OMIE PT no azul do OMIE do site, a TAR em laranja e a soma
+    // escura. Na bi-horária e na tri-horária, um tom por período horário, do mais forte para o mais leve (fora de vazio
+    // ou ponta, cheias, vazio): a TAR em laranja (colunas) e o OMIE em azul (linhas). Pares separados para quem não
+    // distingue cores; as linhas com contraste de 3:1 ou mais nos dois temas.
+    const COR = { omie: ['#007bff', '#60a5fa'], tar: ['#c2410c', '#fb923c'], soma: ['#1e293b', '#e2e8f0'],
+                  omip: ['rgba(0, 123, 255, 0.22)', 'rgba(96, 165, 250, 0.28)'] };
+    const TONS = {
+        tar: { forte: ['#7c2d12', '#fed7aa'], medio: ['#c2410c', '#fb923c'], leve: ['#f97316', '#ea580c'] },
+        omie: { forte: ['#172554', '#e0f2fe'], medio: ['#1d4ed8', '#93c5fd'], leve: ['#3b82f6', '#3b82f6'] }
+    };
+    const tomDe = (tarifa, i) => (tarifa === 'tri' ? ['forte', 'medio', 'leve'] : ['forte', 'leve'])[i];
 
     // ==================================================================
     // FORMATAÇÃO
@@ -418,121 +446,211 @@ document.addEventListener('DOMContentLoaded', function () {
     const fmt = (v, c = 1) => vazio(v) ? '—' : Number(v).toLocaleString('pt-PT', { minimumFractionDigits: c, maximumFractionDigits: c }).replace('-', '−');
     const fmtMWh = v => vazio(v) ? '—' : fmt(v, 1) + ' €/MWh';
     const fmtData = iso => { const [a, m, d] = iso.split('-'); return `${d}/${m}/${a}`; };
+    const ddmm = iso => fmtData(iso).slice(0, 5);
+    const fimDe = r => r.ate || `${r.de.slice(0, 4)}-12-31`;
     function _hcDark() {
         const dk = document.documentElement.getAttribute('data-theme') === 'dark';
-        return { dk, bg: dk ? '#1e293b' : '#fff', txt: dk ? '#e2e8f0' : '#333', grelha: dk ? '#334155' : '#e6e6e6', suave: dk ? '#94a3b8' : '#5c636a' };
+        return { dk, k: dk ? 1 : 0, bg: dk ? '#1e293b' : '#fff', txt: dk ? '#e2e8f0' : '#333', grelha: dk ? '#334155' : '#e6e6e6', suave: dk ? '#94a3b8' : '#5c636a' };
     }
-    const corDe = (k, c) => COR[k][c.dk ? 1 : 0];
 
     // ==================================================================
     // DADOS
     // ==================================================================
     let LINHAS = [];
-    const E = { tarifa: 'simples', ciclo: 'diario', periodo: 't' };
+    const E = { tarifa: 'simples', ciclo: 'diario' };
 
     function lerCSV(texto) {
         const linhas = texto.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
         const cab = linhas.shift().split(',');
-        return linhas.map(l => { const v = l.split(','), r = {}; cab.forEach((c, i) => { r[c] = ['de', 'ate', 'ate_omie'].includes(c) ? v[i] : (v[i] === '' || v[i] === undefined ? null : +v[i]); }); return r; });
+        const TEXTO = ['de', 'ate', 'ate_omie', 'omip_sessao'];
+        return linhas.map(l => { const v = l.split(','), r = {}; cab.forEach((c, i) => { r[c] = TEXTO.includes(c) ? (v[i] || '') : (v[i] === '' || v[i] === undefined ? null : +v[i]); }); return r; });
     }
-    // O rótulo do período: «2015», «Jan–jun 2022», «2026 (até 02/12)»
+    // O nome do período: «2015», «Jan–jun 2022»
+    function nomePeriodo(r) {
+        const a = r.de.slice(0, 4), fim = fimDe(r), m1 = +r.de.slice(5, 7), m2 = +fim.slice(5, 7);
+        return (r.de.slice(5) === '01-01' && fim.slice(5) === '12-31') ? a
+            : `${MESES[m1 - 1].charAt(0).toUpperCase() + MESES[m1 - 1].slice(1)}–${MESES[m2 - 1]} ${a}`;
+    }
+    // O rótulo: «2015», «2026 (até 02/12)»; um período que ainda não começou, «2027 (OMIP)»
     function rotulo(r) {
-        const a = r.de.slice(0, 4), m1 = +r.de.slice(5, 7), m2 = +r.ate.slice(5, 7);
-        const ano = (r.de.slice(5) === '01-01' && r.ate.slice(5) === '12-31') ? a : `${MESES[m1 - 1].charAt(0).toUpperCase() + MESES[m1 - 1].slice(1)}–${MESES[m2 - 1]} ${a}`;
-        return r.ate_omie < r.ate ? `${ano} (até ${fmtData(r.ate_omie).slice(0, 5)})` : ano;
+        const n = nomePeriodo(r);
+        if (!r.ate_omie) return `${n} (OMIP)`;
+        return r.ate_omie < fimDe(r) ? `${n} (até ${ddmm(r.ate_omie)})` : n;
     }
     function selecao() {
-        const t = TARIFAS[E.tarifa];
-        const p = t.periodos.find(x => x[0] === E.periodo) || t.periodos[0];
-        const colOmie = E.ciclo === 'semanal' ? p[4] : p[3];
-        return { t, p, colTar: p[2], colOmie,
-                 nome: E.tarifa === 'simples' ? 'tarifa simples' : `${t.nome}, ${p[1].toLowerCase()} (ciclo ${E.ciclo === 'semanal' ? 'semanal' : 'diário'})` };
+        const t = TARIFAS[E.tarifa], col = E.ciclo === 'semanal' ? 4 : 3;
+        const periodos = t.periodos.map((p, i) => ({ cod: p[0], nome: p[1], colTar: p[2], colOmie: p[col],
+                                                     colOmip: p[col].replace(/^omie/, 'omip'), tom: tomDe(E.tarifa, i) }));
+        return { t, periodos, simples: E.tarifa === 'simples',
+                 nome: E.tarifa === 'simples' ? 'tarifa simples' : `${t.nome} (ciclo ${E.ciclo === 'semanal' ? 'semanal' : 'diário'})` };
     }
-    const pontos = s => LINHAS.map(r => ({ r, rot: rotulo(r), omie: r[s.colOmie], tar: r[s.colTar],
-                                           soma: vazio(r[s.colOmie]) || vazio(r[s.colTar]) ? null : r[s.colOmie] + r[s.colTar] }));
+    // Em cada período da TAR e em cada período horário: o OMIE real, o OMIP anual, a TAR e a soma. A soma usa o OMIE
+    // real; num período que ainda não começou (futuro), o OMIP.
+    const pontos = s => LINHAS.map(r => ({ r, rot: rotulo(r), futuro: !r.ate_omie,
+        v: s.periodos.map(p => {
+            const omie = r[p.colOmie], omip = r.omip_sessao ? r[p.colOmip] : null, tar = r[p.colTar];
+            const mercado = vazio(omie) ? omip : omie;
+            return { omie, omip: vazio(omip) ? null : omip, tar, soma: vazio(mercado) || vazio(tar) ? null : mercado + tar };
+        }) }));
+    const temOmip = P => P.some(x => x.v.some(y => y.omip !== null));
 
     // ==================================================================
-    // FRASE, GRÁFICO E TABELA
+    // FRASE, GRÁFICO, TABELA E NOTAS
     // ==================================================================
     function renderFrase(s, P) {
-        const ok = P.filter(x => !vazio(x.soma));
-        if (!ok.length) { document.getElementById('resumo-frase').textContent = ''; return; }
-        const pri = ok[0], ult = ok[ok.length - 1];
+        const el = document.getElementById('resumo-frase');
         // A meio da frase, «em jan–jun 2022» (os rótulos começam por maiúscula para os eixos e a tabela)
-        const em = x => x.rot.charAt(0).toLowerCase() + x.rot.slice(1);
-        const caro = ok.reduce((m, x) => x.omie > m.omie ? x : m, ok[0]);
-        const baixa = ok.reduce((m, x) => x.tar < m.tar ? x : m, ok[0]);
-        let t = `Na ${s.nome}, em ${em(pri)}, o OMIE foi de <strong>${fmtMWh(pri.omie)}</strong> e a TAR de <strong>${fmtMWh(pri.tar)}</strong> (soma ${fmtMWh(pri.soma)}). `;
-        t += `Com o mercado mais caro, em ${em(caro)}, o OMIE chegou a <strong>${fmtMWh(caro.omie)}</strong> e a TAR ficou em <strong>${fmtMWh(caro.tar)}</strong>: a soma foi ${fmtMWh(caro.soma)}. `;
-        if (baixa !== caro) t += `A TAR mais baixa foi em ${em(baixa)}: ${fmtMWh(baixa.tar)}. `;
-        t += `Em ${em(ult)}: OMIE ${fmtMWh(ult.omie)} + TAR ${fmtMWh(ult.tar)} = <strong>${fmtMWh(ult.soma)}</strong>.`;
-        document.getElementById('resumo-frase').innerHTML = t;
+        const em = x => x.charAt(0).toLowerCase() + x.slice(1);
+        const reais = P.filter(x => !x.futuro && x.v.every(y => !vazio(y.omie) && !vazio(y.tar)));
+        if (!reais.length) { el.textContent = ''; return; }
+        const pri = reais[0], ult = reais[reais.length - 1];
+        const porPeriodo = (x, campo) => x.v.map((y, i) => `${s.periodos[i].nome.toLowerCase()} ${fmtMWh(y[campo])} + ${fmtMWh(y.tar)} = <strong>${fmtMWh(y[campo] + y.tar)}</strong>`).join('; ');
+        let t;
+        if (s.simples) {
+            const fechados = reais.filter(x => x.r.ate_omie >= fimDe(x.r));
+            const base = fechados.length ? fechados : reais;
+            const caro = base.reduce((m, x) => x.v[0].omie > m.v[0].omie ? x : m, base[0]);
+            const baixa = base.reduce((m, x) => x.v[0].tar < m.v[0].tar ? x : m, base[0]);
+            const a = pri.v[0], c = caro.v[0], u = ult.v[0];
+            t = `Na tarifa simples, em ${em(pri.rot)}, o OMIE foi de <strong>${fmtMWh(a.omie)}</strong> e a TAR de <strong>${fmtMWh(a.tar)}</strong> (soma ${fmtMWh(a.soma)}). `;
+            t += `Com o mercado mais caro, em ${em(caro.rot)}, o OMIE chegou a <strong>${fmtMWh(c.omie)}</strong> e a TAR ficou em <strong>${fmtMWh(c.tar)}</strong>: a soma foi ${fmtMWh(c.soma)}. `;
+            if (baixa !== caro) t += `A TAR mais baixa foi em ${em(baixa.rot)}: ${fmtMWh(baixa.v[0].tar)}. `;
+            t += `Em ${em(ult.rot)}: OMIE ${fmtMWh(u.omie)} + TAR ${fmtMWh(u.tar)} = <strong>${fmtMWh(u.soma)}</strong>`;
+            t += u.omip !== null ? `; antes de o ano começar, o OMIP do ano estava em <strong>${fmtMWh(u.omip)}</strong>. ` : '. ';
+        } else {
+            t = `Na ${s.nome}, OMIE + TAR em ${em(pri.rot)}: ${porPeriodo(pri, 'omie')}. Em ${em(ult.rot)}: ${porPeriodo(ult, 'omie')}. `;
+            if (ult.v.every(y => y.omip !== null))
+                t += `Antes de o ano começar, o OMIP apontava para ${ult.v.map((y, i) => `${s.periodos[i].nome.toLowerCase()} ${fmtMWh(y.omip)}`).join('; ')} (previsão própria). `;
+        }
+        P.filter(x => x.futuro && x.v.every(y => y.omip !== null && !vazio(y.tar))).forEach(x => {
+            const n = em(nomePeriodo(x.r)), sessao = fmtData(x.r.omip_sessao);
+            t += s.simples
+                ? `Para ${n}, o OMIP do ano está em <strong>${fmtMWh(x.v[0].omip)}</strong> (sessão de ${sessao}): com a TAR de ${fmtMWh(x.v[0].tar)}, a soma dá <strong>${fmtMWh(x.v[0].soma)}</strong>. `
+                : `Para ${n}, com o OMIP da sessão de ${sessao} (previsão própria): ${porPeriodo(x, 'omip')}. `;
+        });
+        el.innerHTML = t.trim();
     }
     function renderGrafico(s, P) {
         const g = Highcharts.charts.filter(Boolean).find(ch => ch.renderTo && ch.renderTo.id === 'grafico');
         if (g) g.destroy();
-        const c = _hcDark();
+        const c = _hcDark(), k = c.k, comOmip = temOmip(P), iFut = P.findIndex(x => x.futuro);
         document.getElementById('titulo-grafico').textContent = `OMIE e TAR em cada período: ${s.nome}`;
+        const series = [];
+        if (s.simples) {
+            series.push({ name: 'OMIE PT', color: COR.omie[k], data: P.map(x => x.v[0].omie) });
+            if (comOmip) series.push({ name: 'OMIP anual', color: COR.omip[k], borderColor: COR.omie[k], borderWidth: 1.5, dashStyle: 'ShortDash',
+                                       data: P.map(x => x.v[0].omip) });
+            series.push({ name: 'TAR de energia', color: COR.tar[k], data: P.map(x => x.v[0].tar) });
+            series.push({ type: 'line', name: 'OMIE + TAR', color: COR.soma[k], lineWidth: 2, zIndex: 4, zoneAxis: 'x',
+                          zones: iFut < 0 ? [] : [{ value: iFut - 1 }, { dashStyle: 'ShortDash' }],
+                          marker: { enabled: true, radius: 4, symbol: 'circle' },
+                          data: P.map(x => x.futuro ? { y: x.v[0].soma, marker: { fillColor: c.bg, lineColor: COR.soma[k], lineWidth: 2 } } : x.v[0].soma) });
+        } else {
+            s.periodos.forEach((p, i) => series.push({ name: `TAR ${p.nome.toLowerCase()}`, color: TONS.tar[p.tom][k], data: P.map(x => x.v[i].tar) }));
+            s.periodos.forEach((p, i) => series.push({ type: 'line', name: `OMIE ${p.nome.toLowerCase()}`, color: TONS.omie[p.tom][k], lineWidth: 2, zIndex: 4,
+                                                       marker: { enabled: true, radius: 3, symbol: 'circle' }, data: P.map(x => x.v[i].omie) }));
+            if (comOmip) {
+                // Uma só entrada na legenda para os losangos do OMIP de todos os períodos horários
+                series.push({ id: 'omip', type: 'line', lineWidth: 0, name: 'OMIP anual (previsão própria)', color: c.suave, data: [],
+                              marker: { enabled: true, symbol: 'diamond', radius: 5, fillColor: c.bg, lineWidth: 2, lineColor: c.suave } });
+                s.periodos.forEach((p, i) => series.push({ type: 'line', linkedTo: 'omip', lineWidth: 0, zIndex: 5, name: `OMIP ${p.nome.toLowerCase()}`,
+                    color: TONS.omie[p.tom][k], states: { hover: { lineWidthPlus: 0 } },
+                    marker: { enabled: true, symbol: 'diamond', radius: 5, fillColor: c.bg, lineWidth: 2, lineColor: TONS.omie[p.tom][k] },
+                    data: P.map(x => x.v[i].omip) }));
+            }
+        }
         Highcharts.chart('grafico', {
             chart: { type: 'column', backgroundColor: c.bg, style: { fontFamily: 'inherit' } },
             title: { text: null },
-            credits: { enabled: true, text: 'OMIE · ERSE · tiagofelicia.pt', href: 'https://www.tiagofelicia.pt/tar-vs-omie', style: { color: c.suave } },
-            exporting: { enabled: true, filename: `tar-vs-omie-${E.tarifa}${E.tarifa === 'simples' ? '' : '-' + E.ciclo + '-' + E.periodo}`,
+            credits: { enabled: true, text: comOmip ? 'OMIE · OMIP · ERSE · tiagofelicia.pt' : 'OMIE · ERSE · tiagofelicia.pt', href: 'https://www.tiagofelicia.pt/tar-vs-omie', style: { color: c.suave } },
+            exporting: { enabled: true, filename: `tar-vs-omie-${E.tarifa}${s.simples ? '' : '-' + E.ciclo}`,
                          buttons: { contextButton: { menuItems: ['viewFullscreen', 'printChart', 'separator', 'downloadPNG', 'downloadJPEG', 'downloadPDF', 'downloadSVG', 'separator', 'downloadCSV', 'downloadXLS'] } } },
             legend: { itemStyle: { color: c.txt, fontWeight: 'normal' }, itemHoverStyle: { color: c.dk ? '#fff' : '#000' } },
             xAxis: { categories: P.map(x => x.rot), labels: { style: { color: c.txt, fontSize: '11px' } }, lineColor: c.grelha, tickColor: c.grelha },
             yAxis: { title: { text: '€/MWh (sem IVA)', style: { color: c.txt } }, gridLineColor: c.grelha, labels: { style: { color: c.txt } },
                      plotLines: [{ value: 0, color: c.txt, width: 1, zIndex: 3 }] },
-            plotOptions: { column: { borderWidth: 0, pointPadding: 0.05, groupPadding: 0.12 } },
+            plotOptions: { column: { borderWidth: 0, pointPadding: 0.05, groupPadding: 0.12, centerInCategory: true } },
             tooltip: { shared: true, useHTML: true, backgroundColor: c.dk ? '#0f172a' : '#fff', style: { color: c.txt }, formatter: function () {
-                const x = P[this.points[0].point.index];
-                return `<b>${x.rot}</b><br>`
-                    + `<span style="color:${corDe('omie', c)}">●</span> OMIE: <b>${fmtMWh(x.omie)}</b><br>`
-                    + `<span style="color:${corDe('tar', c)}">●</span> TAR: <b>${fmtMWh(x.tar)}</b> <small>(${fmt(vazio(x.tar) ? null : x.tar / 1000, 4)} €/kWh)</small><br>`
-                    + `<span style="color:${corDe('soma', c)}">●</span> Soma: <b>${fmtMWh(x.soma)}</b>`;
+                const q = this.points && this.points.length ? this.points[0] : this;
+                const x = P[(q.point || q).index];
+                const ponto = (cor, oco) => `<span style="color:${cor}">${oco ? '◇' : '●'}</span>`;
+                let h = `<b>${x.rot}</b>`;
+                if (s.simples) {
+                    const y = x.v[0];
+                    if (!vazio(y.omie)) h += `<br>${ponto(COR.omie[k])} OMIE: <b>${fmtMWh(y.omie)}</b>`;
+                    if (y.omip !== null) h += `<br>${ponto(COR.omie[k], true)} OMIP anual: <b>${fmtMWh(y.omip)}</b> <small>(sessão de ${fmtData(x.r.omip_sessao)})</small>`;
+                    h += `<br>${ponto(COR.tar[k])} TAR: <b>${fmtMWh(y.tar)}</b> <small>(${fmt(vazio(y.tar) ? null : y.tar / 1000, 4)} €/kWh)</small>`;
+                    h += `<br>${ponto(COR.soma[k])} Soma${x.futuro ? ' com o OMIP' : ''}: <b>${fmtMWh(y.soma)}</b>`;
+                } else {
+                    x.v.forEach((y, i) => {
+                        const p = s.periodos[i];
+                        h += `<br>${ponto(TONS.tar[p.tom][k])} <b>${p.nome}</b>: `
+                            + [!vazio(y.omie) ? `OMIE ${fmt(y.omie)}` : '', y.omip !== null ? `OMIP ${fmt(y.omip)}` : '', `TAR ${fmt(y.tar)}`].filter(Boolean).join(' · ')
+                            + ` · soma <b>${fmt(y.soma)}</b>`;
+                    });
+                    h += `<br><small>€/MWh${x.r.omip_sessao ? `; OMIP da sessão de ${fmtData(x.r.omip_sessao)} (previsão própria)` : ''}${x.futuro ? '; a soma usa o OMIP' : ''}</small>`;
+                }
+                return h;
             } },
-            series: [
-                { name: 'OMIE PT', color: corDe('omie', c), data: P.map(x => x.omie) },
-                { name: 'TAR de energia', color: corDe('tar', c), data: P.map(x => x.tar) },
-                { type: 'line', name: 'OMIE + TAR', color: corDe('soma', c), lineWidth: 2, zIndex: 4,
-                  marker: { enabled: true, radius: 4, symbol: 'circle' }, data: P.map(x => x.soma) }
-            ]
+            series
         });
     }
     function renderTabela(s, P) {
-        const td = v => `<td${!vazio(v) && v < 0 ? ' class="neg"' : ''}>${fmt(v, 1)}</td>`;
-        const linhas = P.map(x => `<tr><th scope="row">${x.rot}</th>${td(x.omie)}${td(x.tar)}${td(x.soma)}`
-            + `<td class="col-opcional">${fmt(vazio(x.tar) ? null : x.tar / 1000, 4)}</td></tr>`).join('');
-        document.getElementById('tabela').innerHTML = `<table class="tabela-to"><caption>OMIE e TAR em cada período: ${s.nome}</caption>`
-            + '<thead><tr><th scope="col" style="text-align:left">Período</th><th scope="col">OMIE PT<br><small>€/MWh</small></th>'
-            + '<th scope="col">TAR<br><small>€/MWh</small></th><th scope="col">OMIE + TAR<br><small>€/MWh</small></th>'
-            + '<th scope="col" class="col-opcional">TAR<br><small>€/kWh</small></th></tr></thead>'
-            + `<tbody>${linhas}</tbody><tfoot><tr><td colspan="5">Sem IVA. A soma não é o preço final: faltam as perdas, a margem do comercializador, a potência e as taxas. Valores negativos a vermelho.</td></tr></tfoot></table>`;
+        const td = (v, extra = '') => `<td${!vazio(v) && v < 0 ? ' class="neg"' : ''}>${fmt(v, 1)}${extra}</td>`;
+        const comOmip = temOmip(P);
+        let cab, corpo;
+        if (s.simples) {
+            cab = '<thead><tr><th scope="col" style="text-align:left">Período</th><th scope="col">OMIE PT<br><small>€/MWh</small></th>'
+                + (comOmip ? '<th scope="col">OMIP anual<br><small>€/MWh</small></th>' : '')
+                + '<th scope="col">TAR<br><small>€/MWh</small></th><th scope="col">OMIE + TAR<br><small>€/MWh</small></th>'
+                + '<th scope="col" class="col-opcional">TAR<br><small>€/kWh</small></th></tr></thead>';
+            corpo = P.map(x => { const y = x.v[0];
+                return `<tr${x.futuro ? ' class="futuro"' : ''}><th scope="row">${x.rot}</th>${td(y.omie)}${comOmip ? td(y.omip) : ''}${td(y.tar)}${td(y.soma)}`
+                    + `<td class="col-opcional">${fmt(vazio(y.tar) ? null : y.tar / 1000, 4)}</td></tr>`; }).join('');
+        } else {
+            cab = '<thead><tr><th scope="col" rowspan="2" style="text-align:left">Período</th>'
+                + s.periodos.map(p => `<th scope="colgroup" colspan="3" class="grupo">${p.nome}</th>`).join('') + '</tr><tr>'
+                + s.periodos.map(() => '<th scope="col">OMIE</th><th scope="col">TAR</th><th scope="col">Soma</th>').join('') + '</tr></thead>';
+            corpo = P.map(x => `<tr${x.futuro ? ' class="futuro"' : ''}><th scope="row">${x.rot}</th>`
+                + x.v.map(y => td(y.omie, y.omip !== null ? `<small class="omip">OMIP ${fmt(y.omip, 1)}</small>` : '') + td(y.tar) + td(y.soma)).join('') + '</tr>').join('');
+        }
+        const nCol = s.simples ? (comOmip ? 6 : 5) : 1 + 3 * s.periodos.length;
+        const notaOmip = !comOmip ? '' : ` OMIP anual: o preço dos futuros do ano inteiro na última sessão antes de o ano começar${s.simples ? '' : ' (em cada período horário, previsão própria)'}; num período que ainda não começou, em itálico, a soma usa o OMIP.`;
+        document.getElementById('tabela').innerHTML = `<table class="tabela-to"><caption>OMIE e TAR em cada período: ${s.nome}${s.simples ? '' : ' (€/MWh)'}</caption>${cab}`
+            + `<tbody>${corpo}</tbody><tfoot><tr><td colspan="${nCol}">Sem IVA. A soma não é o preço final: faltam as perdas, a margem do comercializador, a potência e as taxas. Valores negativos a vermelho.${notaOmip}</td></tr></tfoot></table>`;
     }
-    function renderBotoesPeriodo() {
-        const t = TARIFAS[E.tarifa];
+    function renderNotas(s, P) {
+        document.getElementById('nota-grafico').textContent = (s.simples
+            ? 'As colunas são o OMIE PT médio e a TAR de energia de cada período em que a TAR esteve em vigor; a linha é a soma dos dois.'
+            : 'As colunas são a TAR de energia de cada período horário e as linhas o OMIE PT médio nas mesmas horas, em cada período em que a TAR esteve em vigor; as somas estão na tabela.')
+            + ' A TAR de 2022, de 2023 e de 2024 mudou a meio do ano, por isso esses anos têm dois períodos.';
+        const nota = document.getElementById('nota-omip'), com = LINHAS.filter(r => r.omip_sessao);
+        if (!com.length) { nota.hidden = true; return; }
+        const sessoes = com.map(r => `${nomePeriodo(r)}, a de ${fmtData(r.omip_sessao)}${r.ate_omie ? '' : ' (o ano ainda não começou: a mais recente)'}`).join('; ');
+        nota.innerHTML = `${s.simples ? 'O <strong>OMIP anual</strong> (colunas mais claras, a tracejado)' : 'Os losangos são o <strong>OMIP anual</strong>, que'} é o preço dos futuros do ano inteiro para Portugal na última sessão antes de o ano começar, e fica fixo o ano todo: ${sessoes}. `
+            + 'A TAR do ano é fixada antes de o ano começar, também com o preço esperado do mercado: quando o OMIE real se afasta muito, a TAR pode ser revista a meio do ano.'
+            + (s.simples ? '' : ' O OMIP é um só preço para todas as horas: em cada período horário, é uma previsão própria (o OMIP de cada mês mais a diferença entre o OMIE desse período horário e a média do mês, nos 12 meses antes da sessão).');
+        nota.hidden = false;
+    }
+    function renderBotoes() {
         document.getElementById('grupo-ciclo').hidden = E.tarifa === 'simples';
-        document.getElementById('grupo-periodo').hidden = E.tarifa === 'simples';
-        if (!t.periodos.some(p => p[0] === E.periodo)) E.periodo = t.periodos[0][0];
-        document.getElementById('ctrl-periodo').innerHTML = E.tarifa === 'simples' ? ''
-            : t.periodos.map(p => `<button type="button" data-v="${p[0]}" class="${p[0] === E.periodo ? 'active' : ''}">${p[1]}</button>`).join('');
         document.querySelectorAll('#ctrl-tarifa button').forEach(b => b.classList.toggle('active', b.dataset.v === E.tarifa));
         document.querySelectorAll('#ctrl-ciclo button').forEach(b => b.classList.toggle('active', b.dataset.v === E.ciclo));
     }
     function renderTudo() {
-        renderBotoesPeriodo();
+        renderBotoes();
         const s = selecao(), P = pontos(s);
-        renderFrase(s, P); renderGrafico(s, P); renderTabela(s, P);
-        const ult = LINHAS[LINHAS.length - 1];
-        document.getElementById('badge').innerHTML = `${LINHAS.length} períodos, de <strong>${fmtData(LINHAS[0].de)}</strong> a <strong>${fmtData(ult.ate_omie)}</strong>`;
+        renderFrase(s, P); renderGrafico(s, P); renderTabela(s, P); renderNotas(s, P);
+        const reais = LINHAS.filter(r => r.ate_omie), fut = LINHAS.filter(r => !r.ate_omie);
+        document.getElementById('badge').innerHTML = `${LINHAS.length} períodos, de <strong>${fmtData(LINHAS[0].de)}</strong> a <strong>${fmtData(reais[reais.length - 1].ate_omie)}</strong>`
+            + (fut.length ? `, e ${fut.map(nomePeriodo).join(' e ')} com o OMIP` : '');
     }
     function guardarURL() {
         const u = new URL(window.location.href);
-        u.searchParams.delete('tarifa'); u.searchParams.delete('ciclo'); u.searchParams.delete('periodo');
+        ['tarifa', 'ciclo', 'periodo'].forEach(p => u.searchParams.delete(p));
         if (E.tarifa !== 'simples') {
             u.searchParams.set('tarifa', E.tarifa);
             if (E.ciclo !== 'diario') u.searchParams.set('ciclo', E.ciclo);
-            if (E.periodo !== TARIFAS[E.tarifa].periodos[0][0]) u.searchParams.set('periodo', E.periodo);
         }
         history.replaceState(null, '', u.pathname + u.search + u.hash);
     }
@@ -545,8 +663,6 @@ document.addEventListener('DOMContentLoaded', function () {
         const q = new URLSearchParams(window.location.search);
         if (TARIFAS[q.get('tarifa')]) E.tarifa = q.get('tarifa');
         if (q.get('ciclo') === 'semanal') E.ciclo = 'semanal';
-        if (q.get('periodo')) E.periodo = q.get('periodo');
-        if (!TARIFAS[E.tarifa].periodos.some(p => p[0] === E.periodo)) E.periodo = TARIFAS[E.tarifa].periodos[0][0];
         document.getElementById('estado').hidden = true;
         document.getElementById('conteudo').hidden = false;
         renderTudo();
@@ -561,9 +677,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const b = e.target.closest('button');
         if (!b || !LINHAS.length) return;
         const grupo = b.parentElement.id;
-        if (grupo === 'ctrl-tarifa') { E.tarifa = b.dataset.v; E.periodo = TARIFAS[E.tarifa].periodos[0][0]; }
+        if (grupo === 'ctrl-tarifa') E.tarifa = b.dataset.v;
         else if (grupo === 'ctrl-ciclo') E.ciclo = b.dataset.v;
-        else if (grupo === 'ctrl-periodo') E.periodo = b.dataset.v;
         else return;
         guardarURL(); renderTudo();
     });
