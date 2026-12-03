@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://dados.tiagofelicia.pt https://www.googletagmanager.com https://raw.githubusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://stats.g.doubleclick.net https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-src https://www.paypal.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2c3e50" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+
+    <title>Eólica e Solar em Portugal, Hora a Hora ao Longo do Ano | Tiago Felícia</title>
+    <meta name="description" content="Quanto produziram as eólicas e as centrais solares em Portugal em cada hora do ano, desde 2010: quando há vento, quando há sol e quando a solar passa a eólica." />
+    <meta name="keywords" content="produção eólica, produção solar, energia eólica, energia solar, hora a hora, Portugal, REN, renováveis, fotovoltaica, Tiago Felícia" />
+    <meta name="author" content="Tiago Felícia" />
+
+    <link rel="canonical" href="https://www.tiagofelicia.pt/eolica-solar" />
+    <link rel="alternate" hreflang="pt-pt" href="https://www.tiagofelicia.pt/eolica-solar" />
+    <link rel="alternate" hreflang="x-default" href="https://www.tiagofelicia.pt/eolica-solar" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Eólica e solar em Portugal, hora a hora" />
+    <meta property="og:description" content="A produção eólica e a solar de Portugal em cada hora do ano, desde 2010, com os dados da REN." />
+    <meta property="og:url" content="https://www.tiagofelicia.pt/eolica-solar" />
+    <meta property="og:image" content="https://www.tiagofelicia.pt/images/social/social-share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="Eólica e solar ao longo do ano — Tiago Felícia" />
+    <meta property="og:locale" content="pt_PT" />
+    <meta property="og:site_name" content="Tiago Felícia" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@tiagofelicia" />
+    <meta name="twitter:title" content="Eólica e solar em Portugal, hora a hora" />
+    <meta name="twitter:description" content="A produção eólica e a solar de Portugal em cada hora do ano, desde 2010, com os dados da REN." />
+    <meta name="twitter:image" content="https://www.tiagofelicia.pt/images/social/social-share.jpg" />
+
+    <link rel="icon" type="image/png" href="/images/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+    <link rel="shortcut icon" href="/images/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+    <link rel="manifest" href="/images/site.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="/theme.js"></script>
+    <script src="/dados.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/highcharts.js" integrity="sha384-SGSvmfhCM3hkGxTFp+XUzegWFyvDjY5Fp8XAwYgjU9m/ABGDZP155lxJcur+S8cc" crossorigin="anonymous"></script>
+    <script src="cores-graficos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/modules/exporting.js" integrity="sha384-TJE9ncU0vXo5KwYXnmu7CAHlkWo/9nOhkrBOhU6kS72Ofi4FzykryDfh+eqxniIc" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/modules/export-data.js" integrity="sha384-LyBxgyr7zYolp2N2sb66TW4ia0O2OQgB2LmYesJ++QzVNKqeDDKyHSwuPcTXTp15" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/modules/accessibility.js" integrity="sha384-sS4HBvki1hEKWbZcSkuClp+4/vLJOuzc6ns5B+G8Yuzme2a+hYQ+DZNJMI11XefP" crossorigin="anonymous"></script>
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-J4NWP00S4F"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {
+        'ad_storage': 'denied',
+        'ad_user_data': 'denied',
+        'ad_personalization': 'denied',
+        'analytics_storage': 'denied',
+        'wait_for_update': 500
+      });
+      if (localStorage.getItem('tf_cookie_consent') === 'accepted') {
+        gtag('consent', 'update', { 'analytics_storage': 'granted' });
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-J4NWP00S4F');
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      "name": "Produção eólica e solar de Portugal, hora a hora, desde 2010",
+      "description": "A produção eólica e a produção solar de Portugal Continental em cada hora do ano, desde 2010, em MW (a média dos quatro quartos de hora), com os dados da REN; a solar é a que entra na rede, sem o autoconsumo. Um ficheiro por ano.",
+      "url": "https://www.tiagofelicia.pt/eolica-solar",
+      "inLanguage": "pt-PT",
+      "isAccessibleForFree": true,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "keywords": ["produção eólica", "produção solar", "energia renovável", "hora a hora", "REN", "Portugal"],
+      "spatialCoverage": { "@type": "Place", "name": "Portugal Continental" },
+      "temporalCoverage": "2010-01-01/..",
+      "variableMeasured": [
+        { "@type": "PropertyValue", "name": "Produção eólica média da hora", "unitText": "MW" },
+        { "@type": "PropertyValue", "name": "Produção solar média da hora", "unitText": "MW" }
+      ],
+      "creator": {
+        "@type": "Person",
+        "name": "Tiago Felícia",
+        "url": "https://www.tiagofelicia.pt"
+      },
+      "distribution": [
+        { "@type": "DataDownload", "encodingFormat": "text/csv", "name": "Eólica e solar hora a hora em 2025", "contentUrl": "https://dados.tiagofelicia.pt/data/agregados/eolica_solar/eolica_solar_2025.csv" }
+      ]
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Início", "item": "https://www.tiagofelicia.pt/" },
+        { "@type": "ListItem", "position": 2, "name": "Eólica e solar ao longo do ano", "item": "https://www.tiagofelicia.pt/eolica-solar" }
+      ]
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [{
+        "@type": "Question",
+        "name": "O que mostra o gráfico?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A produção eólica e a solar de Portugal Continental em cada hora do ano escolhido, em MW (a média dos quatro quartos de hora da hora), com os dados da REN e na hora de Portugal. As duas estão empilhadas: a solar fica por cima da eólica, e o topo é a soma das duas. Dá para aproximar um período arrastando sobre o gráfico, ou escolher um mês."
+        }
+      },{
+        "@type": "Question",
+        "name": "Porque é que a solar muda tanto ao longo do ano?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No verão os dias são mais longos, o sol sobe mais e há menos nuvens: os painéis produzem durante mais horas e com mais potência. No inverno os dias são curtos e mais nublados. A potência instalada também cresce de ano para ano, por isso os anos mais recentes têm muito mais solar."
+        }
+      },{
+        "@type": "Question",
+        "name": "E a eólica?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Depende do vento, que chega com as frentes e as depressões e muda de dia para dia, sem a repetição diária da solar. Em Portugal há mais vento de novembro a março: de 2015 a 2025, as eólicas produziram em média cerca de 1 800 MW nesses meses e cerca de 1 050 MW de junho a setembro."
+        }
+      },{
+        "@type": "Question",
+        "name": "A solar inclui os painéis de autoconsumo?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Não. É a produção que entra na rede e que a REN mede. O que os painéis produzem e se gasta no próprio local (em casa ou na empresa) não entra nestes valores, por isso a produção solar total do país é maior."
+        }
+      },{
+        "@type": "Question",
+        "name": "De onde vêm os dados e como os posso descarregar?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Da REN, a produção de cada fonte de quarto em quarto de hora, desde 2010. Os ficheiros hora a hora, um por ano, estão em dados.tiagofelicia.pt, com licença CC BY 4.0, e o do ano em curso é atualizado todos os dias."
+        }
+      }]
+    }
+    </script>
+
+    <style>
+        .metodo-box, .grafico-box, .cartao-fonte, .cta-simulador { box-sizing: border-box; }
+        .metodo-box, .cta-simulador { max-width: min(1200px, 100%); }
+        .painel-header { text-align: center; margin-bottom: 16px; }
+        .painel-header h1 { margin: 0 0 8px 0; font-size: 1.4em; color: #2c3e50; }
+        .painel-header h1 .h1-sub { font-size: 0.6em; font-weight: 400; color: #5c636a; }
+        .painel-header p { margin: 4px auto 0; font-size: 0.9em; color: #5c636a; max-width: 900px; line-height: 1.55; }
+        .badge-global { text-align: center; font-size: 0.82em; color: #555; margin: 10px 0 0 0; }
+        .badge-global strong { color: #2c3e50; }
+        /* --- Controlos --- */
+        .controlos { width: 95%; max-width: 1200px; margin: 0 auto 14px auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 18px; }
+        .grupo-ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .ctrl-label { font-size: 0.75em; color: #5c636a; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+        .controlos select { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.9em; background: #fff; color: #2c3e50; max-width: 100%; }
+        .btn-nav { background: #fff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 5px 10px; cursor: pointer; color: #475569; font-size: 0.9em; }
+        .btn-nav:hover:not(:disabled) { background: #f1f5f9; }
+        .btn-nav:disabled { opacity: 0.4; cursor: default; }
+        .grafico-box { width: 95%; max-width: 1200px; margin: 0 auto 14px auto; }
+        .grafico-box h2 { font-size: 1.15em; color: #2c3e50; margin: 30px 0 6px 0; }
+        .grafico-intro { font-size: 0.88em; color: #5c636a; margin: 0 0 12px 0; line-height: 1.5; }
+        .grafico { width: 100%; height: 560px; height: clamp(420px, 70vh, 640px); }
+        .nota-bloco { font-size: 0.8em; color: #5c636a; margin: 6px 0 0; line-height: 1.5; }
+        .resumo-frase { font-size: 1em; color: #2c3e50; line-height: 1.6; margin: 0 0 14px 0; }
+        /* --- Cartões --- */
+        .cartoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .cartao-fonte { background: #fff; border: 1px solid #dee2e6; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+        .cartao-fonte .rot { font-size: 0.8em; font-weight: 600; color: #334155; text-transform: uppercase; letter-spacing: 0.02em; }
+        .cartao-fonte .val { font-size: 1.6em; font-weight: 700; color: #1e293b; line-height: 1.15; }
+        .cartao-fonte .val small { font-size: 0.55em; font-weight: 500; color: #5c636a; }
+        .cartao-fonte .sub { font-size: 0.82em; color: #475569; line-height: 1.45; }
+        /* --- Tabela --- */
+        .tabela-box { width: 100%; margin: 12px 0 0; overflow-x: auto; }
+        .tabela-es { border-collapse: collapse; width: 100%; font-size: 0.86em; background: #fff; }
+        .tabela-es caption { text-align: left; padding: 8px 10px; font-weight: 600; color: #2c3e50; background: #f1f3f5; border: 1px solid #dee2e6; border-bottom: none; }
+        .tabela-es th, .tabela-es td { border: 1px solid #dee2e6; padding: 6px 10px; text-align: right; font-variant-numeric: tabular-nums; }
+        .tabela-es thead th { background: #f1f3f5; font-weight: 600; vertical-align: bottom; }
+        .tabela-es th[scope="row"] { text-align: left; font-weight: 600; white-space: nowrap; }
+        .tabela-es tfoot td { text-align: left; font-size: 0.92em; color: #5c636a; background: #f8fafc; line-height: 1.5; }
+        .tabela-es tr.total th, .tabela-es tr.total td { font-weight: 700; background: #f8fafc; }
+        .metodo-box { background: #f8f9fa; border: 1px solid #dee2e6; border-left: 4px solid #2563eb; border-radius: 0 6px 6px 0; padding: 12px 16px; font-size: 0.87em; color: #334155; margin: 0 0 14px 0; line-height: 1.55; }
+        .metodo-box p { margin: 0 0 8px 0; }
+        .metodo-box p:last-child { margin-bottom: 0; }
+        .estado-carregamento { text-align: center; color: #5c636a; padding: 40px 10px; font-size: 0.95em; }
+        .estado-erro { text-align: center; color: #c0392b; padding: 30px 10px; font-size: 0.95em; }
+        .cta-simulador { width: 95%; max-width: 1200px; margin: 30px auto; background: #eef6ff; border: 1px solid #b8daff; border-radius: 8px; padding: 18px 20px; text-align: center; }
+        .cta-simulador h2 { margin: 0 0 8px 0; font-size: 1.12em; color: #2c3e50; }
+        .cta-simulador p { margin: 0 0 14px 0; font-size: 0.92em; color: #555; }
+        .cta-simulador .botoes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .link-section { text-align: center; margin: 22px auto; }
+        .link-section p { font-family: monospace; font-size: 0.9em; color: #555; background-color: #e9ecef; padding: 8px 12px; border-radius: 4px; display: inline-block; margin: 0; overflow-wrap: anywhere; }
+        #btn-voltar-topo { position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px; border-radius: 50%; background: #2563eb; color: #fff; border: none; font-size: 1.2em; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 900; }
+        #btn-voltar-topo.visible { opacity: 1; pointer-events: auto; }
+        #btn-voltar-topo:hover { background: #1d4ed8; transform: translateY(-2px); }
+        @media (max-width: 900px) {
+            .cartoes { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (max-width: 700px) {
+            .grafico { height: 520px; height: clamp(380px, 65vh, 560px); }
+            .tabela-es { font-size: 0.8em; }
+            .tabela-es th, .tabela-es td { padding: 4px 5px; }
+            .tabela-es .col-opcional { display: none; }
+        }
+        /* --- Modo escuro --- */
+        [data-theme="dark"] #menu-placeholder { background: #0f172a !important; }
+        [data-theme="dark"] .painel-header h1, [data-theme="dark"] .badge-global strong,
+        [data-theme="dark"] .grafico-box h2, [data-theme="dark"] .cta-simulador h2, [data-theme="dark"] .resumo-frase { color: #e2e8f0; }
+        [data-theme="dark"] .painel-header p, [data-theme="dark"] .painel-header h1 .h1-sub, [data-theme="dark"] .badge-global,
+        [data-theme="dark"] .grafico-intro, [data-theme="dark"] .estado-carregamento,
+        [data-theme="dark"] .ctrl-label, [data-theme="dark"] .nota-bloco { color: #94a3b8; }
+        [data-theme="dark"] .cta-simulador p { color: #cbd5e1; }
+        [data-theme="dark"] .controlos select, [data-theme="dark"] .btn-nav { background: #1e293b; border-color: #475569; color: #e2e8f0; }
+        [data-theme="dark"] .btn-nav:hover:not(:disabled) { background: #334155; }
+        [data-theme="dark"] .cartao-fonte { background: #1e293b; border-color: #475569; }
+        [data-theme="dark"] .cartao-fonte .rot { color: #cbd5e1; }
+        [data-theme="dark"] .cartao-fonte .val { color: #f1f5f9; }
+        [data-theme="dark"] .cartao-fonte .val small, [data-theme="dark"] .cartao-fonte .sub { color: #94a3b8; }
+        [data-theme="dark"] .metodo-box { background: #1e293b; border-color: #475569; border-left-color: #3b82f6; color: #cbd5e1; }
+        [data-theme="dark"] .cta-simulador { background: #1e3a5f; border-color: #3b82f6; }
+        [data-theme="dark"] .link-section p { background-color: #1e293b; color: #cbd5e1; }
+        [data-theme="dark"] main a:not(.button-link) { color: #93c5fd; }
+        [data-theme="dark"] .tabela-es { background: #1e293b; }
+        [data-theme="dark"] .tabela-es caption { background: #0f172a; color: #e2e8f0; border-color: #475569; }
+        [data-theme="dark"] .tabela-es th, [data-theme="dark"] .tabela-es td { border-color: #475569; color: #e2e8f0; }
+        [data-theme="dark"] .tabela-es thead th { background: #0f172a; }
+        [data-theme="dark"] .tabela-es tfoot td, [data-theme="dark"] .tabela-es tr.total th, [data-theme="dark"] .tabela-es tr.total td { background: #16202e; }
+        [data-theme="dark"] .tabela-es tfoot td { color: #94a3b8; }
+        @page { size: A4 portrait; margin: 10mm; }
+        @media print {
+            #menu-placeholder, #footer-placeholder, .breadcrumb, .skip-link, .controlos,
+            .link-section, #btn-voltar-topo, .cta-simulador,
+            .highcharts-exporting-group, .highcharts-button { display: none !important; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { background: #fff !important; color: #000 !important; }
+            .grafico-box, .metodo-box, .cartao-fonte { break-inside: avoid; page-break-inside: avoid; }
+            details.faq-item { display: block !important; }
+            details.faq-item > div { display: block !important; }
+        }
+    </style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Saltar para o conteúdo</a>
+<div id="menu-placeholder"></div>
+<nav class="breadcrumb" aria-label="breadcrumb">
+    <ol>
+        <li><a href="/">Início</a></li>
+        <li>Produção</li>
+        <li aria-current="page">Eólica e solar ao longo do ano</li>
+    </ol>
+</nav>
+<main id="main-content">
+    <div class="painel-header">
+        <h1>Eólica e solar ao longo do ano <span class="h1-sub">(a produção de cada hora em Portugal, desde 2010)</span></h1>
+        <p>Quanto produziram as <strong>eólicas</strong> e as <strong>centrais solares</strong> em cada hora do ano, em Portugal Continental, com os dados da <strong>REN</strong>. A eólica sobe e desce com o vento, de dia para dia e de estação para estação; a solar repete-se todos os dias, com o máximo ao meio-dia e muito mais no verão.</p>
+        <p class="badge-global" id="badge"></p>
+    </div>
+    <div class="controlos" aria-label="Escolhas" data-barra-periodo data-bp-rotulo="#sel-ano" data-bp-ant="#ano-ant" data-bp-seg="#ano-seg">
+        <div class="grupo-ctrl">
+            <label class="ctrl-label" for="sel-ano">Ano</label>
+            <button type="button" class="btn-nav" id="ano-ant" title="Ano anterior" aria-label="Ano anterior">&#10094;</button>
+            <select id="sel-ano"></select>
+            <button type="button" class="btn-nav" id="ano-seg" title="Ano seguinte" aria-label="Ano seguinte">&#10095;</button>
+        </div>
+        <div class="grupo-ctrl">
+            <label class="ctrl-label" for="sel-mes">Período</label>
+            <select id="sel-mes"></select>
+        </div>
+    </div>
+    <div id="estado" class="estado-carregamento">A carregar os dados…</div>
+    <div id="conteudo" hidden>
+        <div class="grafico-box" id="bloco-grafico">
+            <h2 id="titulo-grafico">Eólica e solar, hora a hora</h2>
+            <p class="resumo-frase" id="resumo-frase"></p>
+            <div class="cartoes" id="cartoes"></div>
+            <h2 id="titulo-horas">Cada hora do ano</h2>
+            <p class="grafico-intro">A solar está por cima da eólica; o topo é a soma das duas. Para ver um período mais curto, arraste sobre o gráfico ou escolha um mês.</p>
+            <div id="grafico" class="grafico"></div>
+            <p class="nota-bloco" id="nota-grafico">Produção média de cada hora (a média dos quatro quartos de hora), na hora de Portugal. A solar é a que entra na rede, sem o autoconsumo.</p>
+        </div>
+        <div class="grafico-box" id="bloco-meses">
+            <h2 id="titulo-meses">Mês a mês</h2>
+            <div class="tabela-box" id="tabela"></div>
+        </div>
+        <div class="grafico-box" id="bloco-metodo">
+            <h2>Fontes e método</h2>
+            <div class="metodo-box">
+                <p><strong>Os dados</strong> são a produção eólica e a solar de Portugal Continental que a <strong>REN</strong> publica de quarto em quarto de hora, desde 2010. Cada hora do gráfico é a média dos seus quatro quartos de hora, em MW; somada ao longo do mês ou do ano, dá a energia, em GWh ou TWh.</p>
+                <p><strong>A solar</strong> é a que entra na rede. O que os painéis de autoconsumo produzem e se gasta no próprio local não entra, por isso a produção solar total do país é maior.</p>
+                <p><strong>As horas</strong> são as de Portugal: o dia em que se muda para a hora de verão tem 23 horas e o dia em que se volta à de inverno tem 25. No ano em curso, os dados vão até ao último dia completo.</p>
+                <p id="metodo-dados">Os ficheiros, com licença CC BY 4.0, estão em <a href="https://dados.tiagofelicia.pt/data/agregados/eolica_solar/" target="_blank" rel="noopener">dados.tiagofelicia.pt</a>: <code>eolica_solar_AAAA.csv</code>, um por ano, com a eólica e a solar de cada hora (o do ano em curso é atualizado todos os dias).</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="cta-simulador">
+        <h2>Ver mais</h2>
+        <p>O balanço de cada dia, a previsão da véspera, a produção na Europa e o preço do mercado.</p>
+        <div class="botoes">
+            <a href="balanco-historico" class="button-link">📊 Balanço Histórico</a>
+            <a href="previsao-vento-sol" class="button-link">🌬️ Previsão do vento e do sol</a>
+            <a href="europe-generation" class="button-link">🗺️ Produção na Europa</a>
+            <a href="omie" class="button-link">📈 OMIE Histórico</a>
+        </div>
+    </div>
+
+    <div class="link-section"><p>https://www.tiagofelicia.pt/eolica-solar</p></div>
+
+    <h2 id="faq" style="width:95%; max-width:1200px; margin:30px auto 12px auto; font-size:1.15em;">❔ Perguntas Frequentes</h2>
+    <div style="width:95%; max-width:1200px; margin:0 auto 30px auto;">
+        <details class="faq-item">
+            <summary><strong>O que mostra o gráfico?</strong></summary>
+            <div class="faq-content">
+                <p>A produção eólica e a solar de Portugal Continental em cada hora do ano escolhido, em MW (a média dos quatro quartos de hora da hora), com os dados da <strong>REN</strong> e na hora de Portugal.</p>
+                <p>As duas estão empilhadas: a solar fica por cima da eólica, e o topo é a soma das duas. Dá para aproximar um período arrastando sobre o gráfico, ou escolher um mês.</p>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong>Porque é que a solar muda tanto ao longo do ano?</strong></summary>
+            <div class="faq-content">
+                <p>No verão os dias são mais longos, o sol sobe mais e há menos nuvens: os painéis produzem durante mais horas e com mais potência. No inverno os dias são curtos e mais nublados.</p>
+                <p>A potência instalada também cresce de ano para ano, por isso os anos mais recentes têm muito mais solar.</p>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong>E a eólica?</strong></summary>
+            <div class="faq-content">
+                <p>Depende do vento, que chega com as frentes e as depressões e muda de dia para dia, sem a repetição diária da solar.</p>
+                <p>Em Portugal há mais vento de novembro a março: de 2015 a 2025, as eólicas produziram em média cerca de 1 800 MW nesses meses e cerca de 1 050 MW de junho a setembro.</p>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong>A solar inclui os painéis de autoconsumo?</strong></summary>
+            <div class="faq-content">
+                <p>Não. É a produção que entra na rede e que a REN mede. O que os painéis produzem e se gasta no próprio local (em casa ou na empresa) não entra nestes valores, por isso a produção solar total do país é maior.</p>
+                <p>Para ver quanto os seus painéis poupam, use o <a href="autoconsumo-tiagofelicia">simulador de autoconsumo</a>.</p>
+            </div>
+        </details>
+        <details class="faq-item">
+            <summary><strong>De onde vêm os dados e como os posso descarregar?</strong></summary>
+            <div class="faq-content">
+                <p>Da <strong>REN</strong>, a produção de cada fonte de quarto em quarto de hora, desde 2010. Os ficheiros hora a hora, um por ano, estão em <a href="https://dados.tiagofelicia.pt/data/agregados/eolica_solar/" target="_blank" rel="noopener">dados.tiagofelicia.pt</a>, com licença CC BY 4.0, e o do ano em curso é atualizado todos os dias.</p>
+            </div>
+        </details>
+    </div>
+</main>
+
+<div id="footer-placeholder"></div>
+<button type="button" id="btn-voltar-topo" title="Voltar ao topo" aria-label="Voltar ao topo">↑</button>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    try {
+        Highcharts.setOptions({
+            lang: {
+                decimalPoint: ',', thousandsSep: ' ',
+                months: ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
+                shortMonths: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
+                weekdays: ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'],
+                shortWeekdays: ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'],
+                resetZoom: 'Repor', resetZoomTitle: 'Voltar ao período escolhido',
+                contextButtonTitle: 'Menu do gráfico', viewFullscreen: 'Ver em ecrã inteiro', exitFullscreen: 'Sair do ecrã inteiro',
+                printChart: 'Imprimir', downloadPNG: 'Descarregar PNG', downloadJPEG: 'Descarregar JPEG', downloadPDF: 'Descarregar PDF',
+                downloadSVG: 'Descarregar SVG', downloadCSV: 'Descarregar CSV', downloadXLS: 'Descarregar XLS', viewData: 'Ver a tabela de dados',
+                hideData: 'Esconder a tabela de dados'
+            },
+            time: { timezone: 'Europe/Lisbon' }
+        });
+    } catch (_) {}
+
+    // ==================================================================
+    // CONFIGURAÇÃO
+    // ==================================================================
+    const PASTA = 'agregados/eolica_solar/';
+    const ANO_INI = 2010;
+    const MESES_LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    // Cores [tema claro, tema escuro]: as da eólica e da solar da Previsão do vento e do sol e do Balanço Diário
+    const COR = { eolica: ['#4E8A2E', '#86C564'], solar: ['#B8860B', '#FFC000'] };
+
+    // ==================================================================
+    // FORMATAÇÃO E HORAS
+    // ==================================================================
+    const vazio = v => v === null || v === undefined || !isFinite(v);
+    const fmt = (v, c = 0) => vazio(v) ? '—' : Number(v).toLocaleString('pt-PT', { minimumFractionDigits: c, maximumFractionDigits: c }).replace('-', '−');
+    const fmtEnergia = mwh => mwh >= 1e6 ? fmt(mwh / 1e6, 2) + ' TWh' : fmt(mwh / 1e3, 0) + ' GWh';
+    function _hcDark() {
+        const dk = document.documentElement.getAttribute('data-theme') === 'dark';
+        return { dk, k: dk ? 1 : 0, bg: dk ? '#1e293b' : '#fff', txt: dk ? '#e2e8f0' : '#333', grelha: dk ? '#334155' : '#e6e6e6', suave: dk ? '#94a3b8' : '#5c636a' };
+    }
+    // A hora de Portugal: a de UTC no inverno e mais uma de verão (do último domingo de março ao último de outubro,
+    // à 1h UTC)
+    function ultimoDomingo(ano, mes) { const d = new Date(Date.UTC(ano, mes + 1, 0)); return Date.UTC(ano, mes, d.getUTCDate() - d.getUTCDay(), 1); }
+    function local(ms) {
+        const a = new Date(ms).getUTCFullYear();
+        const verao = ms >= ultimoDomingo(a, 2) && ms < ultimoDomingo(a, 9);
+        const d = new Date(ms + (verao ? 3600e3 : 0));
+        return { ano: d.getUTCFullYear(), mes: d.getUTCMonth(), dia: d.getUTCDate(), hora: d.getUTCHours() };
+    }
+    const fmtQuando = ms => { const l = local(ms); return `${String(l.dia).padStart(2, '0')}/${String(l.mes + 1).padStart(2, '0')}, às ${l.hora} h`; };
+
+    // ==================================================================
+    // DADOS
+    // ==================================================================
+    const CACHE = {};
+    let DADOS = null;        // { ano, linhas: [{ ms, e, s }] }
+    const E = { ano: null, mes: 'ano' };
+    const anoAtual = () => local(Date.now()).ano;
+
+    function lerCSV(texto) {
+        if (texto.charCodeAt(0) === 0xFEFF) texto = texto.slice(1);
+        const linhas = texto.trim().split(/\r?\n/);
+        const cab = linhas.shift().split(',');
+        const iE = cab.indexOf('eolica'), iS = cab.indexOf('solar'), iT = cab.indexOf('data_utc');
+        return linhas.map(l => {
+            const v = l.split(',');
+            const [d, h] = v[iT].split(' ');
+            const [a, m, dd] = d.split('-').map(Number), [hh, mm] = h.split(':').map(Number);
+            return { ms: Date.UTC(a, m - 1, dd, hh, mm), e: v[iE] === '' ? null : +v[iE], s: v[iS] === '' ? null : +v[iS] };
+        });
+    }
+    async function obterAno(ano) {
+        if (CACHE[ano]) return CACHE[ano];
+        const r = await fetchDados(`${PASTA}eolica_solar_${ano}.csv`);
+        if (!r.ok) throw new Error(`eolica_solar_${ano}.csv: HTTP ${r.status}`);
+        CACHE[ano] = lerCSV(await r.text());
+        return CACHE[ano];
+    }
+
+    // ==================================================================
+    // CONTAS
+    // ==================================================================
+    function contas(linhas) {
+        const t = { e: 0, s: 0, n: 0, solarMais: 0, maxE: null, maxS: null, maxT: null };
+        const meses = Array.from({ length: 12 }, () => ({ e: 0, s: 0, n: 0, solarMais: 0, maxE: null, maxS: null }));
+        for (const x of linhas) {
+            if (vazio(x.e) || vazio(x.s)) continue;
+            const m = meses[local(x.ms).mes], soma = x.e + x.s;
+            for (const o of [t, m]) {
+                o.e += x.e; o.s += x.s; o.n++;
+                if (x.s > x.e) o.solarMais++;
+                if (!o.maxE || x.e > o.maxE.v) o.maxE = { v: x.e, ms: x.ms };
+                if (!o.maxS || x.s > o.maxS.v) o.maxS = { v: x.s, ms: x.ms };
+            }
+            if (!t.maxT || soma > t.maxT.v) t.maxT = { v: soma, ms: x.ms };
+        }
+        return { t, meses };
+    }
+
+    // ==================================================================
+    // FRASE, CARTÕES, GRÁFICO E TABELA
+    // ==================================================================
+    function nomeAno() {
+        const ult = DADOS.linhas[DADOS.linhas.length - 1];
+        const l = local(ult.ms);
+        const completo = l.mes === 11 && l.dia === 31 && l.hora === 23;
+        return completo ? String(DADOS.ano) : `${DADOS.ano} (até ${String(l.dia).padStart(2, '0')}/${String(l.mes + 1).padStart(2, '0')})`;
+    }
+    function renderResumo(C) {
+        const t = C.t, el = document.getElementById('resumo-frase');
+        if (!t.n) { el.textContent = 'Sem dados neste ano.'; document.getElementById('cartoes').innerHTML = ''; return; }
+        const pc = 100 * t.solarMais / t.n;
+        const mesTop = C.meses.map((m, i) => ({ i, p: m.n ? m.solarMais / m.n : -1 })).reduce((a, b) => b.p > a.p ? b : a);
+        let f = `Em ${nomeAno()}, as eólicas produziram <strong>${fmtEnergia(t.e)}</strong> e as centrais solares <strong>${fmtEnergia(t.s)}</strong>. `;
+        f += pc >= 0.5
+            ? `A solar produziu mais do que a eólica em <strong>${fmt(pc, 0)}%</strong> das horas, sobretudo em ${MESES_LONGOS[mesTop.i]} (${fmt(100 * mesTop.p, 0)}% das horas desse mês). `
+            : 'A solar quase nunca produziu mais do que a eólica. ';
+        f += `A soma das duas chegou a <strong>${fmt(t.maxT.v)} MW</strong>, a ${fmtQuando(t.maxT.ms)}.`;
+        el.innerHTML = f;
+        const cartao = (rot, val, sub) => `<div class="cartao-fonte"><span class="rot">${rot}</span><span class="val">${val}</span><span class="sub">${sub}</span></div>`;
+        document.getElementById('cartoes').innerHTML =
+            cartao('🌬️ Eólica', fmtEnergia(t.e), `Média de ${fmt(t.e / t.n)} MW; máximo de ${fmt(t.maxE.v)} MW a ${fmtQuando(t.maxE.ms)}.`)
+            + cartao('☀️ Solar', fmtEnergia(t.s), `Média de ${fmt(t.s / t.n)} MW; máximo de ${fmt(t.maxS.v)} MW a ${fmtQuando(t.maxS.ms)}.`)
+            + cartao('☀️ mais do que 🌬️', `${fmt(pc, 0)}<small>% das horas</small>`, `${fmt(t.solarMais)} das ${fmt(t.n)} horas, com a solar a produzir mais do que a eólica.`);
+    }
+    function extremos() {
+        if (E.mes === 'ano') return [null, null];
+        const m = +E.mes;
+        // Do início do mês ao início do seguinte, na hora de Portugal (0h locais = 0h UTC no inverno, 23h UTC da véspera no verão)
+        const ini = Date.UTC(DADOS.ano, m, 1), fim = Date.UTC(DADOS.ano, m + 1, 1);
+        const corr = ms => { const l = local(ms); return l.hora === 1 ? ms - 3600e3 : ms; };
+        return [corr(ini), corr(fim) - 1];
+    }
+    function renderGrafico() {
+        const g = Highcharts.charts.filter(Boolean).find(ch => ch.renderTo && ch.renderTo.id === 'grafico');
+        if (g) g.destroy();
+        const c = _hcDark(), k = c.k, [min, max] = extremos();
+        document.getElementById('titulo-horas').textContent = E.mes === 'ano' ? `Cada hora de ${nomeAno()}` : `Cada hora de ${MESES_LONGOS[+E.mes]} de ${DADOS.ano}`;
+        Highcharts.chart('grafico', {
+            chart: { type: 'area', backgroundColor: c.bg, style: { fontFamily: 'inherit' }, zooming: { type: 'x' }, animation: false },
+            title: { text: null },
+            credits: { enabled: true, text: 'REN · tiagofelicia.pt', href: 'https://www.tiagofelicia.pt/eolica-solar', style: { color: c.suave } },
+            exporting: { enabled: true, filename: `eolica-solar-${DADOS.ano}${E.mes === 'ano' ? '' : '-' + String(+E.mes + 1).padStart(2, '0')}`,
+                         buttons: { contextButton: { menuItems: ['viewFullscreen', 'printChart', 'separator', 'downloadPNG', 'downloadJPEG', 'downloadSVG', 'separator', 'downloadCSV', 'downloadXLS'] } } },
+            legend: { itemStyle: { color: c.txt, fontWeight: 'normal' }, itemHoverStyle: { color: c.dk ? '#fff' : '#000' } },
+            xAxis: { type: 'datetime', min, max, labels: { style: { color: c.txt, fontSize: '11px' } }, lineColor: c.grelha, tickColor: c.grelha, crosshair: { color: c.grelha },
+                     dateTimeLabelFormats: { hour: '%Hh', day: '%e %b', week: '%e %b', month: '%b', year: '%Y' } },
+            yAxis: { title: { text: 'MW', style: { color: c.txt } }, min: 0, gridLineColor: c.grelha, labels: { format: '{value:,.0f}', style: { color: c.txt } } },
+            plotOptions: { area: { stacking: 'normal', lineWidth: 0, fillOpacity: 1, marker: { enabled: false }, states: { hover: { lineWidthPlus: 0 } } },
+                           series: { turboThreshold: 0, animation: false } },
+            tooltip: { shared: true, useHTML: true, backgroundColor: c.dk ? '#0f172a' : '#fff', style: { color: c.txt }, formatter: function () {
+                const x = this.points ? this.points[0].x : this.x, l = local(x);
+                const dias = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], dsem = dias[new Date(Date.UTC(l.ano, l.mes, l.dia)).getUTCDay()];
+                const v = {}; (this.points || []).forEach(p => { v[p.series.options.id] = p.y; });
+                return `<b>${dsem}, ${String(l.dia).padStart(2, '0')}/${String(l.mes + 1).padStart(2, '0')}/${l.ano}, ${l.hora}h–${l.hora + 1}h</b><br>`
+                    + `<span style="color:${COR.solar[k]}">●</span> Solar: <b>${fmt(v.solar)} MW</b><br>`
+                    + `<span style="color:${COR.eolica[k]}">●</span> Eólica: <b>${fmt(v.eolica)} MW</b><br>`
+                    + `Soma: <b>${fmt((v.solar || 0) + (v.eolica || 0))} MW</b>`;
+            } },
+            series: [
+                { id: 'solar', name: 'Solar', color: COR.solar[k], legendIndex: 1, data: DADOS.linhas.map(x => [x.ms, x.s]) },
+                { id: 'eolica', name: 'Eólica', color: COR.eolica[k], legendIndex: 0, data: DADOS.linhas.map(x => [x.ms, x.e]) }
+            ]
+        });
+    }
+    function renderTabela(C) {
+        const linhas = C.meses.map((m, i) => !m.n ? '' : `<tr><th scope="row">${MESES_LONGOS[i].charAt(0).toUpperCase() + MESES_LONGOS[i].slice(1)}</th>`
+            + `<td>${fmt(m.e / 1e3)}</td><td>${fmt(m.s / 1e3)}</td><td>${fmt(100 * m.solarMais / m.n)}%</td>`
+            + `<td class="col-opcional">${fmt(m.maxE.v)}</td><td class="col-opcional">${fmt(m.maxS.v)}</td></tr>`).join('');
+        const t = C.t;
+        document.getElementById('titulo-meses').textContent = `Mês a mês em ${nomeAno()}`;
+        document.getElementById('tabela').innerHTML = `<table class="tabela-es"><caption>Eólica e solar, mês a mês: ${nomeAno()}</caption>`
+            + '<thead><tr><th scope="col" style="text-align:left">Mês</th><th scope="col">Eólica<br><small>GWh</small></th><th scope="col">Solar<br><small>GWh</small></th>'
+            + '<th scope="col">Horas com mais solar<br><small>do que eólica</small></th><th scope="col" class="col-opcional">Máximo eólica<br><small>MW</small></th>'
+            + '<th scope="col" class="col-opcional">Máximo solar<br><small>MW</small></th></tr></thead>'
+            + `<tbody>${linhas}</tbody>`
+            + (t.n ? `<tbody><tr class="total"><th scope="row">Ano</th><td>${fmt(t.e / 1e3)}</td><td>${fmt(t.s / 1e3)}</td><td>${fmt(100 * t.solarMais / t.n)}%</td>`
+                + `<td class="col-opcional">${fmt(t.maxE.v)}</td><td class="col-opcional">${fmt(t.maxS.v)}</td></tr></tbody>` : '')
+            + '<tfoot><tr><td colspan="6">A energia é a soma das horas (MW × 1 h). O máximo é o da média de uma hora. A solar é a que entra na rede, sem o autoconsumo.</td></tr></tfoot></table>';
+    }
+    function renderTudo() {
+        const C = contas(DADOS.linhas);
+        renderResumo(C); renderGrafico(); renderTabela(C);
+        document.getElementById('titulo-grafico').textContent = `Eólica e solar em ${nomeAno()}`;
+    }
+
+    // ==================================================================
+    // CONTROLOS E URL
+    // ==================================================================
+    function preencherAnos(ultimo) {
+        const sel = document.getElementById('sel-ano');
+        sel.innerHTML = '';
+        for (let a = ultimo; a >= ANO_INI; a--) sel.insertAdjacentHTML('beforeend', `<option value="${a}">${a}</option>`);
+        const mes = document.getElementById('sel-mes');
+        mes.innerHTML = '<option value="ano">Ano inteiro</option>' + MESES_LONGOS.map((m, i) => `<option value="${i}">${m.charAt(0).toUpperCase() + m.slice(1)}</option>`).join('');
+    }
+    function guardarURL() {
+        const u = new URL(window.location.href);
+        u.searchParams.delete('ano'); u.searchParams.delete('mes');
+        if (E.ano !== E.anoOmissao) u.searchParams.set('ano', E.ano);
+        if (E.mes !== 'ano') u.searchParams.set('mes', +E.mes + 1);
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+    }
+    function atualizarControlos() {
+        document.getElementById('sel-ano').value = E.ano;
+        document.getElementById('sel-mes').value = E.mes;
+        document.getElementById('ano-ant').disabled = E.ano <= ANO_INI;
+        document.getElementById('ano-seg').disabled = E.ano >= E.ultimo;
+    }
+    async function mudarAno(ano) {
+        if (ano < ANO_INI || ano > E.ultimo || ano === E.ano) return;
+        E.ano = ano; atualizarControlos();
+        try {
+            DADOS = { ano, linhas: await obterAno(ano) };
+            // Num mês que ainda não tem dados (o ano em curso), volta ao ano inteiro
+            if (E.mes !== 'ano' && !DADOS.linhas.some(x => local(x.ms).mes === +E.mes)) E.mes = 'ano';
+            atualizarControlos(); guardarURL(); renderTudo();
+        } catch (err) { falhou(err); }
+    }
+
+    async function carregar() {
+        // O último ano com dados: o atual, ou o anterior nos primeiros dias de janeiro
+        E.ultimo = anoAtual();
+        let linhas;
+        try { linhas = await obterAno(E.ultimo); } catch (_) { E.ultimo--; linhas = await obterAno(E.ultimo); }
+        // Por omissão, o último ano completo (o anterior ao último com dados, se este ainda não acabou)
+        const fimUlt = local(linhas[linhas.length - 1].ms);
+        E.anoOmissao = (fimUlt.mes === 11 && fimUlt.dia === 31 && fimUlt.hora === 23) ? E.ultimo : Math.max(ANO_INI, E.ultimo - 1);
+        preencherAnos(E.ultimo);
+        const q = new URLSearchParams(window.location.search);
+        const anoQ = parseInt(q.get('ano'), 10), mesQ = parseInt(q.get('mes'), 10);
+        E.ano = (anoQ >= ANO_INI && anoQ <= E.ultimo) ? anoQ : E.anoOmissao;
+        E.mes = (mesQ >= 1 && mesQ <= 12) ? String(mesQ - 1) : 'ano';
+        DADOS = { ano: E.ano, linhas: E.ano === E.ultimo ? linhas : await obterAno(E.ano) };
+        if (E.mes !== 'ano' && !DADOS.linhas.some(x => local(x.ms).mes === +E.mes)) E.mes = 'ano';
+        const ult = local(linhas[linhas.length - 1].ms);
+        document.getElementById('badge').innerHTML = `${E.ultimo - ANO_INI + 1} anos, de <strong>01/01/${ANO_INI}</strong> a <strong>${String(ult.dia).padStart(2, '0')}/${String(ult.mes + 1).padStart(2, '0')}/${ult.ano}</strong>`;
+        atualizarControlos();
+        document.getElementById('estado').hidden = true;
+        document.getElementById('conteudo').hidden = false;
+        renderTudo();
+    }
+    function falhou(err) {
+        console.error('Eólica e solar:', err);
+        const el = document.getElementById('estado');
+        el.hidden = false; el.className = 'estado-erro'; el.textContent = 'Não foi possível carregar os dados. Tente novamente dentro de alguns minutos.';
+    }
+
+    document.getElementById('sel-ano').addEventListener('change', e => mudarAno(+e.target.value));
+    document.getElementById('ano-ant').addEventListener('click', () => mudarAno(E.ano - 1));
+    document.getElementById('ano-seg').addEventListener('click', () => mudarAno(E.ano + 1));
+    document.getElementById('sel-mes').addEventListener('change', e => {
+        if (!DADOS) return;
+        E.mes = e.target.value; guardarURL(); renderGrafico();
+    });
+    document.addEventListener('themeChanged', () => { if (DADOS) renderTudo(); });
+
+    const btnTopo = document.getElementById('btn-voltar-topo');
+    window.addEventListener('scroll', () => btnTopo.classList.toggle('visible', window.scrollY > 600), { passive: true });
+    btnTopo.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    window.addEventListener('beforeprint', () => document.querySelectorAll('details.faq-item').forEach(d => {
+        if (!d.hasAttribute('open')) { d.setAttribute('open', ''); d.dataset.openedForPrint = '1'; }
+    }));
+    window.addEventListener('afterprint', () => document.querySelectorAll('details.faq-item[data-opened-for-print]').forEach(d => {
+        d.removeAttribute('open'); delete d.dataset.openedForPrint;
+    }));
+
+    carregar().catch(falhou);
+});
+</script>
+
+<script src="script.js"></script>
+<script src="cookie-consent.js"></script>
+<script src="/barra-periodo.js" defer></script>
+</body>
+</html>

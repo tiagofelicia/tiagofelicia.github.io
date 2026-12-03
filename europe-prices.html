@@ -144,6 +144,7 @@
             "Vistas diária, semanal, mensal e personalizada",
             "Tabela ordenável com média, mínimo, máximo e amplitude",
             "Diferença vs Portugal (ΔPT) e variação vs dia anterior",
+            "Mapa da diferença de cada zona face à zona de referência",
             "Gráfico de evolução com comparação entre zonas",
             "Perfil diário de preços (15 min, 30 min ou horário)",
             "Heatmap horário (hora × dia do mês) por zona",
@@ -794,6 +795,12 @@
             <button type="button" class="fuso-btn metric-btn" data-metric="capW" data-i18n="metricCapW" data-i18n-title="metricCapWTitle" title="Preço capturado eólico de cada zona, em % da média da zona (dados desde 2026)">💨 Captura eólica</button>
         </div>
 
+        <div class="fuso-toggle delta-toggle" id="delta-toggle" role="group" aria-label="Valor mostrado no mapa" data-i18n-aria="ariaDelta">
+            <span class="fuso-label" data-i18n="deltaLabel">Mostrar:</span>
+            <button type="button" class="fuso-btn delta-btn active" data-delta="0" aria-pressed="true" data-i18n-title="deltaPrecoTitle" title="O preço de cada zona">€/MWh</button>
+            <button type="button" class="fuso-btn delta-btn" data-delta="1" aria-pressed="false" id="delta-btn-ref" title="A diferença de cada zona face à «A minha zona»">Δ face a PT</button>
+        </div>
+
         <div class="fuso-toggle slot-toggle" id="slot-picker" role="group" aria-label="Intervalo de 15 minutos" data-i18n-aria="ariaSlot" style="display:none;">
             <span class="fuso-label" data-i18n="slotLabel">Intervalo:</span>
             <button type="button" class="fuso-btn slot-step" id="slot-prev" title="Intervalo anterior" aria-label="Intervalo anterior" data-i18n-title="slotPrevTitle" data-i18n-aria="slotPrevTitle">&#10094;</button>
@@ -1156,6 +1163,7 @@
                     <li><strong>Toque no mapa (mobile):</strong> tap único mostra o info-control (com o perfil diário de preços); segundo tap na mesma zona seleciona-a em todas as visualizações. Toque no fundo do mapa fecha o info-control.</li>
                     <li><strong>Validação do intervalo personalizado:</strong> o período aplica-se sozinho ao mudar uma data (ou ao carregar em Enter); datas inválidas (início > fim, fora do intervalo de dados, &gt;366 dias) ficam com borda vermelha e mensagem inline e não mudam o período.</li>
                     <li><strong>Δ vs a zona de referência:</strong> coluna opcional na tabela (€/MWh e %) com a diferença de cada zona face à zona escolhida em "🌍 A minha zona". Útil para avaliar o custo de importar/exportar.</li>
+                    <li><strong>Mapa Δ face à minha zona:</strong> com o botão «Δ face a …», junto à Métrica, o mapa pinta cada zona pela diferença face à zona de referência (azul mais barata, vermelho mais cara, cinzento-claro quase igual), na média, no mínimo, no máximo ou num intervalo de 15 minutos; a zona de referência fica com contorno. Nos 15 minutos, em hora local cada zona usa o seu relógio; em hora de mercado (CET), compara-se o mesmo instante. Partilhável com <code>?delta=1</code>.</li>
                     <li><strong>Variação vs ontem:</strong> opcional na tabela em modo Diário, mostra como cada zona evoluiu face ao dia anterior.</li>
                     <li><strong>Indicador de dados parciais:</strong> zonas cujos últimos slots não foram ainda publicados (ex: PT antes do leilão CET de amanhã) ficam com asterisco no mapa e badge "parcial" na tabela/tooltip. Média/mín/máx usam só os slots conhecidos.</li>
                     <li><strong>Resumo dinâmico:</strong> texto contextual com a data (Hoje/Ontem/Amanhã/data), com a zona mais barata e mais cara em destaque, e a variação da zona de referência face à média europeia. A média europeia é pesada pelo consumo de eletricidade de cada país (o real; a previsão no dia seguinte; antes de 2026, o peso médio de cada país), e as zonas de um mesmo país contam pela média delas — assim a Noruega, com 5 zonas, não pesa mais do que a Alemanha. AL, MK e XK não têm dados de consumo e ficam de fora da média. As zonas virtuais de interligação (Itália SACOAC/SACODC e NO2NSL, sem consumidores) ficam de fora destas comparações, mas continuam na tabela. O mesmo para a IT-Calabria antes de 2021: até à reforma das zonas italianas, comportava-se como um polo virtual.</li>
@@ -1171,6 +1179,7 @@
                     <li><strong>Map tap (mobile):</strong> a single tap shows the info-control (with the daily price profile); a second tap on the same zone selects it across all visualizations. Tapping the map background closes the info-control.</li>
                     <li><strong>Custom range validation:</strong> the period is applied as soon as a date changes (or on Enter); invalid dates (start > end, outside the data range, &gt;366 days) get a red border and an inline message and leave the period unchanged.</li>
                     <li><strong>Δ vs the reference zone:</strong> optional table column (€/MWh and %) with each zone's difference against the zone chosen in "🌍 My zone". Useful to assess the cost of importing/exporting.</li>
+                    <li><strong>Δ map vs my zone:</strong> with the “Δ vs …” button, next to Metric, the map colours each zone by its difference vs the reference zone (blue cheaper, red more expensive, light grey about the same), for the average, the minimum, the maximum or a 15-minute interval; the reference zone gets an outline. For 15 minutes, in local time each zone uses its own clock; in market time (CET), the same instant is compared. Shareable with <code>?delta=1</code>.</li>
                     <li><strong>Change vs yesterday:</strong> optional in the table in Daily mode, shows how each zone moved compared with the previous day.</li>
                     <li><strong>Partial-data indicator:</strong> zones whose last slots have not been published yet (e.g. PT before tomorrow's CET auction) get an asterisk on the map and a "partial" badge in the table/tooltip. Average/min/max use only the known slots.</li>
                     <li><strong>Dynamic summary:</strong> contextual text with the date (Today/Yesterday/Tomorrow/date), highlighting the cheapest and most expensive zone, and the reference zone's variation against the European average. The European average is weighted by each country's electricity consumption (actual; the forecast for the next day; before 2026, each country's average weight), and the zones of one country count as their average — so Norway, with 5 zones, does not weigh more than Germany. AL, MK and XK have no consumption data and are left out of the average. Virtual interconnector zones (Italy SACOAC/SACODC and NO2NSL, with no consumers) are left out of these comparisons but remain in the table. The same goes for IT-Calabria before 2021: until the Italian bidding-zone reform, it behaved like a virtual pole.</li>
@@ -1367,6 +1376,10 @@ document.addEventListener('DOMContentLoaded', function() {
             infoNegPre: 'Horas com preço ≤ 0', infoSpreadPre: 'Spread de ', infoSpreadPeriodo: ' (média dos dias)',
             metricCapS: '☀️ Captura solar', metricCapSTitle: 'Preço capturado solar de cada zona, em % da média da zona (dados desde 2026)',
             metricCapW: '💨 Captura eólica', metricCapWTitle: 'Preço capturado eólico de cada zona, em % da média da zona (dados desde 2026)',
+            deltaLabel: 'Mostrar:', deltaPrecoTitle: 'O preço de cada zona', deltaRefPre: 'Δ face a ',
+            deltaRefTitle: 'A diferença de cada zona face à «A minha zona» (€/MWh): azul mais barata, vermelho mais cara',
+            ariaDelta: 'Valor mostrado no mapa', legDeltaPre: 'Δ face a ', infoDeltaPre: 'Δ face a ', mapTitleDeltaPre: 'Δ face a ',
+            legDeltaSlotLocal: 'Hora local: cada zona no seu relógio', legDeltaSlotMercado: 'Hora de mercado (CET): o mesmo instante',
             mapTitleAggCapS: 'Preço capturado solar em % da média - ', mapTitleAggCapW: 'Preço capturado eólico em % da média - ',
             legCapS: 'Captura solar, % da média', legCapW: 'Captura eólica, % da média',
             legCapSemDados: 'Sem dados neste dia ou período: a produção da ENTSO-E chega com uns dias de atraso e só existe desde 2026.',
@@ -1560,6 +1573,10 @@ document.addEventListener('DOMContentLoaded', function() {
             infoNegPre: 'Hours with price ≤ 0', infoSpreadPre: 'Spread for ', infoSpreadPeriodo: ' (average of the days)',
             metricCapS: '☀️ Solar capture', metricCapSTitle: "Each zone's solar capture price, as % of the zone's average (data since 2026)",
             metricCapW: '💨 Wind capture', metricCapWTitle: "Each zone's wind capture price, as % of the zone's average (data since 2026)",
+            deltaLabel: 'Show:', deltaPrecoTitle: "Each zone's price", deltaRefPre: 'Δ vs ',
+            deltaRefTitle: "Each zone's difference vs “My zone” (€/MWh): blue cheaper, red more expensive",
+            ariaDelta: 'Value shown on the map', legDeltaPre: 'Δ vs ', infoDeltaPre: 'Δ vs ', mapTitleDeltaPre: 'Δ vs ',
+            legDeltaSlotLocal: 'Local time: each zone on its own clock', legDeltaSlotMercado: 'Market time (CET): the same instant',
             mapTitleAggCapS: 'Solar capture price as % of the average - ', mapTitleAggCapW: 'Wind capture price as % of the average - ',
             legCapS: 'Solar capture, % of average', legCapW: 'Wind capture, % of average',
             legCapSemDados: 'No data for this day or period: ENTSO-E generation arrives a few days late and only exists since 2026.',
@@ -2132,7 +2149,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return (v == null || isNaN(v)) ? null : v;
     }
 
-    function getZonePrice(zone) {
+    function valorZona(zone) {
         var dataZone = ZONE_DATA_MAP[zone] || zone;
         var val = currentData[dataZone];
         if (val === null || val === undefined) return null;
@@ -2145,6 +2162,14 @@ document.addEventListener('DOMContentLoaded', function() {
         if (mapMetric === 'spread') return spreadDe(val, spreadHoras);
         if (ehMetricaCaptura()) return capturaPctZona(dataZone, val);
         return val.avg;
+    }
+    // O que o mapa mostra de cada zona: o valor da métrica ou, com o Δ, a diferença face à zona de referência. Nos
+    // 15 min, cada zona é lida no relógio da vista (o seu, em hora local; o CET, em hora de mercado).
+    function getZonePrice(zone) {
+        var v = valorZona(zone);
+        if (!deltaAtivo() || v === null || v === undefined) return v;
+        var r = valorZona(refZone);
+        return (r === null || r === undefined) ? null : v - r;
     }
     // Métricas ☀️/💨: preço capturado solar ou eólico em % da média da zona no dia ou período. Null sem
     // média positiva (a % não quer dizer nada) ou enquanto os meses da captura não chegam (capturaPronta
@@ -2545,6 +2570,17 @@ document.addEventListener('DOMContentLoaded', function() {
     var mapMetric = 'avg';
     if (_urlMetric && METRICS_VALIDAS.indexOf(_urlMetric) !== -1) mapMetric = _urlMetric;
     else if (prefs && METRICS_VALIDAS.indexOf(prefs.mapMetric) !== -1) mapMetric = prefs.mapMetric;
+
+    // Δ no mapa: a diferença de cada zona face à zona de referência (🌍 A minha zona), só na média, no mínimo, no
+    // máximo e nos 15 min. Persistido (mapDelta) e partilhável via ?delta=1.
+    var METRICS_DELTA = ['avg', 'min', 'max', 'slot'];
+    var mapDelta = !!(prefs && prefs.mapDelta === true);
+    try {
+        var _qDelta = new URLSearchParams(window.location.search).get('delta');
+        if (_qDelta === '1') mapDelta = true;
+        else if (_qDelta === '0') mapDelta = false;
+    } catch (e) {}
+    function deltaAtivo() { return mapDelta && METRICS_DELTA.indexOf(mapMetric) !== -1; }
 
     // Índice (0-95) do intervalo de 15 min mostrado quando mapMetric === 'slot'.
     // Sem preferência guardada, arranca no intervalo a decorrer agora.
@@ -3068,12 +3104,16 @@ document.addEventListener('DOMContentLoaded', function() {
     // verde acima de 100%
     var ESCALA_CAP = [[50, '#7f1d1d'], [60, '#b91c1c'], [70, '#ea580c'], [80, '#f59e0b'], [90, '#fde047'],
                       [100, '#bef264'], [110, '#4ade80'], [Infinity, '#15803d']];
+    // Δ face à minha zona (€/MWh): azul mais barato, vermelho mais caro, cinzento-claro quase igual (±5)
+    var ESCALA_DELTA = [[-60, '#08519c'], [-30, '#3182bd'], [-15, '#6baed6'], [-5, '#c6dbef'], [5, '#f0f0f0'],
+                        [15, '#fcbba1'], [30, '#fb6a4a'], [60, '#de2d26'], [Infinity, '#a50f15']];
     function corEscala(escala, v) {
         for (var i = 0; i < escala.length; i++) if (v <= escala[i][0]) return escala[i][1];
         return escala[escala.length - 1][1];
     }
     function corMapa(v, zone) {
         if (v === null || v === undefined) return getColor(null);
+        if (deltaAtivo()) return corEscala(ESCALA_DELTA, v);
         if (mapMetric === 'neg') {
             var st = getZoneStats(zone);
             return corEscala(ESCALA_NEG, v / ((st && st._ndays) ? st._ndays : 1));
@@ -3083,6 +3123,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return getColor(v);
     }
     function rotuloMapa(v) {
+        if (deltaAtivo()) return (v > 0 ? '+' : '') + fmtN(v, 2);
         if (ehMetricaCaptura()) return fmtN(v, 0) + '%';
         return (mapMetric === 'neg') ? fmtHoras(v) : fmtN(v, 2);
     }
@@ -3092,11 +3133,13 @@ document.addEventListener('DOMContentLoaded', function() {
         var zone = feature.properties.ecZone;
         var price = getZonePrice(zone);
         var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        // Com o Δ, a zona de referência leva um contorno forte
+        var ehRef = deltaAtivo() && zonaCanonica(zone) === refZone;
         return {
             fillColor: corMapa(price, zone),
-            weight: 1.2,
+            weight: ehRef ? 3 : 1.2,
             opacity: 1,
-            color: isDark ? '#475569' : '#888',
+            color: ehRef ? (isDark ? '#f8fafc' : '#111') : (isDark ? '#475569' : '#888'),
             fillOpacity: 0.85
         };
     }
@@ -3248,7 +3291,16 @@ document.addEventListener('DOMContentLoaded', function() {
                     var pi = partialInfo(stats);
                     if (pi) partialBadge = ' <span class="partial-badge" title="' + T('partialDataPre') + pi.known + '/' + pi.total + T('slotsPub') + '">' + T('partialBadge') + '</span>';
                 }
-                if (mapMetric === 'neg' || mapMetric === 'spread') {
+                if (deltaAtivo()) {
+                    // Δ face à minha zona: o valor grande é a diferença; os dois preços descem para o detalhe
+                    var vD = getZonePrice(zone), vZ = valorZona(zone), vR = valorZona(refZone);
+                    var rotM = (mapMetric === 'slot') ? (isPeriodoMap ? T('slotInfoAvgPre') : T('slotInfoPre')) + slotLabelFor(mapSlot) + ' · '
+                        : (mapMetric === 'min' ? T('stMin') + ' · ' : (mapMetric === 'max' ? T('stMax') + ' · ' : ''));
+                    html += '<div class="period-label">' + rotM + T('infoDeltaPre') + refZone + '</div>';
+                    html += '<div class="price-value">' + (vD == null ? T('noData') : (vD > 0 ? '+' : '') + fmtN(vD, 2) + ' €/MWh') + partialBadge + '</div>';
+                    html += '<div class="stats-detail">' + name + ': ' + (vZ == null ? '—' : fmtN(vZ, 2)) + ' · ' + refZone + ': '
+                        + (vR == null ? '—' : fmtN(vR, 2)) + ' €/MWh</div>';
+                } else if (mapMetric === 'neg' || mapMetric === 'spread') {
                     // h ≤ 0 e spread: o valor grande é o da métrica; a média desce para o detalhe
                     var vM = getZonePrice(zone);
                     html += '<div class="period-label">' + (mapMetric === 'neg' ? T('infoNegPre')
@@ -3321,6 +3373,16 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     // A legenda muda com a métrica: escala de preços, horas ≤ 0, spread ou captura
     function preencherLegenda(div) {
+        if (deltaAtivo()) {
+            // Com o hífen, como os rótulos do mapa e a escala de preços
+            var rotD = ['≤ -60', '-60 a -30', '-30 a -15', '-15 a -5', '-5 a +5', '+5 a +15', '+15 a +30', '+30 a +60', '> +60'];
+            if (LANG === 'en') rotD = rotD.map(function(s) { return s.replace(' a ', ' to '); });
+            var hD = '<div class="legend-title">' + T('legDeltaPre') + refZone + ' (€/MWh)</div>';
+            for (var d = 0; d < ESCALA_DELTA.length; d++) hD += '<i style="background:' + ESCALA_DELTA[d][1] + '"></i>' + rotD[d] + '<br>';
+            if (mapMetric === 'slot') hD += '<div class="legend-nota">' + T(_isMarketTime() ? 'legDeltaSlotMercado' : 'legDeltaSlotLocal') + '</div>';
+            div.innerHTML = hD;
+            return;
+        }
         if (mapMetric === 'neg' || mapMetric === 'spread' || ehMetricaCaptura()) {
             var esc = (mapMetric === 'neg') ? ESCALA_NEG : (mapMetric === 'spread' ? ESCALA_SPREAD : ESCALA_CAP);
             var rot = (mapMetric === 'neg')
@@ -6086,7 +6148,7 @@ document.addEventListener('DOMContentLoaded', function() {
             : ((isUltimoDia && refZone === 'PT')
                 ? (LANG === 'en' ? ' (until 23:00 PT)' : ' (até às 23h de PT)')
                 : (LANG === 'en' ? ' (local time)' : ' (Hora local)'));
-        var prefix = metricTitlePrefix();
+        var prefix = (deltaAtivo() ? T('mapTitleDeltaPre') + refZone + ' · ' : '') + metricTitlePrefix();
         if (currentMode === 'diario') {
             return prefix + fmtDateBR(dateStr) + sufFuso;
         }
@@ -6108,6 +6170,28 @@ document.addEventListener('DOMContentLoaded', function() {
         var picker = document.getElementById('slot-picker');
         if (picker) picker.style.display = (m === 'slot') ? 'flex' : 'none';
         if (m !== 'slot') pararAnimacaoSlot();
+        atualizarDeltaToggle();
+        renderMapaMetrica();
+    }
+
+    // O botão «€/MWh | Δ face a XX»: só aparece na média, no mínimo, no máximo e nos 15 min
+    function atualizarDeltaToggle() {
+        var box = document.getElementById('delta-toggle');
+        if (!box) return;
+        box.style.display = (METRICS_DELTA.indexOf(mapMetric) !== -1) ? 'flex' : 'none';
+        var bRef = document.getElementById('delta-btn-ref');
+        if (bRef) { bRef.textContent = T('deltaRefPre') + refZone; bRef.title = T('deltaRefTitle'); }
+        var bs = box.querySelectorAll('.delta-btn');
+        for (var i = 0; i < bs.length; i++) {
+            var on = (bs[i].dataset.delta === '1') === mapDelta;
+            bs[i].classList.toggle('active', on);
+            bs[i].setAttribute('aria-pressed', String(on));
+        }
+    }
+    function applyMapDelta(on) {
+        mapDelta = !!on;
+        savePref('mapDelta', mapDelta);
+        atualizarDeltaToggle();
         renderMapaMetrica();
     }
 
@@ -6849,6 +6933,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     params.set('metric', mapMetric);
                     if (mapMetric === 'slot') params.set('slot', String(mapSlot));
                 }
+                if (deltaAtivo()) params.set('delta', '1');
                 // Colunas opcionais da tabela, horas do spread e ordenação, se não forem as de origem
                 var cols = COLUNAS_PARTILHA.filter(function(c) {
                     var el = document.getElementById(c[0]);
@@ -7023,6 +7108,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             });
 
+            // --- Δ face à minha zona (média, mínimo, máximo e 15 min) ---
+            document.querySelectorAll('.delta-btn').forEach(function(b) {
+                b.addEventListener('click', function() { applyMapDelta(this.dataset.delta === '1'); });
+            });
+            atualizarDeltaToggle();
+
             // --- Seletor do intervalo de 15 min (métrica "slot") ---
             var slotPicker = document.getElementById('slot-picker');
             var slotRange = document.getElementById('slot-range');
@@ -7184,10 +7275,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (refSel) {
                     refSel.innerHTML = optsHtml;
                     refSel.value = refZone;
+                    atualizarDeltaToggle();
                     refSel.addEventListener('change', function () {
                         if (!ZONE_NAMES[refSel.value]) return;
                         refZone = refSel.value;
                         savePref('refZone', refZone);
+                        atualizarDeltaToggle();
+                        if (deltaAtivo()) renderMapaMetrica();
                         // Aponta os gráficos à nova zona de referência (reaproveita o handler de zoneSel)
                         zoneSel.value = refZone;
                         zoneSel.dispatchEvent(new Event('change'));
