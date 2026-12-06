@@ -16,7 +16,7 @@ Todo o processamento corre **localmente no browser** — os dados de consumo do 
 | [Simulador de Gás Natural](https://www.tiagofelicia.pt/gas-natural-tiagofelicia) | Compara tarifários de gás fixos e indexados ao MIBGAS, por escalão de consumo, com todas as taxas e impostos. Lê a fatura em PDF. |
 | [Simulador Dual](https://www.tiagofelicia.pt/dual-tiagofelicia) | Compara ofertas conjuntas de eletricidade e gás natural e encontra a combinação mais barata. Lê a fatura em PDF. |
 | [Simulador de Potência](https://www.tiagofelicia.pt/simulador-potencia) | Calcula a potência contratada certa com os consumos da E-Redes ou com os aparelhos ligados ao mesmo tempo, mostra quando o contador corta e quanto se poupa a baixar. |
-| [Simulador de Autoconsumo Solar](https://www.tiagofelicia.pt/autoconsumo-tiagofelicia) | Estima a produção dos painéis solares (perfis PVGIS), o autoconsumo, o excedente e o payback, com ou sem bateria; permite comparar propostas comerciais. |
+| [Simulador de Painéis Solares e Autoconsumo](https://www.tiagofelicia.pt/autoconsumo-tiagofelicia) | Estima a produção dos painéis solares fotovoltaicos (perfis PVGIS do local escolhido), o autoconsumo, o excedente e o payback. Simula a bateria, também sem painéis e carregada da rede nas horas mais baratas, com preço fixo ou dinâmico; compara painéis, bateria e os dois juntos, e propostas comerciais. |
 | [Autoconsumo em Excel](https://www.tiagofelicia.pt/simulador-autoconsumo-excel) | Versão em folha de cálculo, para uso offline. |
 
 ## 📊 Mercado e dados
@@ -36,7 +36,7 @@ Todo o processamento corre **localmente no browser** — os dados de consumo do 
 
 ## 🔄 Dados e automação
 
-Os dados de mercado e do sistema (preços OMIE/OMIP/MIBGAS, produção e consumo, ERC, albufeiras, reservas de gás e mapas europeus) vivem num repositório dedicado — **[dados-energia](https://github.com/tiagofelicia/dados-energia)** — e são servidos publicamente em **[dados.tiagofelicia.pt](https://dados.tiagofelicia.pt)**, com licença CC BY 4.0 e CORS aberto. A atualização é automática, sobretudo por GitHub Actions, a partir das fontes oficiais (OMIE, OMIP, MIBGAS, REN, REE, ERSE, E-Redes, ENTSO-E, Energy-Charts, GIE AGSI, Eurostat, EEX, SNIRH e InfoÁgua da APA). Ver também o [`llms.txt`](llms.txt) para um índice orientado a máquinas.
+Os dados de mercado e do sistema (preços OMIE/OMIP/MIBGAS, produção e consumo, ERC, albufeiras, reservas de gás e mapas europeus) vivem num repositório dedicado — **[dados-energia](https://github.com/tiagofelicia/dados-energia)** — e são servidos publicamente em **[dados.tiagofelicia.pt](https://dados.tiagofelicia.pt)**, com CORS aberto e licença CC BY 4.0 (exceto os tarifários dos simuladores, em `data/simuladores/`, que são reservados). A atualização é automática, sobretudo por GitHub Actions, a partir das fontes oficiais (OMIE, OMIP, MIBGAS, REN, REE, ERSE, E-Redes, ENTSO-E, Energy-Charts, GIE AGSI, Eurostat, EEX, SNIRH e InfoÁgua da APA). Ver também o [`llms.txt`](llms.txt) para um índice orientado a máquinas.
 
 ## 💻 Tecnologias
 
@@ -55,6 +55,6 @@ Se estas ferramentas o ajudaram a poupar, considere [apoiar o projeto](https://w
 
 ## 📄 Licença
 
-Código deste repositório: todos os direitos reservados — ver [LICENSE.txt](LICENSE.txt). Os dados publicados em [dados.tiagofelicia.pt](https://dados.tiagofelicia.pt) provêm de fontes públicas oficiais e estão sob CC BY 4.0; ao citar, indique *"Simulador de Tarifários de Tiago Felícia"* com link para a página utilizada.
+Código deste repositório: todos os direitos reservados — ver [LICENSE.txt](LICENSE.txt). Os dados publicados em [dados.tiagofelicia.pt](https://dados.tiagofelicia.pt) provêm de fontes públicas oficiais e estão sob CC BY 4.0, exceto os tarifários dos simuladores (`data/simuladores/`), que são reservados — ver a [licença do dados-energia](https://github.com/tiagofelicia/dados-energia#licença-e-atribuição), com a forma de citar os dados. Ao citar este site, indique *"Simulador de Tarifários de Tiago Felícia"* com link para a página utilizada.
 
 *© 2022–2026 Tiago Felícia.*
