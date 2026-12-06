@@ -666,7 +666,7 @@
             full: 'Comunidade de Energia Renovável',
             cat: 'solar',
             short: 'Vários consumidores partilham uma instalação de produção renovável (tipicamente fotovoltaica) e a energia produzida.',
-            long: '<p>As <strong>Comunidades de Energia Renovável</strong> permitem que vários consumidores partilhem uma instalação de produção (tipicamente FV) e a energia produzida. Regulamentadas pelo Decreto-Lei n.º 162/2019.</p>',
+            long: '<p>As <strong>Comunidades de Energia Renovável</strong> permitem que vários consumidores partilhem uma instalação de produção (tipicamente FV) e a energia produzida. Regulamentadas pelo Decreto-Lei n.º 15/2022.</p>',
             related: ['UPAC', 'Autoconsumo']
         },
         'Excedente solar': {
