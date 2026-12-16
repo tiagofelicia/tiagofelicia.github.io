@@ -51,7 +51,7 @@ RULES = [
     ({"europe-consumer-prices.html", "europe-renewables.html"}, "monthly", "0.8"),
     # Regulação eletricidade/gás
     ({"periodos-horarios.html", "tarifas-acesso-redes.html", "tarifas-acesso-redes-bte-mt-at-mat.html", "tarifa-social.html",
-      "tarifa-regulada-eletricidade.html", "perfil-perdas.html",
+      "tarifa-regulada-eletricidade.html", "perfil-perdas.html", "variacoes-tarifas-eletricidade.html",
       "tarifas-acesso-redes-gas.html", "tarifa-social-gas.html",
       "tarifa-regulada-gas-natural.html"}, "yearly", "0.7"),
     # Regulamentação
