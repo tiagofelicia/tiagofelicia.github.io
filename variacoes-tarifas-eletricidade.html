@@ -71,7 +71,7 @@
       "@context": "https://schema.org",
       "@type": "Article",
       "headline": "Variações das tarifas de eletricidade (ERSE) 2022–2027",
-      "description": "Os números oficiais da ERSE de 2022 a 2027: variação da tarifa regulada (anunciada em dezembro e final, com as revisões a meio do ano), Açores e Madeira, preço médio e variação das tarifas de acesso às redes por nível de tensão, faturas-tipo do mercado regulado e desconto da tarifa social.",
+      "description": "Os números oficiais da ERSE de 2022 a 2027: variação da tarifa regulada (anunciada em dezembro e final, com as revisões a meio do ano), Açores e Madeira, preço médio e variação das tarifas de acesso às redes por nível de tensão, faturas-tipo do mercado regulado e desconto da tarifa social; e um cálculo próprio por opção tarifária em BTN.",
       "url": "https://www.tiagofelicia.pt/variacoes-tarifas-eletricidade",
       "inLanguage": "pt-PT",
       "datePublished": "2026-12-16",
@@ -140,7 +140,7 @@
         "name": "De onde vêm os números?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Dos comunicados, dos dossiers de imprensa e das «Perguntas & Respostas» que a ERSE publica com cada decisão de tarifas, incluindo as revisões a meio do ano. Nenhum número da página é calculado por mim."
+          "text": "Dos comunicados, dos dossiers de imprensa e das «Perguntas & Respostas» que a ERSE publica com cada decisão de tarifas, incluindo as revisões a meio do ano. A única exceção é a secção «Cálculo próprio», assinalada como tal, com as quantidades da «Caracterização da procura» da ERSE."
         }
       }]
     }
@@ -196,6 +196,9 @@
         .tabela-to.linha-tempo th.fatura { min-width: 110px; }
         .tabela-to.linha-tempo td.sem { text-align: center; }
 
+        .aviso-calculo { background: #fff8e6; border: 1px solid #f0d58c; border-left: 4px solid #b7791f; border-radius: 0 6px 6px 0; padding: 10px 14px; font-size: 0.87em; color: #3f3a2e; margin: 0 0 12px 0; line-height: 1.55; }
+        .aviso-calculo p { margin: 0; }
+        .grafico-box h3 .h3-sub { font-weight: 400; color: #5c636a; font-size: 0.85em; }
         .metodo-box { background: #f8f9fa; border: 1px solid #dee2e6; border-left: 4px solid #2563eb; border-radius: 0 6px 6px 0; padding: 12px 16px; font-size: 0.87em; color: #334155; margin: 0 0 14px 0; line-height: 1.55; }
         .metodo-box p { margin: 0 0 8px 0; }
         .metodo-box p:last-child { margin-bottom: 0; }
@@ -234,6 +237,8 @@
         [data-theme="dark"] .mini-nav a.mini-nav-chip { background: #1e293b; color: #cbd5e1; border-color: #475569; }
         [data-theme="dark"] .mini-nav a.mini-nav-chip:hover { background: #334155; }
         [data-theme="dark"] .cta-simulador p { color: #cbd5e1; }
+        [data-theme="dark"] .aviso-calculo { background: #2b2414; border-color: #6b5a2e; border-left-color: #d69e2e; color: #f1e6c8; }
+        [data-theme="dark"] .grafico-box h3 .h3-sub { color: #94a3b8; }
         [data-theme="dark"] .metodo-box { background: #1e293b; border-color: #475569; border-left-color: #3b82f6; color: #cbd5e1; }
         [data-theme="dark"] .cta-simulador { background: #1e3a5f; border-color: #3b82f6; }
         [data-theme="dark"] .link-section p { background-color: #1e293b; color: #cbd5e1; }
@@ -285,6 +290,7 @@
         <a href="#tar" class="mini-nav-chip">TAR</a>
         <a href="#linha-tempo" class="mini-nav-chip">Linha do tempo e faturas-tipo</a>
         <a href="#tarifa-social" class="mini-nav-chip">Tarifa social</a>
+        <a href="#calculo-proprio" class="mini-nav-chip">Cálculo próprio</a>
         <a href="#fontes" class="mini-nav-chip">Fontes</a>
     </div>
 
@@ -350,14 +356,27 @@
         <p class="nota-bloco">As regras e as tabelas da tarifa social de cada ano estão na página da <a href="tarifa-social">Tarifa Social</a>.</p>
     </div>
 
+    <div class="grafico-box" id="calculo-proprio">
+        <h2>Cálculo próprio: cada opção tarifária em BTN</h2>
+        <div class="aviso-calculo">
+            <p><strong>Estes números não são da ERSE.</strong> São uma conta minha, com os preços de cada período e as quantidades que a ERSE previu para cada ano na «Caracterização da procura»: os clientes de cada escalão de potência e a energia de cada período horário. A iluminação pública e as opções sazonais ficam de fora, por isso não há total: os totais oficiais estão em cima.</p>
+        </div>
+        <p class="grafico-intro">Para cada opção, o <strong>preço médio de janeiro</strong> (a potência e a energia juntas, por MWh consumido, sem IVA), quanto mudou face aos preços de <strong>dezembro</strong>, com as mesmas quantidades (é assim que a ERSE calcula as variações que anuncia), e o <strong>peso da potência</strong>: a parte desse preço que vem do termo de potência.</p>
+        <h3>TAR em BTN <small class="h3-sub">(todos os clientes, no mercado livre e no regulado)</small></h3>
+        <div class="tabela-box" id="tabela-calculo-tar"></div>
+        <h3>Tarifa regulada <small class="h3-sub">(clientes do comercializador de último recurso)</small></h3>
+        <div class="tabela-box" id="tabela-calculo-reg"></div>
+        <p class="nota-bloco">Preço médio = (termo de potência de cada escalão × 365 dias + energia de cada período horário × o seu preço) ÷ energia. A tarifa simples inclui os escalões de 1,15 e 2,3 kVA. Mais de 20,7 kVA: na TAR, a tri-horária; na tarifa regulada, as médias e as longas utilizações juntas. Dezembro é o período em vigor em dezembro do ano anterior (depois das revisões a meio do ano). Quando a variação passa de 100 %, ou o preço de dezembro é negativo (2023 e 2024, com a TAR perto de zero ou abaixo), fica só a diferença em €/MWh.</p>
+    </div>
+
     <div class="grafico-box" id="fontes">
         <h2>Fontes e método</h2>
         <div class="metodo-box">
-            <p>Todos os números são da <strong>ERSE</strong>, tal como os publicou: nenhum é calculado por mim. Quando a ERSE reviu um valor num documento seguinte, a coluna «final» tem o valor mais recente.</p>
+            <p>Todos os números são da <strong>ERSE</strong>, tal como os publicou, exceto os do <a href="#calculo-proprio">cálculo próprio</a>, assinalados como tal. Quando a ERSE reviu um valor num documento seguinte, a coluna «final» tem o valor mais recente.</p>
             <p><strong>Tarifa regulada:</strong> as tarifas transitórias de venda a clientes finais em BTN, do comercializador de último recurso, que se aplicam também a quem, no mercado livre, escolheu a tarifa equiparada. <strong>TAR:</strong> o preço médio de cada nível de tensão, sem as isenções dos clientes eletrointensivos (com elas, em 2026 a MAT fica em 8,2 €/MWh, a AT em 13,0 e a MT em 38,1; em 2027 em 8,6, 13,4 e 31,4).</p>
             <p>Os documentos de cada decisão:</p>
             <ul id="lista-documentos"></ul>
-            <p>Os documentos das revisões a meio do ano estão ligados na <a href="#linha-tempo">linha do tempo</a>. As tabelas completas de cada ano, com todos os preços, estão nas páginas da <a href="tarifa-regulada-eletricidade">Tarifa Regulada</a>, das <a href="tarifas-acesso-redes">TAR em BTN</a> e das <a href="tarifas-acesso-redes-bte-mt-at-mat">TAR em BTE, MT, AT e MAT</a>.</p>
+            <p>A «Caracterização da procura» de cada ano traz as quantidades usadas no cálculo próprio. Os documentos das revisões a meio do ano estão ligados na <a href="#linha-tempo">linha do tempo</a>. As tabelas completas de cada ano, com todos os preços, estão nas páginas da <a href="tarifa-regulada-eletricidade">Tarifa Regulada</a>, das <a href="tarifas-acesso-redes">TAR em BTN</a> e das <a href="tarifas-acesso-redes-bte-mt-at-mat">TAR em BTE, MT, AT e MAT</a>.</p>
         </div>
     </div>
 
@@ -407,7 +426,7 @@
         <details class="faq-item">
             <summary><strong>De onde vêm os números?</strong></summary>
             <div class="faq-content">
-                <p>Dos comunicados, dos dossiers de imprensa e das «Perguntas &amp; Respostas» que a ERSE publica com cada decisão de tarifas, incluindo as revisões a meio do ano. Nenhum número da página é calculado por mim. As ligações para os documentos estão em <a href="#fontes">Fontes e método</a> e na <a href="#linha-tempo">linha do tempo</a>.</p>
+                <p>Dos comunicados, dos dossiers de imprensa e das «Perguntas &amp; Respostas» que a ERSE publica com cada decisão de tarifas, incluindo as revisões a meio do ano. A única exceção é a secção «Cálculo próprio», assinalada como tal, com as quantidades da «Caracterização da procura» da ERSE. As ligações para os documentos estão em <a href="#fontes">Fontes e método</a> e na <a href="#linha-tempo">linha do tempo</a>.</p>
             </div>
         </details>
     </div>
@@ -490,14 +509,19 @@
     { "ano": 2027, "desconto": 33.8, "despacho": "Despacho n.º 12419/2026, de 13 de outubro", "f1": 14.08, "f2": 34.56 }
   ],
   "documentos": [
-    { "ano": 2022, "decisao": "2021-12-15", "ligacoes": [["Comunicado", "https://www.erse.pt/media/lbimavxy/comunicado-tarifas-ele-2022_vfinal.pdf"], ["Dossier de imprensa", "https://www.erse.pt/media/g0gflp3m/dossier-de-imprensa_-tarifas-ee-2022_vfinal.pdf"]] },
-    { "ano": 2023, "decisao": "2022-12-15", "ligacoes": [["Comunicado", "https://www.erse.pt/media/ucnifcnb/comunicado_tarifas-ee-2023-decisao.pdf"], ["Dossier de imprensa", "https://www.erse.pt/media/4rsnp0r0/dossierimprensa_-tarifas-ee-2023-decisao.pdf"]] },
-    { "ano": 2024, "decisao": "2023-12-15", "ligacoes": [["Comunicado", "https://www.erse.pt/media/gm0drqbi/comunicado_tarifas-ee-2024-decisao.pdf"], ["Dossier de imprensa", "https://www.erse.pt/media/opfdajz5/dossierimprensa_-tarifas-ee-2024-decisao.pdf"]] },
-    { "ano": 2025, "decisao": "2024-12-16", "ligacoes": [["Comunicado", "https://www.erse.pt/media/jbyluyci/comunicado_tarifas-ee-2025.pdf"], ["Perguntas & Respostas", "https://www.erse.pt/media/5k0dienh/perguntasrespostas_tarifasele_2025.pdf"]] },
-    { "ano": 2026, "decisao": "2025-12-15", "ligacoes": [["Comunicado", "https://www.erse.pt/media/5dypdjby/comunicado-tarifas-ele_2026.pdf"], ["Perguntas & Respostas", "https://www.erse.pt/media/lmrp4h2q/perguntasrespostas_tarifasele_2026.pdf"]] },
-    { "ano": 2027, "decisao": "2026-12-15", "ligacoes": [["Comunicado", "https://www.erse.pt/media/wmymmsmy/comunicado_tse_2027_vfinal.pdf"], ["Perguntas & Respostas", "https://www.erse.pt/media/sz0ay0o4/perguntas_e_respostas_tse_2027_vfinal.pdf"]] }
+    { "ano": 2022, "decisao": "2021-12-15", "ligacoes": [["Comunicado", "https://www.erse.pt/media/lbimavxy/comunicado-tarifas-ele-2022_vfinal.pdf"], ["Dossier de imprensa", "https://www.erse.pt/media/g0gflp3m/dossier-de-imprensa_-tarifas-ee-2022_vfinal.pdf"], ["Caracterização da procura", "https://www.erse.pt/media/immhfvi0/caracteriza%C3%A7%C3%A3o-procura-ee-2022.pdf"]] },
+    { "ano": 2023, "decisao": "2022-12-15", "ligacoes": [["Comunicado", "https://www.erse.pt/media/ucnifcnb/comunicado_tarifas-ee-2023-decisao.pdf"], ["Dossier de imprensa", "https://www.erse.pt/media/4rsnp0r0/dossierimprensa_-tarifas-ee-2023-decisao.pdf"], ["Caracterização da procura", "https://www.erse.pt/media/pqelqe0s/caracteriza%C3%A7%C3%A3o-procura-ee-2023-dez2022.pdf"]] },
+    { "ano": 2024, "decisao": "2023-12-15", "ligacoes": [["Comunicado", "https://www.erse.pt/media/gm0drqbi/comunicado_tarifas-ee-2024-decisao.pdf"], ["Dossier de imprensa", "https://www.erse.pt/media/opfdajz5/dossierimprensa_-tarifas-ee-2024-decisao.pdf"], ["Caracterização da procura", "https://www.erse.pt/media/vkzlbmt4/caracteriza%C3%A7%C3%A3o-procura-se-2024-dez2023.pdf"]] },
+    { "ano": 2025, "decisao": "2024-12-16", "ligacoes": [["Comunicado", "https://www.erse.pt/media/jbyluyci/comunicado_tarifas-ee-2025.pdf"], ["Perguntas & Respostas", "https://www.erse.pt/media/5k0dienh/perguntasrespostas_tarifasele_2025.pdf"], ["Caracterização da procura", "https://www.erse.pt/media/ubujnemb/caracteriza%C3%A7%C3%A3o-procura-se-2025-dez2024.pdf"]] },
+    { "ano": 2026, "decisao": "2025-12-15", "ligacoes": [["Comunicado", "https://www.erse.pt/media/5dypdjby/comunicado-tarifas-ele_2026.pdf"], ["Perguntas & Respostas", "https://www.erse.pt/media/lmrp4h2q/perguntasrespostas_tarifasele_2026.pdf"], ["Caracterização da procura", "https://www.erse.pt/media/5zclblrg/caracteriza%C3%A7%C3%A3o-procura-se-2026.pdf"]] },
+    { "ano": 2027, "decisao": "2026-12-15", "ligacoes": [["Comunicado", "https://www.erse.pt/media/wmymmsmy/comunicado_tse_2027_vfinal.pdf"], ["Perguntas & Respostas", "https://www.erse.pt/media/sz0ay0o4/perguntas_e_respostas_tse_2027_vfinal.pdf"], ["Caracterização da procura", "https://www.erse.pt/media/5u3hwccm/caracteriza%C3%A7%C3%A3o-procura-se-2027.pdf"]] }
   ]
 }
+</script>
+
+<!-- Cálculo próprio (lote 210): ver a secção «Cálculo próprio». Gerado com as quantidades da «Caracterização da procura» de cada ano. -->
+<script type="application/json" id="dados-calculo">
+{"tar": {"2022": {"simples": {"jan": 57.6, "dez": 119.9, "var": -51.99, "peso": 40.9}, "bi": {"jan": 48.2, "dez": 107.1, "var": -54.94, "peso": 34.9}, "tri": {"jan": 49.1, "dez": 105.7, "var": -53.56, "peso": 29.2}, "gt": {"jan": 48.4, "dez": 101.9, "var": -52.5, "peso": 27.5}}, "2023": {"simples": {"jan": -72.4, "dez": 21.6, "var": -434.87, "peso": -32.3}, "bi": {"jan": -81.3, "dez": 12.4, "var": -756.25, "peso": -20.7}, "tri": {"jan": -81.4, "dez": 12.7, "var": -740.41, "peso": -17.3}, "gt": {"jan": -17.0, "dez": 17.4, "var": -198.14, "peso": -84.6}}, "2024": {"simples": {"jan": 69.2, "dez": 10.8, "var": 541.94, "peso": 47.3}, "bi": {"jan": 56.6, "dez": 1.6, "var": 3458.87, "peso": 41.8}, "tri": {"jan": 56.2, "dez": 1.3, "var": 4086.96, "peso": 33.8}, "gt": {"jan": 69.8, "dez": 21.2, "var": 228.56, "peso": 26.0}}, "2025": {"simples": {"jan": 98.8, "dez": 101.5, "var": -2.63, "peso": 39.3}, "bi": {"jan": 82.6, "dez": 84.8, "var": -2.58, "peso": 34.6}, "tri": {"jan": 83.7, "dez": 86.8, "var": -3.51, "peso": 27.9}, "gt": {"jan": 95.2, "dez": 102.2, "var": -6.87, "peso": 21.3}}, "2026": {"simples": {"jan": 101.5, "dez": 97.7, "var": 3.9, "peso": 40.2}, "bi": {"jan": 84.8, "dez": 81.8, "var": 3.67, "peso": 36.0}, "tri": {"jan": 86.2, "dez": 83.1, "var": 3.69, "peso": 28.4}, "gt": {"jan": 97.7, "dez": 95.0, "var": 2.75, "peso": 22.4}}, "2027": {"simples": {"jan": 80.3, "dez": 97.5, "var": -17.59, "peso": 43.1}, "bi": {"jan": 65.9, "dez": 80.4, "var": -18.06, "peso": 38.4}, "tri": {"jan": 66.3, "dez": 83.3, "var": -20.47, "peso": 30.7}, "gt": {"jan": 77.9, "dez": 95.6, "var": -18.52, "peso": 25.1}}}, "reg": {"2022": {"simples": {"jan": 206.4, "dez": 213.6, "var": -3.41, "peso": 26.1}, "bi": {"jan": 188.4, "dez": 195.0, "var": -3.39, "peso": 20.0}, "tri": {"jan": 178.6, "dez": 184.9, "var": -3.41, "peso": 16.9}, "gt": {"jan": 182.2, "dez": 188.6, "var": -3.41, "peso": 16.3}}, "2023": {"simples": {"jan": 213.6, "dez": 210.3, "var": 1.57, "peso": 24.0}, "bi": {"jan": 196.8, "dez": 193.8, "var": 1.57, "peso": 18.4}, "tri": {"jan": 187.1, "dez": 184.2, "var": 1.58, "peso": 15.5}, "gt": {"jan": 190.4, "dez": 187.4, "var": 1.59, "peso": 14.6}}, "2024": {"simples": {"jan": 209.8, "dez": 202.4, "var": 3.64, "peso": 22.6}, "bi": {"jan": 192.8, "dez": 186.1, "var": 3.64, "peso": 17.4}, "tri": {"jan": 184.3, "dez": 177.8, "var": 3.65, "peso": 14.3}, "gt": {"jan": 186.5, "dez": 179.9, "var": 3.66, "peso": 13.0}}, "2025": {"simples": {"jan": 213.7, "dez": 209.2, "var": 2.16, "peso": 22.5}, "bi": {"jan": 196.8, "dez": 192.7, "var": 2.13, "peso": 17.7}, "tri": {"jan": 188.9, "dez": 184.9, "var": 2.14, "peso": 14.8}, "gt": {"jan": 190.1, "dez": 186.1, "var": 2.14, "peso": 13.0}}, "2026": {"simples": {"jan": 214.1, "dez": 211.0, "var": 1.45, "peso": 22.8}, "bi": {"jan": 195.8, "dez": 194.6, "var": 0.59, "peso": 18.3}, "tri": {"jan": 185.7, "dez": 187.2, "var": -0.8, "peso": 15.2}, "gt": {"jan": 190.9, "dez": 188.8, "var": 1.08, "peso": 12.7}}, "2027": {"simples": {"jan": 218.7, "dez": 214.8, "var": 1.79, "peso": 20.4}, "bi": {"jan": 199.4, "dez": 196.2, "var": 1.66, "peso": 16.0}, "tri": {"jan": 191.6, "dez": 188.0, "var": 1.87, "peso": 13.2}, "gt": {"jan": 199.1, "dez": 193.7, "var": 2.76, "peso": 10.9}}}}
 </script>
 
 <script>
@@ -617,6 +641,30 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('tabela-social').innerHTML = `<table class="tabela-to"><caption>Desconto da tarifa social de eletricidade</caption>${cab}${corpo}${pe}</table>`;
     }
 
+    // Cálculo próprio (não são números da ERSE): por opção, o preço médio de janeiro, a diferença e a variação face a
+    // dezembro (as mesmas quantidades) e o peso da potência. Sem a variação em % quando passa de 100 % ou o preço de
+    // dezembro é negativo; sem o peso da potência quando a energia teve preço negativo.
+    const DC = JSON.parse(document.getElementById('dados-calculo').textContent);
+    function tabelaCalculo(tipo) {
+        const C = DC[tipo], anos = Object.keys(C).sort();
+        const OPC = [['simples', 'Simples'], ['bi', 'Bi-horária'], ['tri', 'Tri-horária'],
+                     ['gt', tipo === 'tar' ? 'Mais de 20,7 kVA (tri-horária)' : 'Mais de 20,7 kVA (médias e longas utilizações)']];
+        const cab = '<thead><tr><th scope="col" class="texto">Por opção</th>' + anos.map(a => `<th scope="col">${a}</th>`).join('') + '</tr></thead>';
+        const fmtDif = v => `${sinal(v)}${num(v)}`;
+        const corpo = '<tbody>' + OPC.map(([k, nome]) => `<tr class="separador"><th colspan="${anos.length + 1}" scope="rowgroup">${nome}</th></tr>`
+            + `<tr><th scope="row">Preço médio em janeiro<br><small>€/MWh, sem IVA</small></th>${anos.map(a => `<td>${fmtMWh(C[a][k].jan)}</td>`).join('')}</tr>`
+            + `<tr><th scope="row">Face a dezembro<br><small>€/MWh</small></th>${anos.map(a => `<td title="dezembro: ${fmtMWh(C[a][k].dez)} €/MWh">${fmtDif(C[a][k].jan - C[a][k].dez)}</td>`).join('')}</tr>`
+            + `<tr><th scope="row">Face a dezembro<br><small>%</small></th>${anos.map(a => { const o = C[a][k];
+                  return (o.dez > 0 && !vazio(o.var) && Math.abs(o.var) <= 100) ? `<td>${fmtPct(o.var)}</td>`
+                      : tdSem('—', 'Variação de mais de 100 % ou sobre um preço negativo: vale a diferença em €/MWh'); }).join('')}</tr>`
+            + `<tr><th scope="row">Peso da potência</th>${anos.map(a => { const p = C[a][k].peso;
+                  return (p >= 0 && p <= 100) ? `<td>${num(p, 0)}${NBSP}%</td>` : tdSem('—', 'A energia teve preço negativo'); }).join('')}</tr>`
+        ).join('') + '</tbody>';
+        const pe = `<tfoot><tr><td colspan="${anos.length + 1}">Cálculo próprio, com os preços de cada período e as quantidades da «Caracterização da procura» de cada ano (ERSE). Não são números da ERSE.</td></tr></tfoot>`;
+        const titulo = tipo === 'tar' ? 'TAR em BTN, por opção (cálculo próprio)' : 'Tarifa regulada em BTN, por opção (cálculo próprio)';
+        document.getElementById('tabela-calculo-' + tipo).innerHTML = `<table class="tabela-to"><caption>${titulo}</caption>${cab}${corpo}${pe}</table>`;
+    }
+
     function listaDocumentos() {
         document.getElementById('lista-documentos').innerHTML = D.documentos.map(d => `<li><strong>${d.ano}</strong> (decisão de ${fmtData(d.decisao)}): `
             + d.ligacoes.map(([nome, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(nome)}</a>`).join(' · ') + '</li>').join('');
@@ -690,7 +738,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function renderGraficos() { graficoRegulada(); graficoTar(); }
 
-    tabelaRegulada(); tabelaRegioes(); tabelaTarMedia(); tabelaTarVar(); tabelaLinhaTempo(); tabelaSocial(); listaDocumentos();
+    tabelaRegulada(); tabelaRegioes(); tabelaTarMedia(); tabelaTarVar(); tabelaLinhaTempo(); tabelaSocial(); listaDocumentos(); tabelaCalculo('tar'); tabelaCalculo('reg');
     try { renderGraficos(); } catch (e) { console.error('Variações das tarifas: gráficos', e); }
     document.addEventListener('themeChanged', () => { try { renderGraficos(); } catch (e) { console.error(e); } });
 
