@@ -7,16 +7,16 @@
     <meta name="theme-color" content="#2c3e50" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
     
-    <title>Preço OMIE Hoje: Mercado Diário (Spot) em Portugal e Espanha | Tiago Felícia</title>
-    <meta name="description" content="Preço OMIE de hoje e amanhã em Portugal e Espanha (€/MWh), a cada 15 minutos: média do dia, bi-horário e tri-horário, e as horas mais caras e mais baratas." />
+    <title>Preços OMIE Hoje e Amanhã: Mercado Diário (Spot) Portugal e Espanha | Tiago Felícia</title>
+    <meta name="description" content="Preços OMIE (spot) de hoje e amanhã em Portugal e Espanha, em €/MWh e a cada 15 minutos: média do dia, bi-horário e tri-horário, horas mais caras e mais baratas." />
 
     <link rel="canonical" href="https://www.tiagofelicia.pt/omie-diario" />
     <link rel="alternate" hreflang="pt-pt" href="https://www.tiagofelicia.pt/omie-diario" />
     <link rel="alternate" hreflang="x-default" href="https://www.tiagofelicia.pt/omie-diario" />
     
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Preço da Eletricidade Hoje (OMIE Spot Portugal)" />
-    <meta property="og:description" content="Veja o preço da luz para amanhã e os futuros. Gráficos e tabelas hora-a-hora." />
+    <meta property="og:title" content="Preços OMIE Hoje e Amanhã (Spot, Portugal e Espanha)" />
+    <meta property="og:description" content="Preços OMIE de hoje e amanhã em Portugal e Espanha, a cada 15 minutos, com médias por ciclo e futuros." />
     <meta property="og:url" content="https://www.tiagofelicia.pt/omie-diario" />
     <meta property="og:image" content="https://www.tiagofelicia.pt/images/social/social-omie-diario.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -87,6 +87,7 @@
         .painel-header { text-align: center; margin-bottom: 20px; }
         .painel-header h1 { margin: 0 0 20px 0; font-size: 1.5em; color: #2c3e50; }
         .painel-header p { margin: 5px 0 0; font-size: 0.9em; color: #666; }
+        .painel-header .painel-intro { max-width: 760px; margin: 12px auto 0; line-height: 1.5; }
 
         .date-selector { margin-bottom: 20px; text-align: center; }
         .date-selector label { font-weight: bold; margin-right: 10px; }
@@ -349,6 +350,7 @@
             body { background: #fff !important; color: #000 !important; }
             main { padding: 0 !important; }
             .painel-header h1 { font-size: 1.3em !important; margin: 12px 0 !important; }
+            .painel-header .painel-intro { display: none !important; }
             .card { box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
             .dashboard-grid { gap: 10px !important; }
             .grafico-tabela-grid { break-inside: avoid; page-break-inside: avoid; }
@@ -548,8 +550,9 @@
         <p style="font-size: 0.70em; color: #555; margin-top: 0; margin-bottom: 15px;">
             Dados disponíveis desde 01/01/2010
         </p>
-        <h1>Eletricidade - Preços médios Mercado Diário OMIE para <span id="data-titulo-painel">Portugal</span></h1>
+        <h1>Preços OMIE do Mercado Diário para <span id="data-titulo-painel">Portugal</span></h1>
         <p id="painel-subtitulo">Valores OMIE (€/MWh) corrigidos para a hora de Portugal</p>
+        <p class="painel-intro">Preço do mercado diário da eletricidade (OMIE spot) para hoje e amanhã, em Portugal e Espanha, em €/MWh e a cada 15 minutos. Para o preço no seu tarifário indexado e as horas mais baratas, veja os <a href="/precos-horarios">Preços Horários</a>; para as médias desde 2010, o <a href="/omie">Histórico OMIE</a>.</p>
     </div>
 
     <div id="loading-indicator" role="status" aria-live="polite">A carregar dados históricos...</div>
@@ -1054,7 +1057,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (tituloH1) {
             const sufixoFuso = emCET ? ' <small style="font-size:0.65em;color:#0ea5e9;font-weight:600;">[em hora CET / mercado]</small>' : '';
             const sufixoCorte = (isUltimoDiaOMIE && !emCET) ? '(até às 23h de PT)' : '';
-            tituloH1.innerHTML = `Eletricidade - Preços médios Mercado Diário OMIE para <span id="data-titulo-painel">${rotuloDiaTitulo(dataSelecionada, hojeEmLisboaYYYYMMDD)}</span> ${sufixoCorte}${sufixoFuso}`;
+            tituloH1.innerHTML = `Preços OMIE do Mercado Diário para <span id="data-titulo-painel">${rotuloDiaTitulo(dataSelecionada, hojeEmLisboaYYYYMMDD)}</span> ${sufixoCorte}${sufixoFuso}`;
         }
         atualizarVerTambem(dataSelecionada, hojeEmLisboaYYYYMMDD);
 
