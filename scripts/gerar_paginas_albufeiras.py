@@ -753,7 +753,7 @@ def pagina(a, todas, centrais, artigos, fotos, C, ULT, cab, base, agora_apa=None
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:alt" content="Nível das Barragens e Albufeiras — Tiago Felícia" />
+    <meta property="og:image:alt" content="Nível das Barragens e Albufeiras | Tiago Felícia" />
     <meta property="og:locale" content="pt_PT" />
     <meta name="twitter:card" content="summary_large_image" />
 
