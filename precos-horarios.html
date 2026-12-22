@@ -34,7 +34,7 @@
     <link rel="manifest" href="/images/site.webmanifest" />
     <link rel="stylesheet" href="style.css" />
     <script src="/theme.js"></script>
-    <script src="/dados.js"></script>
+    <script src="/dados.js" data-copia-local></script>
     
     <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.0/highcharts.js" integrity="sha384-SGSvmfhCM3hkGxTFp+XUzegWFyvDjY5Fp8XAwYgjU9m/ABGDZP155lxJcur+S8cc" crossorigin="anonymous"></script>
     <script src="cores-graficos.js"></script>
@@ -209,6 +209,9 @@
 
             </div>
 
+            <!-- Logo a seguir aos seletores: no telemóvel, por baixo da vista e do resumo do dia, ficava quase no fim do 1.º ecrã -->
+            <div id="precosAgora" class="precos-agora a-carregar" aria-live="polite"></div>
+
             <div class="controles-vista">
                 <div class="vista-container" role="radiogroup" aria-label="Vista do gráfico e tabela">
                     <span class="vista-label">Vista:</span>
@@ -222,7 +225,6 @@
             </div>
 
             <div id="miniResumo" class="mini-resumo" aria-live="polite"></div>
-            <div id="precosAgora" class="precos-agora" aria-live="polite"></div>
 
             <div class="janela-container">
                 <div class="janela-controlo">
@@ -486,6 +488,8 @@
         /* Preços do intervalo em curso (só quando o dia selecionado é hoje) */
         .precos-agora { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin: 0 auto 14px auto; max-width: 95%; }
         .precos-agora:empty { display: none; }
+        /* Enquanto os preços não chegam, guarda o lugar (uma linha; duas no telemóvel): sem isto, o que está por baixo salta */
+        .precos-agora.a-carregar { display: flex; min-height: 31px; }
         .agora-chip { background: #fffaf0; border: 1px solid #f0d48a; border-radius: 16px; padding: 5px 12px; font-size: 0.88em; color: #7a5c00; }
         .agora-chip strong { color: #5c4500; margin-left: 4px; }
         .agora-chip.periodo { background: #ffeec2; border-color: #e0b64d; color: #6b4e00; font-weight: 600; }
@@ -542,6 +546,7 @@
         /* Telemóvel: chips mais compactos, para o bloco de resumo não empurrar o gráfico para fora do ecrã */
         @media (max-width: 600px) {
             .mini-resumo, .precos-agora, .janela-resultado { gap: 6px; }
+            .precos-agora.a-carregar { min-height: 56px; }
             .mini-resumo-chip, .agora-chip, .janela-chip { font-size: 0.8em; padding: 4px 9px; }
             .janela-container { gap: 8px; }
             .janela-controlo { padding: 6px 8px; gap: 6px; font-size: 0.85em; }

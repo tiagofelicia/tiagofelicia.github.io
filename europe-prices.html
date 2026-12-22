@@ -51,7 +51,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="stylesheet" href="style.css" />
     <script src="/theme.js"></script>
-    <script src="/dados.js"></script>
+    <script src="/dados.js" data-copia-local></script>
 
     <!-- Preload do metadata.json (sempre carregado primeiro para validar disponibilidade) -->
     <link rel="preload" as="fetch" href="https://dados.tiagofelicia.pt/data/mapas/precos_qh/metadata.json" type="application/json" crossorigin="anonymous">
@@ -7587,14 +7587,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     init();
-
-    // Registar service worker (PWA basico) — apenas em HTTPS/localhost
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        window.addEventListener('load', function() {
-            navigator.serviceWorker.register('sw-europe-prices.js', { scope: './' })
-                .catch(function(err) { console.warn('SW registration failed:', err); });
-        });
-    }
 
 });
 </script>

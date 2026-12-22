@@ -36,7 +36,7 @@ Todo o processamento corre **localmente no browser** — os dados de consumo do 
 
 ## 🔄 Dados e automação
 
-Os dados de mercado e do sistema (preços OMIE/OMIP/MIBGAS, produção e consumo, ERC, albufeiras, reservas de gás e mapas europeus) vivem num repositório dedicado — **[dados-energia](https://github.com/tiagofelicia/dados-energia)** — e são servidos publicamente em **[dados.tiagofelicia.pt](https://dados.tiagofelicia.pt)**, com CORS aberto e licença CC BY 4.0 (exceto os tarifários dos simuladores, em `data/simuladores/`, que são reservados). A atualização é automática, sobretudo por GitHub Actions, a partir das fontes oficiais (OMIE, OMIP, MIBGAS, REN, REE, ERSE, E-Redes, ENTSO-E, Energy-Charts, GIE AGSI, Eurostat, EEX, o PNEC 2030, a APREN e, da APA, o SNIRH, o InfoÁgua e a CNPGB) e do OpenStreetMap (localização de algumas barragens). Ver também o [`llms.txt`](llms.txt) para um índice orientado a máquinas.
+Os dados de mercado e do sistema (preços OMIE/OMIP/MIBGAS, produção e consumo, ERC, albufeiras, reservas de gás e mapas europeus) vivem num repositório dedicado — **[dados-energia](https://github.com/tiagofelicia/dados-energia)** — e são servidos publicamente em **[dados.tiagofelicia.pt](https://dados.tiagofelicia.pt)**, com CORS aberto e licença CC BY 4.0 (exceto os tarifários dos simuladores, em `data/simuladores/`, e o preço final de cada tarifário indexado, em `data/omie/precos-horarios.csv`, que são reservados). A atualização é automática, sobretudo por GitHub Actions, a partir das fontes oficiais (OMIE, OMIP, MIBGAS, REN, REE, ERSE, E-Redes, ENTSO-E, Energy-Charts, GIE AGSI, Eurostat, EEX, o PNEC 2030, a APREN e, da APA, o SNIRH, o InfoÁgua e a CNPGB) e do OpenStreetMap (localização de algumas barragens). Ver também o [`llms.txt`](llms.txt) para um índice orientado a máquinas.
 
 ## 💻 Tecnologias
 
@@ -55,6 +55,6 @@ Se estas ferramentas o ajudaram a poupar, considere [apoiar o projeto](https://w
 
 ## 📄 Licença
 
-Código deste repositório: todos os direitos reservados — ver [LICENSE.txt](LICENSE.txt). Os dados publicados em [dados.tiagofelicia.pt](https://dados.tiagofelicia.pt) provêm de fontes públicas oficiais e estão sob CC BY 4.0, exceto os tarifários dos simuladores (`data/simuladores/`), que são reservados — ver a [licença do dados-energia](https://github.com/tiagofelicia/dados-energia#licença-e-atribuição), com a forma de citar os dados. Ao citar este site, indique *"Simulador de Tarifários de Tiago Felícia"* com link para a página utilizada.
+Código deste repositório: todos os direitos reservados — ver [LICENSE.txt](LICENSE.txt). Os dados publicados em [dados.tiagofelicia.pt](https://dados.tiagofelicia.pt) provêm de fontes públicas oficiais e estão sob CC BY 4.0, exceto os tarifários dos simuladores (`data/simuladores/`) e o preço final de cada tarifário indexado (`data/omie/precos-horarios.csv`), que são reservados — ver a [licença do dados-energia](https://github.com/tiagofelicia/dados-energia#licença-e-atribuição), com a forma de citar os dados. Ao citar este site, indique *"Simulador de Tarifários de Tiago Felícia"* com link para a página utilizada.
 
 *© 2022–2026 Tiago Felícia.*

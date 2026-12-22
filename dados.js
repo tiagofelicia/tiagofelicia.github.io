@@ -14,6 +14,11 @@
  *   1.º GitHub raw (dados sempre frescos, sem esperar pelo deploy do Pages)
  *   2.º dados.tiagofelicia.pt (CORS * permite-o de qualquer origem)
  *
+ * Nas páginas com <script src="/dados.js" data-copia-local></script>, cada ficheiro
+ * lido fica também guardado no dispositivo, e é a última origem quando nenhuma das
+ * outras responde (sem internet). Com rede nunca é usado. O resto do funcionamento
+ * sem rede (a página, o aviso, o service worker) está no copia-local.js.
+ *
  * Overrides de debug via query string:
  *   ?source=dados (ou local) → lê APENAS de dados.tiagofelicia.pt
  *   ?source=raw              → lê APENAS do GitHub raw
@@ -41,6 +46,7 @@
  * funcionar como com fetch() direto.
  *
  * Incluir ANTES dos scripts da página: <script src="/dados.js"></script>
+ * (com data-copia-local, se a página deve abrir sem internet)
  * ===================================================================== */
 
 (function () {
@@ -56,6 +62,60 @@
     // AbortController existe em todos os browsers com fetch; o guard mantém o
     // comportamento original caso falte (browser muito antigo).
     var TEM_ABORT = (typeof AbortController !== 'undefined');
+
+    // ----- Cópia local (só nas páginas com data-copia-local) -----
+    // currentScript só existe enquanto o ficheiro corre: tem de ser lido aqui.
+    var etiqueta = document.currentScript;
+    var COPIA_LOCAL = !!etiqueta && etiqueta.hasAttribute('data-copia-local') && 'caches' in window;
+    var CACHE_DADOS = 'tf-copia-dados';
+    var MAX_COPIAS = 40;                 // ficheiros; ao passar disto saem os mais antigos
+    var MAX_BYTES = 3 * 1024 * 1024;     // por ficheiro, já descomprimido
+    // Do arquivo do OMIE (2,5 MB por ano) só fica o ano anterior, com que a página se compara
+    var SEM_COPIA = new RegExp('omie_historico_(?!' + (new Date().getFullYear() - 1) + ')');
+
+    // A mesma chave seja qual for a origem, e sem o ?cache_bust=
+    function chaveCopia(caminho) { return BASE_DADOS + caminho.split('?')[0]; }
+
+    function guardarCopia(caminho, resposta) {
+        if (!COPIA_LOCAL || SEM_COPIA.test(caminho)) return;
+        resposta.clone().blob().then(function (corpo) {
+            if (!corpo.size || corpo.size > MAX_BYTES) return;
+            return caches.open(CACHE_DADOS).then(function (cache) {
+                return cache.put(chaveCopia(caminho), new Response(corpo, { headers: {
+                    'Content-Type': resposta.headers.get('Content-Type') || 'application/octet-stream',
+                    'X-Guardado-Em': new Date().toISOString()
+                } })).then(function () { return cache.keys(); }).then(function (chaves) {
+                    // Voltar a guardar põe o ficheiro no fim da lista: os primeiros são os mais antigos
+                    return Promise.all(chaves.slice(0, Math.max(0, chaves.length - MAX_COPIAS))
+                        .map(function (c) { return cache.delete(c); }));
+                });
+            });
+        }).catch(function () { /* sem espaço ou browser em modo privado: fica sem cópia */ });
+    }
+
+    // Última origem. tfCopiaUsada fica com a data da cópia mais antiga usada na página: é a que o
+    // aviso do copia-local.js mostra.
+    function lerCopia(caminho, erro) {
+        if (!COPIA_LOCAL) return Promise.reject(erro);
+        return caches.open(CACHE_DADOS)
+            .then(function (cache) { return cache.match(chaveCopia(caminho)); })
+            .catch(function () { return null; })
+            .then(function (copia) {
+                if (!copia) throw erro;
+                var quando = copia.headers.get('X-Guardado-Em') || '';
+                if (!window.tfCopiaUsada || quando < window.tfCopiaUsada) window.tfCopiaUsada = quando;
+                document.dispatchEvent(new Event('dadosDaCopia'));
+                return copia;
+            });
+    }
+
+    if (COPIA_LOCAL) {
+        window.addEventListener('load', function () {
+            var s = document.createElement('script');
+            s.src = '/copia-local.js';
+            document.body.appendChild(s);
+        });
+    }
 
     function ordemBases() {
         var p = new URLSearchParams(window.location.search);
@@ -88,8 +148,12 @@
             // Sem AbortController: fetch simples (comportamento original, sem timeout).
             if (!TEM_ABORT) {
                 return fetch(url, init).then(
-                    function (r) { return (!r.ok && temMais) ? tentar(i + 1) : r; },
-                    function (e) { if (temMais) return tentar(i + 1); throw e; }
+                    function (r) {
+                        if (!r.ok && temMais) return tentar(i + 1);
+                        if (r.ok) guardarCopia(caminho, r);
+                        return r;
+                    },
+                    function (e) { return temMais ? tentar(i + 1) : lerCopia(caminho, e); }
                 );
             }
 
@@ -114,15 +178,16 @@
                     // Headers recebidos → parar o timeout (o corpo não é limitado).
                     limpar();
                     if (!resposta.ok && temMais) return tentar(i + 1);
+                    if (resposta.ok) guardarCopia(caminho, resposta);
                     return resposta;
                 },
                 function (erro) {
                     limpar();
                     // Cancelamento deliberado pelo chamador → não tentar outra origem.
                     if (callerSignal && callerSignal.aborted) throw erro;
-                    // Timeout ou erro de rede → tentar a origem seguinte (se houver).
-                    if (temMais) return tentar(i + 1);
-                    throw erro;
+                    // Timeout ou erro de rede → tentar a origem seguinte (se houver)
+                    // e, no fim, a cópia guardada no dispositivo.
+                    return temMais ? tentar(i + 1) : lerCopia(caminho, erro);
                 }
             );
         }

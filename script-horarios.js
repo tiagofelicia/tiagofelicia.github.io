@@ -139,14 +139,49 @@ document.addEventListener('DOMContentLoaded', function () {
     // a lista é alfabética e muda quando entram ou saem tarifários; se faltar nesse dia,
     // o mesmo comercializador e, em último caso, a 2.ª posição (o critério antigo).
     const TARIFARIO_PADRAO = 'Coopérnico Único';
-    function indiceTarifarioPadrao(nomes) {
-        const porNome = nomes.indexOf(TARIFARIO_PADRAO);
+    function procurarTarifario(nomes, nome) {
+        const porNome = nomes.indexOf(nome);
         if (porNome >= 0) return porNome;
-        const marca = TARIFARIO_PADRAO.split(' ')[0];
-        const porMarca = nomes.findIndex(t => t.split(' ')[0] === marca);
-        if (porMarca >= 0) return porMarca;
-        return Math.min(1, nomes.length - 1);
+        const marca = nome.split(' ')[0];
+        return nomes.findIndex(t => t.split(' ')[0] === marca);
     }
+    function indiceTarifarioPadrao(nomes) {
+        const i = procurarTarifario(nomes, TARIFARIO_PADRAO);
+        return i >= 0 ? i : Math.min(1, nomes.length - 1);
+    }
+
+    // --- TARIFÁRIO E OPÇÃO GUARDADOS ---
+    // Os últimos que o visitante escolheu nos seletores, para a página abrir logo neles. Guardam-se
+    // pelo nome (a posição na lista muda) e só quando a escolha é feita à mão: um link partilhado
+    // mostra o tarifário do link sem mexer no que estava guardado.
+    const CHAVE_TARIFARIO = 'precosHorariosTarifario';
+    // O que estava guardado ao abrir: tal como a duração da janela, é uma preferência pessoal e não
+    // suja o link
+    let tarifarioGuardadoAoAbrir = null;   // { tarifario, opcao }
+    function lerTarifarioGuardado() {
+        try {
+            const g = JSON.parse(localStorage.getItem(CHAVE_TARIFARIO));
+            return (g && typeof g.tarifario === 'string' && g.tarifario) ? { tarifario: g.tarifario, opcao: String(g.opcao || '') } : null;
+        } catch (e) { return null; }
+    }
+    function guardarTarifario() {
+        const sel = getSelecao();
+        if (!sel || !sel.tarifario) return;
+        try { localStorage.setItem(CHAVE_TARIFARIO, JSON.stringify({ tarifario: sel.tarifario, opcao: sel.opcao })); } catch (e) {}
+    }
+    // Onde a página abre: no tarifário e na opção guardados ou, sem eles, nos de omissão
+    function indiceTarifarioInicial(nomes) {
+        const i = tarifarioGuardadoAoAbrir ? procurarTarifario(nomes, tarifarioGuardadoAoAbrir.tarifario) : -1;
+        return i >= 0 ? i : indiceTarifarioPadrao(nomes);
+    }
+    function indiceOpcaoInicial(opcoes) {
+        return tarifarioGuardadoAoAbrir ? Math.max(0, opcoes.indexOf(tarifarioGuardadoAoAbrir.opcao)) : 0;
+    }
+
+    // O estado em parâmetros, para o link do «Partilhar» e do calendário (vazio nos valores de omissão
+    // do site). Não serve o da barra de endereço: esse também fica limpo nas preferências guardadas
+    // neste browser, e quem recebesse o link abria noutro tarifário.
+    let parametrosDoLink = '';
 
     function janelaValida(v) {
         return JANELAS_VALIDAS.includes(parseInt(v, 10));
@@ -556,6 +591,9 @@ document.addEventListener('DOMContentLoaded', function () {
         reporJanelaGuardada(urlParams.get('janela'));
         reporEnergiaGuardada(urlParams);
         reporLimiteGuardado(urlParams);
+        tarifarioGuardadoAoAbrir = lerTarifarioGuardado();
+        // Um link com tarifário reproduz o que se via: sem ?opcao=, abre na 1.ª opção e não na guardada
+        const linkComTarifario = paramTarifario !== null || paramOpcao !== null;
 
         const diaSelect = document.getElementById("dropdownDia");
         const tarifarioSelect = document.getElementById("dropdownTarifario");
@@ -576,8 +614,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         diaSelect.addEventListener("change", atualizaTarifario);
-        tarifarioSelect.addEventListener("change", atualizaOpcao);
-        opcaoSelect.addEventListener("change", desenhaGrafico);
+        tarifarioSelect.addEventListener("change", () => { atualizaOpcao(); guardarTarifario(); });
+        opcaoSelect.addEventListener("change", () => { desenhaGrafico(); guardarTarifario(); });
 
         function atualizaTarifario() {
             const dia = diaSelect.value;
@@ -601,7 +639,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (tarifarioSelecionadoIndex >= 0 && tarifarioSelecionadoIndex < tarifarios.length) {
                     tarifarioSelect.selectedIndex = tarifarioSelecionadoIndex;
                 } else {
-                    tarifarioSelect.selectedIndex = indiceTarifarioPadrao(tarifarios);
+                    tarifarioSelect.selectedIndex = indiceTarifarioInicial(tarifarios);
                 }
             }
             atualizaOpcao();
@@ -616,6 +654,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (opcaoSelecionadaIndex >= 0 && opcaoSelecionadaIndex < opcoes.length) {
                 opcaoSelect.selectedIndex = opcaoSelecionadaIndex;
+            } else if (opcaoSelecionadaIndex < 0 && !linkComTarifario) {
+                opcaoSelect.selectedIndex = indiceOpcaoInicial(opcoes);
             }
             desenhaGrafico();
         }
@@ -1030,6 +1070,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function atualizarPrecosAgora() {
         const container = document.getElementById('precosAgora');
         if (!container) return;
+        container.classList.remove('a-carregar');   // já há dados: deixa de guardar o lugar
 
         const limpar = () => {
             if (container.innerHTML !== '') container.innerHTML = '';
@@ -1286,7 +1327,7 @@ document.addEventListener('DOMContentLoaded', function () {
             descricao: `${sel.tarifario} | ${sel.opcao}: ${fmtPt(melhor.media, decimais)} €/kWh médios`
                 + (plano && melhor.custo !== null ? `, ${fmtPt(melhor.custo, 2)} € de energia` : '')
                 + ` (com TAR de energia, sem IVA). Das ${inicio} às ${fimTexto}.\nPreços horários: https://www.tiagofelicia.pt/precos-horarios`,
-            url: 'https://www.tiagofelicia.pt/precos-horarios' + window.location.search,
+            url: 'https://www.tiagofelicia.pt/precos-horarios' + parametrosDoLink,
             nome: `${aCal}${mCal}${dCal}-${inicio.slice(0, 5).replace(':', '')}`
         };
         const chipCalendario = `<button type="button" class="janela-chip calendario" title="Descarregar um evento (.ics) com esta janela, para o calendário do telemóvel ou do computador avisar 5 minutos antes" aria-label="Adicionar ao calendário">📅<span class="so-largo"> Calendário</span></button>`;
@@ -1532,29 +1573,32 @@ document.addEventListener('DOMContentLoaded', function () {
                 : (horasJanela === JANELA_PADRAO || horasJanela === janelaGuardadaAoAbrir))
                 && limiteAtual === limiteGuardadoAoAbrir;
 
-            // Verifica se as opções atuais são os valores por defeito
+            // Verifica se as opções atuais são aquelas com que a página abre neste browser
             const nomesTarifarios = Array.from(tarifarioSelect.options, o => o.value);
+            const nomesOpcoes = Array.from(opcaoSelect.options, o => o.value);
             const isDefault = (diaParam === 'hoje'
-                               && tarifarioSelect.selectedIndex === indiceTarifarioPadrao(nomesTarifarios)
-                               && opcaoParam === '0'
+                               && tarifarioSelect.selectedIndex === indiceTarifarioInicial(nomesTarifarios)
+                               && opcaoSelect.selectedIndex === indiceOpcaoInicial(nomesOpcoes)
                                && janelaPadrao);
 
-            if (isDefault) {
-                // Se for o estado padrão, limpa a querystring mantendo o link limpo
-                window.history.replaceState(null, '', window.location.pathname);
-            } else {
-                // Se o utilizador escolheu outras opções, atualiza o link com os parâmetros
-                const qp = new URLSearchParams();
-                qp.set('dia', diaParam);
-                qp.set('tarifario', tarifarioParam);
-                qp.set('opcao', opcaoParam);
-                if (modoJanela === 'energia' && energiaAtual) {
-                    qp.set('kwh', String(energiaAtual.kwh));
-                    qp.set('kw', String(energiaAtual.kw));
-                } else if (horasJanela !== JANELA_PADRAO) qp.set('janela', horasJanela.toString());
-                if (limiteAtual) qp.set('ate', limiteAtual);
-                window.history.replaceState(null, '', '?' + qp.toString());
-            }
+            const qp = new URLSearchParams();
+            qp.set('dia', diaParam);
+            qp.set('tarifario', tarifarioParam);
+            qp.set('opcao', opcaoParam);
+            if (modoJanela === 'energia' && energiaAtual) {
+                qp.set('kwh', String(energiaAtual.kwh));
+                qp.set('kw', String(energiaAtual.kw));
+            } else if (horasJanela !== JANELA_PADRAO) qp.set('janela', horasJanela.toString());
+            if (limiteAtual) qp.set('ate', limiteAtual);
+
+            // Se for o estado com que a página abre, limpa a querystring mantendo o link limpo
+            window.history.replaceState(null, '', isDefault ? window.location.pathname : '?' + qp.toString());
+
+            // Para outras pessoas ou aparelhos, só fica limpo nos valores de omissão do site
+            const deOmissao = diaParam === 'hoje'
+                && tarifarioSelect.selectedIndex === indiceTarifarioPadrao(nomesTarifarios) && opcaoParam === '0'
+                && modoJanela === 'duracao' && horasJanela === JANELA_PADRAO && !limiteAtual;
+            parametrosDoLink = deOmissao ? '' : '?' + qp.toString();
         })();
 
         mostrarFormula(tarifario, dadosEstruturados[dia]?.[tarifario]?.[opcao]);
@@ -1835,7 +1879,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // «Partilhar» (como no omie e no omie-diario): o link do que se está a ver — dia, tarifário, opção e
-    // janela já vão no URL — e um resumo do dia. No telemóvel abre a partilha do sistema; senão copia.
+    // janela — e um resumo do dia. No telemóvel abre a partilha do sistema; senão copia.
     window.partilharDia = async function() {
         const dia = document.getElementById('dropdownDia').value;
         const tarifario = document.getElementById('dropdownTarifario').value;
@@ -1853,7 +1897,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const linhaJanela = janela.length >= 2 && rotJanela
             ? `${rotJanela}: ${janela[0].split(' · ')[0]} · ${janela[1]}${ene && janela[2] ? ' · ' + janela[2] : ''}` : '';
         const resumo = [`⚡ Preços horários — ${tarifario} (${opcao})`, etiquetaDia(dia), ...chips, linhaJanela].filter(Boolean).join('\n');
-        const url = window.location.href;
+        const url = window.location.origin + window.location.pathname + parametrosDoLink;
         const textoCompleto = `${resumo}\n${url}`;
         if (navigator.share) {
             try { await navigator.share({ title: 'Preços horários — Tiago Felícia', text: resumo, url }); return; }
