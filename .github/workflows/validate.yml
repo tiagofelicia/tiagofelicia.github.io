@@ -1,25 +1,31 @@
 name: Validar HTML / JSON / Sitemap
 
 # Corre em cada push e PR para main que toque em ficheiros relevantes.
-# Falha o build se algum JSON-LD for inválido, sitemap.xml mal formado,
-# ou se houver referências a ficheiros locais inexistentes.
+# Falha se algum JSON-LD for inválido, o sitemap.xml estiver mal formado, um
+# JavaScript tiver erros de sintaxe ou uma ligação interna não tiver ficheiro.
 
 on:
   push:
     branches: [main]
     paths:
       - '**.html'
+      - '**.js'
+      - '**.css'
       - 'sitemap.xml'
       - 'images/site.webmanifest'
       - 'robots.txt'
+      - 'scripts/validar_ligacoes.py'
       - '.github/workflows/validate.yml'
   pull_request:
     branches: [main]
     paths:
       - '**.html'
+      - '**.js'
+      - '**.css'
       - 'sitemap.xml'
       - 'images/site.webmanifest'
       - 'robots.txt'
+      - 'scripts/validar_ligacoes.py'
 
 permissions:
   contents: read
@@ -119,30 +125,8 @@ jobs:
           # Não falhar por estes avisos — são apenas indicativos.
           "
 
-      - name: Verificar links internos (ficheiros referenciados existem)
-        run: |
-          python -c "
-          import re, glob, sys, os
-          missing = []
-          for f in sorted(glob.glob('*.html') + glob.glob('albufeira/*.html')):
-              with open(f, encoding='utf-8') as fh: c = fh.read()
-              # href ou src para ficheiros locais (.html, .css, .js, .png, .svg, .webp, .ico, .csv, .json, .webmanifest)
-              for m in re.finditer(r'(?:href|src|srcset)=[\"\']((?!https?://|//|mailto:|tel:|data:|javascript:|#)[^\"\']+)[\"\']', c):
-                  target = m.group(1).split('?')[0].split('#')[0]
-                  if not target: continue
-                  if target.startswith('/'):
-                      candidate = target.lstrip('/')
-                  else:
-                      candidate = target
-                  if not any(target.endswith(ext) for ext in ['.html', '.css', '.js', '.png', '.svg', '.webp', '.ico', '.csv', '.json', '.webmanifest', '.jpg', '.gif']):
-                      continue
-                  if not os.path.exists(candidate):
-                      missing.append((f, target))
-          if missing:
-              print(f'ERROS: {len(missing)} ficheiros referenciados não existem')
-              for src, tgt in missing[:50]:
-                  print(f'  {src} -> {tgt}')
-              sys.exit(1)
-          else:
-              print('Todos os links internos OK.')
-          "
+      - name: Verificar a sintaxe do JavaScript
+        run: node scripts/validar_sintaxe.js
+
+      - name: Verificar as ligações internas
+        run: python scripts/validar_ligacoes.py
