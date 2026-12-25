@@ -395,12 +395,12 @@
         .cmp-chip-name { font-weight: 600; }
         .cmp-chip-offset { display: inline-block; padding: 1px 5px; background: #f1f5f9; color: #475569; border-radius: 3px; font-size: 0.85em; font-variant-numeric: tabular-nums; }
         [data-theme="dark"] .cmp-chip-offset { background: #334155; color: #e2e8f0; }
-        .cmp-chip-remove { display: inline-block; padding: 0 5px; color: #94a3b8; font-size: 1.05em; line-height: 1; cursor: pointer; border-radius: 3px; user-select: none; }
+        .cmp-chip-remove { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; margin: -2px 0; padding: 0; border: 0; background: none; color: #64748b; font: inherit; font-size: 1.05em; line-height: 1; cursor: pointer; border-radius: 3px; user-select: none; }
         .cmp-chip-remove:hover { color: #dc2626; background: #fef2f2; }
         #add-compare-select { padding: 6px 8px; border: 1px dashed #94a3b8; border-radius: 4px; background: transparent; cursor: pointer; font-size: 0.9em; color: #475569; }
         #add-compare-select:disabled { opacity: 0.45; cursor: not-allowed; }
         [data-theme="dark"] .cmp-chip { background: #1e293b; color: #e2e8f0; border-color: #475569; }
-        [data-theme="dark"] .cmp-chip-remove { color: #64748b; }
+        [data-theme="dark"] .cmp-chip-remove { color: #94a3b8; }
         [data-theme="dark"] .cmp-chip-remove:hover { background: #450a0a; color: #fca5a5; }
         [data-theme="dark"] #add-compare-select { color: #cbd5e1; border-color: #64748b; }
 
@@ -842,7 +842,7 @@
 
     <div id="mapa-wrapper">
         <button class="btn-fullscreen" onclick="toggleFullscreen()" id="btn-fullscreen" title="Abrir mapa em ecrã inteiro" data-i18n="fsOpen" data-i18n-title="fsOpenTitle">&#x26F6; Ecrã inteiro</button>
-        <div id="mapa-container" role="img" aria-label="Mapa interativo dos preços de eletricidade nas zonas de licitação europeias" aria-describedby="ranked-list-content" data-i18n-aria="ariaMapa"></div>
+        <div id="mapa-container" role="region" aria-label="Mapa interativo dos preços de eletricidade nas zonas de licitação europeias" aria-describedby="ranked-list-content" data-i18n-aria="ariaMapa"></div>
     </div>
 
     <p class="nota-horas" id="nota-horas-mapa" data-i18n="notaLocal">Valores nas horas locais de cada zona</p>
@@ -932,7 +932,7 @@
             </div>
             <span class="heatmap-stats" id="heatmap-hour-stats"></span>
         </div>
-        <div id="heatmap-hour-container" role="img" aria-label="Heatmap horário" data-i18n-aria="ariaHmHour"></div>
+        <div id="heatmap-hour-container" tabindex="0" role="img" aria-label="Heatmap horário" data-i18n-aria="ariaHmHour"></div>
         <p class="export-credit" id="credit-heatmap-hour"></p>
     </div>
 
@@ -952,7 +952,7 @@
             </div>
             <span class="heatmap-stats" id="heatmap-week-stats"></span>
         </div>
-        <div id="heatmap-week-container" role="img" aria-label="Perfil semanal" data-i18n-aria="ariaHmWeek"></div>
+        <div id="heatmap-week-container" tabindex="0" role="img" aria-label="Perfil semanal" data-i18n-aria="ariaHmWeek"></div>
         <p class="export-credit" id="credit-heatmap-week"></p>
     </div>
 
@@ -1510,7 +1510,7 @@ document.addEventListener('DOMContentLoaded', function() {
             tipMonthAvg: ' — Média mensal: ', tipDaysParen: ' dias)',
             lblEnd7: 'Dia final dos 7 dias:', lblEndRolling: 'Dia final do mês deslizante:',
             icZona: 'Zona de licitação', icTouch: 'Toque numa zona do mapa', icHover: 'Passe o rato sobre uma zona',
-            cmpNone: '— nenhuma —',
+            cmpNone: '— nenhuma —', cmpRemove: 'Remover',
             tipAvgWeekHourPre: 'Média ', tipWeekHourSuf: ' ao longo da semana: ',
             hhNaoExiste: 'não existe (o relógio adianta uma hora)', hhRepetida: ' (hora repetida: média das 2 passagens)',
             tipHourTitle: 'Hora ', daysDot: ' dias · '
@@ -1707,7 +1707,7 @@ document.addEventListener('DOMContentLoaded', function() {
             tipMonthAvg: ' — Monthly average: ', tipDaysParen: ' days)',
             lblEnd7: 'End day of the 7 days:', lblEndRolling: 'End day of the rolling month:',
             icZona: 'Bidding zone', icTouch: 'Tap a zone on the map', icHover: 'Hover over a zone',
-            cmpNone: '— none —',
+            cmpNone: '— none —', cmpRemove: 'Remove',
             tipAvgWeekHourPre: 'Average ', tipWeekHourSuf: ' across the week: ',
             hhNaoExiste: 'does not exist (clocks go forward one hour)', hhRepetida: ' (repeated hour: average of both passes)',
             tipHourTitle: 'Time ', daysDot: ' days · '
@@ -3603,7 +3603,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var list = getCompareZones();
         var html = '';
         if (!list.length) {
-            html = '<span class="cmp-chip" style="border-left-color:transparent; color:var(--txt-cinza); font-style:italic;">' + T('cmpNone') + '</span>';
+            html = '<span class="cmp-chip" role="listitem" style="border-left-color:transparent; color:var(--txt-cinza); font-style:italic;">' + T('cmpNone') + '</span>';
         } else {
             var mainZ = (document.getElementById('global-zone-select') || {}).value;
             var refDate = (document.getElementById('seletor-data') || {}).value;
@@ -3614,7 +3614,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 var offTxt = off ? ' <span class="cmp-chip-offset" title="' + (LANG === 'en' ? 'Time-zone difference vs ' : 'Diferença de fuso horário face a ') + zoneName(mainZ) + '">' + off + '</span>' : '';
                 html += '<span class="cmp-chip" role="listitem" style="border-left-color:' + COMPARE_COLORS[i] + '">'
                       + zoneFlag(z) + ' <span class="cmp-chip-name">' + zoneName(z) + '</span>' + offTxt
-                      + '<span class="cmp-chip-remove" data-zone="' + z + '" title="Remover" aria-label="Remover ' + zoneName(z) + '">×</span>'
+                      + '<button type="button" class="cmp-chip-remove" data-zone="' + z + '" title="' + T('cmpRemove') + '" aria-label="' + T('cmpRemove') + ' ' + zoneName(z) + '">×</button>'
                       + '</span>';
             }
         }
@@ -3626,6 +3626,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 var z = this.getAttribute('data-zone');
                 removeCompareZone(z);
                 renderCompareChips();
+                if (addSel) addSel.focus({ preventScroll: true });   // o botão carregado já não existe: sem isto, o teclado voltava ao início da página
                 if (typeof updateChart === 'function') updateChart();
                 if (typeof updateIntradayChart === 'function') updateIntradayChart();
             });
@@ -3929,7 +3930,7 @@ document.addEventListener('DOMContentLoaded', function() {
                        hourMinLabel: hourMinLabel, hourMaxLabel: hourMaxLabel };
 
         var captionText = isPeriodo ? T('capPeriod') : T('capDaily');
-        var html = '<div class="table-scroll"><table class="ranked-table">';
+        var html = '<div class="table-scroll" tabindex="0"><table class="ranked-table">';
         html += '<caption class="sr-only">' + captionText + '</caption>';
         html += '<thead><tr>'
             + '<th class="rank-cell" scope="col">#</th>'

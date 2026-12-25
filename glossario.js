@@ -1098,7 +1098,8 @@
         'A': 1, 'CODE': 1, 'PRE': 1, 'KBD': 1, 'SCRIPT': 1, 'STYLE': 1,
         'NOSCRIPT': 1, 'INPUT': 1, 'TEXTAREA': 1, 'SELECT': 1, 'BUTTON': 1,
         'ABBR': 1, 'OPTION': 1, 'SVG': 1,
-        'H1': 1, 'H2': 1, 'H3': 1 // sem decorar nos cabeçalhos
+        'H1': 1, 'H2': 1, 'H3': 1, // sem decorar nos cabeçalhos
+        'SUMMARY': 1 // nem no título de uma caixa que abre e fecha: ficava um botão dentro de outro
     };
 
     // Construir lista de termos a decorar (ordenada por comprimento descendente

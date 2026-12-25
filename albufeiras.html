@@ -644,7 +644,7 @@
                     <button type="button" data-v="vazia">Mais vazias</button>
                 </div>
             </div>
-            <div class="tabela-box"><table class="tabela-alb" id="tabela-alb"></table></div>
+            <div class="tabela-box" tabindex="0" role="region" aria-label="Tabela das albufeiras"><table class="tabela-alb" id="tabela-alb"></table></div>
             <p class="nota-bloco">* A capacidade publicada é menor do que volumes já registados: os 100% são o maior volume registado. A data a laranja é a do último valor, quando não é do dia de referência; «semanal»: só tem um valor por semana, à segunda-feira; «provisório»: o valor do InfoÁgua (APA) às 23:00, enquanto o SNIRH não publica esse dia. Capacidade: boletim semanal da APA; as três do Tâmega, o Feiticeiro e o Pedrógão, CNPGB. Turbinamento e bombagem: APREN (Anuário 2026); Serra Serrada, Póvoa e Caia, CNPGB.</p>
             <div id="outras-centrais" hidden></div>
         </section>
@@ -702,7 +702,7 @@
             <div id="grafico-desc" class="grafico"></div>
             <p class="resumo-bloco" id="desc-resumo"></p>
             <h3 class="h3-bloco">O dia com mais descargas de cada ano hidrológico</h3>
-            <div class="tabela-box"><table class="tabela-alb" id="tabela-desc"></table></div>
+            <div class="tabela-box" tabindex="0" role="region" aria-label="Tabela do dia com mais descargas de cada ano hidrológico"><table class="tabela-alb" id="tabela-desc"></table></div>
         </section>
 
         <section id="bloco-espanha" class="grafico-box" hidden>
@@ -752,7 +752,7 @@
     <section class="grafico-box" id="bloco-fontes">
         <h2>📚 Fontes, atualização e limitações</h2>
         <p class="grafico-intro">De onde vem cada número desta página e das páginas de cada albufeira, quando se atualiza e o que não diz.</p>
-        <div class="tabela-box"><table class="tabela-alb tabela-fontes">
+        <div class="tabela-box" tabindex="0" role="region" aria-label="Tabela das fontes, da atualização e das limitações"><table class="tabela-alb tabela-fontes">
             <thead><tr><th scope="col" class="esq">O quê</th><th scope="col" class="esq">Fonte</th><th scope="col" class="esq">Atualização</th><th scope="col" class="esq">Limitações</th></tr></thead>
             <tbody>
                 <tr><th scope="row" class="esq">Volume e percentagem de cada albufeira</th><td class="esq" data-rot="Fonte">SNIRH (Agência Portuguesa do Ambiente), dados de base: o volume no fim de cada dia</td><td class="esq" data-rot="Atualização">Uma vez por dia; o valor de cada dia costuma aparecer na manhã seguinte. Enquanto o SNIRH não publica um dia, conta como provisório o valor do InfoÁgua (APA) às 23:00</td><td class="esq" data-rot="Limitações">As albufeiras de rega só têm um valor por semana. As mais recentes (Foz Tua, as três do Tâmega) só têm alguns anos de série. Os valores impossíveis (zeros, algarismos a mais) são retirados: cerca de 0,2%.</td></tr>
@@ -1477,7 +1477,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
             const fontes = [...new Set(cs.map(c => c.fonte))].join('; ');
-            el.innerHTML = `<div class="tabela-box"><table class="tabela-alb tabela-centrais"><caption>${esc(lista[0].nome)}: centrais que tiram água da albufeira</caption>`
+            el.innerHTML = `<div class="tabela-box" tabindex="0" role="region" aria-label="Tabela das centrais da albufeira"><table class="tabela-alb tabela-centrais"><caption>${esc(lista[0].nome)}: centrais que tiram água da albufeira</caption>`
                 + CAB_CENTRAIS + '<tbody>' + cs.map(linhaCentral).join('')
                 + `</tbody></table></div><p class="nota-bloco">Fonte: ${esc(fontes)}.</p>`;
             return;
@@ -1501,7 +1501,7 @@ document.addEventListener('DOMContentLoaded', function () {
             + '<p class="grafico-intro">Estão no Anuário 2026 da APREN, mas não tiram água de nenhuma destas albufeiras: três no rio Alva '
             + '(Desterro, Ponte de Jugais e Vila Cova), a fio de água ou com açudes pequenos, sem volume no SNIRH, e duas na Madeira '
             + '(Calheta III e Socorridos), fora da rede do SNIRH.</p>'
-            + `<div class="tabela-box"><table class="tabela-alb tabela-centrais">${CAB_CENTRAIS}<tbody>${OUTRAS.map(linhaCentral).join('')}</tbody></table></div>`
+            + `<div class="tabela-box" tabindex="0" role="region" aria-label="Tabela das outras grandes centrais hídricas"><table class="tabela-alb tabela-centrais">${CAB_CENTRAIS}<tbody>${OUTRAS.map(linhaCentral).join('')}</tbody></table></div>`
             + `<p class="nota-bloco">Fonte: ${esc(fontes)}. Com elas, as ${todas.length} centrais desta página somam <strong>${fmtMW(soma('mw'))}</strong> de `
             + `turbinamento e <strong>${fmtMW(soma('bomb'))}</strong> de bombagem.</p>`;
     }
@@ -2315,6 +2315,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 + `<br><span class="pop-quando">${ag.quando}, InfoÁgua (APA); não entra nas contas de Portugal</span>`;
             const m = L.marker([e.lat, e.lon], { alt: e.nome, riseOnHover: true,
                 icon: L.divIcon({ className: 'marca-es', html: `<span style="background:${corPct(ag.pct)}"></span>`, iconSize: [16, 16] }) });
+            // O Leaflet só passa o «alt» às imagens: este sinal é um <div> e ficava sem nome nos leitores de ecrã
+            m.on('add', () => m.getElement().setAttribute('aria-label', `${e.nome}, Espanha`));
             m.bindTooltip(txt, { direction: 'top', offset: [0, -8], className: 'mapa-dica' });
             m.bindPopup(txt, { className: 'mapa-popup' });
             m.on('popupopen', () => m.getTooltip().setOpacity(0));
