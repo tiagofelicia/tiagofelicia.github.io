@@ -121,7 +121,7 @@
             full: 'Comercializador de Último Recurso',
             cat: 'regulacao',
             short: 'Comercializador regulado que aplica a Tarifa Regulada definida anualmente pela ERSE.',
-            long: '<p>O <strong>CUR</strong> é obrigado a fornecer energia a quem o solicite, a preços regulados pela ERSE. Em Portugal, a SU Eletricidade (eletricidade) e a Galp/Floene e Gás SU (gás) são CUR para os respetivos setores.</p>',
+            long: '<p>O <strong>CUR</strong> é obrigado a fornecer energia a quem o solicite, a preços regulados pela ERSE. Em Portugal, a SU Eletricidade (eletricidade) e a Floene, a CUR Gás Natural (do grupo Galp), a Gás SU e a Sonorgás (gás) são CUR para os respetivos setores.</p>',
             related: ['ERSE', 'TT']
         },
         'TAR': {
@@ -453,7 +453,7 @@
             full: 'Comercializadores de Último Recurso de Gás Natural',
             cat: 'mercado',
             short: 'Em gás natural, o CUR varia consoante o município. Existem 11 CUR ligados às 11 distribuidoras (ORD).',
-            long: '<p>No gás natural <strong>o CUR varia consoante o município</strong>, ligado à respetiva distribuidora (ORD). Os 11 CUR em Portugal Continental são:</p><table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:0.92em;"><thead><tr><th style="text-align:left;padding:4px 8px;border-bottom:1px solid #cbd5e1;">ORD / Distribuidora</th><th style="text-align:left;padding:4px 8px;border-bottom:1px solid #cbd5e1;">CUR</th></tr></thead><tbody><tr><td style="padding:3px 8px;">BeiraGás</td><td style="padding:3px 8px;">BeiraGás – Floene CUR</td></tr><tr><td style="padding:3px 8px;">DianaGás</td><td style="padding:3px 8px;">DianaGás – Floene CUR</td></tr><tr><td style="padding:3px 8px;">DurienseGás</td><td style="padding:3px 8px;">DurienseGás – Floene CUR</td></tr><tr><td style="padding:3px 8px;">LisboaGás</td><td style="padding:3px 8px;">LisboaGás – Galp CUR</td></tr><tr><td style="padding:3px 8px;">LusitaniaGás</td><td style="padding:3px 8px;">LusitaniaGás – Galp CUR</td></tr><tr><td style="padding:3px 8px;">MediGás</td><td style="padding:3px 8px;">MediGás – Floene CUR</td></tr><tr><td style="padding:3px 8px;">PaxGás</td><td style="padding:3px 8px;">PaxGás – Floene CUR</td></tr><tr><td style="padding:3px 8px;">Portgás</td><td style="padding:3px 8px;">Gás SU CUR</td></tr><tr><td style="padding:3px 8px;">SetGás</td><td style="padding:3px 8px;">SetGás – Galp CUR</td></tr><tr><td style="padding:3px 8px;">Sonorgás</td><td style="padding:3px 8px;">Sonorgas CUR</td></tr><tr><td style="padding:3px 8px;">TagusGás</td><td style="padding:3px 8px;">TagusGás – Floene CUR</td></tr></tbody></table><p>Os 4 grupos comerciais — <strong>Floene</strong> (6 ORD, 48 municípios), <strong>Galp</strong> (3 ORD, 58 municípios), <strong>Gás SU</strong> (Portgás, 29 municípios) e <strong>Sonorgás</strong> (34 municípios) — cobrem os 169 municípios servidos por gás natural canalizado.</p><p>Para a lista completa com municípios e valores TOS, consulte <a href="/lista-cur-gas">CUR e ORD de Gás Natural</a>.</p>',
+            long: '<p>No gás natural <strong>o CUR varia consoante o município</strong>, ligado à respetiva distribuidora (ORD). Os 11 CUR em Portugal Continental são:</p><table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:0.92em;"><thead><tr><th style="text-align:left;padding:4px 8px;border-bottom:1px solid #cbd5e1;">ORD / Distribuidora</th><th style="text-align:left;padding:4px 8px;border-bottom:1px solid #cbd5e1;">CUR</th></tr></thead><tbody><tr><td style="padding:3px 8px;">BeiraGás</td><td style="padding:3px 8px;">BeiraGás – Floene CUR</td></tr><tr><td style="padding:3px 8px;">DianaGás</td><td style="padding:3px 8px;">DianaGás – Floene CUR</td></tr><tr><td style="padding:3px 8px;">DurienseGás</td><td style="padding:3px 8px;">DurienseGás – Floene CUR</td></tr><tr><td style="padding:3px 8px;">LisboaGás</td><td style="padding:3px 8px;">LisboaGás – CUR Gás Natural</td></tr><tr><td style="padding:3px 8px;">LusitaniaGás</td><td style="padding:3px 8px;">LusitaniaGás – CUR Gás Natural</td></tr><tr><td style="padding:3px 8px;">MediGás</td><td style="padding:3px 8px;">MediGás – Floene CUR</td></tr><tr><td style="padding:3px 8px;">PaxGás</td><td style="padding:3px 8px;">PaxGás – Floene CUR</td></tr><tr><td style="padding:3px 8px;">Portgás</td><td style="padding:3px 8px;">Gás SU CUR</td></tr><tr><td style="padding:3px 8px;">SetGás</td><td style="padding:3px 8px;">SetGás – CUR Gás Natural</td></tr><tr><td style="padding:3px 8px;">Sonorgás</td><td style="padding:3px 8px;">Sonorgas CUR</td></tr><tr><td style="padding:3px 8px;">TagusGás</td><td style="padding:3px 8px;">TagusGás – Floene CUR</td></tr></tbody></table><p>Os 4 grupos comerciais — <strong>Floene</strong> (6 ORD, 48 municípios), <strong>Galp</strong> (3 ORD, 58 municípios), <strong>Gás SU</strong> (Portgás, 29 municípios) e <strong>Sonorgás</strong> (34 municípios) — cobrem os 169 municípios servidos por gás natural canalizado.</p><p>Para a lista completa com municípios e valores TOS, consulte <a href="/lista-cur-gas">CUR e ORD de Gás Natural</a>.</p>',
             related: ['CUR', 'Distribuidoras de Gás'],
             autoDec: false
         },
@@ -1108,15 +1108,14 @@
         return GL[k].autoDec !== false;
     }).sort(function(a, b) { return b.length - a.length; });
 
-    // Compilar regex por termo (case-sensitive para siglas; case-insensitive para nomes longos)
-    var TERMO_REGEX = {};
-    TERMOS_AUTODEC.forEach(function(t) {
-        // Escapar caracteres especiais
-        var escaped = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        // Para termos só em maiúsculas/com hífens (siglas) → case-sensitive + word boundary;
-        // para nomes próprios capitalizados → case-sensitive idem.
-        TERMO_REGEX[t] = new RegExp('\\b' + escaped + '\\b');
-    });
+    // Uma só expressão com todos os termos por decorar (case-sensitive, palavra inteira): dá logo a 1.ª ocorrência no texto
+    // e, na mesma posição, o termo mais comprido, porque vêm por essa ordem. É refeita quando um termo fica decorado.
+    function expressaoDosTermos() {
+        var faltam = TERMOS_AUTODEC.filter(function(t) { return !jaDecorado[t]; });
+        return faltam.length ? new RegExp('\\b(?:' + faltam.map(function(t) {
+            return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');   // escapar caracteres especiais
+        }).join('|') + ')\\b') : null;
+    }
 
     function nodoIgnoravel(node) {
         if (!node) return true;
@@ -1141,30 +1140,16 @@
     // Quais termos já foram decorados nesta página (1ª ocorrência apenas)
     var jaDecorado = {};
 
-    function decorarTexto(textNode) {
-        if (!textNode || textNode.nodeType !== 3) return;
-        if (ascendIgnoravel(textNode.parentNode)) return;
-
+    // Decora o primeiro termo (não-decorado ainda) que aparece neste nó; devolve true se decorou
+    function decorarTexto(textNode, expressao) {
         var texto = textNode.nodeValue;
-        if (!texto || texto.length < 2) return;
-
-        // Encontrar o primeiro termo (não-decorado ainda) que aparece neste nó
-        var melhor = null;
-        for (var i = 0; i < TERMOS_AUTODEC.length; i++) {
-            var t = TERMOS_AUTODEC[i];
-            if (jaDecorado[t]) continue;
-            var m = texto.match(TERMO_REGEX[t]);
-            if (m && (!melhor || m.index < melhor.idx)) {
-                melhor = { t: t, idx: m.index, m: m[0] };
-                if (m.index === 0) break;
-            }
-        }
-
-        if (!melhor) return;
+        var m = texto && expressao.exec(texto);
+        if (!m) return false;
+        var melhor = { t: m[0], idx: m.index };
 
         // Substituir o texto
         var antes = texto.slice(0, melhor.idx);
-        var matched = melhor.m;
+        var matched = melhor.t;
         var depois = texto.slice(melhor.idx + matched.length);
 
         var pai = textNode.parentNode;
@@ -1185,15 +1170,17 @@
         textNode.nodeValue = depois;
 
         jaDecorado[melhor.t] = true;
+        return true;
     }
 
     function caminharENodecorar(root) {
-        if (!root) return;
-        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        if (!root || ascendIgnoravel(root)) return;
+        // Os elementos a ignorar saltam-se com tudo o que têm dentro (FILTER_REJECT): nas páginas com tabelas grandes,
+        // subir até ao topo da página a partir de cada texto demorava mais de um segundo num telemóvel
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
             acceptNode: function(node) {
-                if (!node.nodeValue || node.nodeValue.length < 2) return NodeFilter.FILTER_REJECT;
-                if (ascendIgnoravel(node.parentNode)) return NodeFilter.FILTER_REJECT;
-                return NodeFilter.FILTER_ACCEPT;
+                if (node.nodeType === 1) return nodoIgnoravel(node) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+                return node.nodeValue && node.nodeValue.length >= 2 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
             }
         });
         // Coletar nós primeiro (para não invalidar o walker ao mutar o DOM)
@@ -1201,9 +1188,9 @@
         var n;
         while ((n = walker.nextNode())) nodos.push(n);
 
-        for (var i = 0; i < nodos.length; i++) {
-            if (Object.keys(jaDecorado).length === TERMOS_AUTODEC.length) break;
-            decorarTexto(nodos[i]);
+        var expressao = expressaoDosTermos();
+        for (var i = 0; i < nodos.length && expressao; i++) {
+            if (decorarTexto(nodos[i], expressao)) expressao = expressaoDosTermos();
         }
     }
 
