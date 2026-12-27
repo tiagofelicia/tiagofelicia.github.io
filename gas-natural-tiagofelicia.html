@@ -1625,9 +1625,15 @@
 
 <script>
 // === Carregar menu.html e footer.html do site ===
+// Com getElementById e não byId: vindo de outra página do site, o menu já está na cache do browser e chega antes de
+// o byId existir (é definido no script grande, depois do regras_tar.js); a página ficava sem menu e sem rodapé.
 (function() {
-    fetch('/menu.html').then(r => r.ok ? r.text() : '').then(html => { if(html) byId('menu-placeholder').innerHTML = html; }).catch(() => {});
-    fetch('/footer.html').then(r => r.ok ? r.text() : '').then(html => { if(html) byId('footer-placeholder').innerHTML = html; }).catch(() => {});
+    fetch('/menu.html').then(r => r.ok ? r.text() : '').then(html => {
+        if(!html) return;
+        document.getElementById('menu-placeholder').innerHTML = html;
+        if(window.refreshDarkModeIcon) refreshDarkModeIcon();   // o botão do tema vem com a lua: fica com o ícone do modo em uso
+    }).catch(() => {});
+    fetch('/footer.html').then(r => r.ok ? r.text() : '').then(html => { if(html) document.getElementById('footer-placeholder').innerHTML = html; }).catch(() => {});
 })();
 </script>
 
