@@ -169,232 +169,6 @@
   ]
 }
     </script>
-</head>
-<body>
-<a href="#main-content" class="skip-link">Saltar para o conteúdo</a>
-
-
-
-<div id="menu-placeholder"></div>
-<nav class="breadcrumb" aria-label="breadcrumb">
-    <ol>
-        <li><a href="/">Início</a></li>
-        <li>Eletricidade e Gás</li>
-        <li aria-current="page">Preços Horários</li>
-    </ol>
-</nav>
-
-
-    <main id="main-content">
-        <section id="hourly-prices">
-            <h1>Preço da Luz Hoje, Hora a Hora, no Tarifário Indexado</h1>
-            <p class="ph-omie-mercado">Procura o preço OMIE do mercado (€/MWh)? Veja o <a href="/omie-diario">OMIE Diário</a>.</p>
-            
-            <div class="dropdown-container" data-barra-periodo data-bp-lista="#dropdownDia">
-
-                <div class="dropdown-item">
-                    <label for="dropdownDia">Dia</label>
-                    <select id="dropdownDia"></select>
-                </div>
-
-                <div class="dropdown-item">
-                    <label for="dropdownTarifario">Tarifário</label>
-                    <select id="dropdownTarifario"></select>
-                </div>
-
-                <div class="dropdown-item">
-                    <label for="dropdownOpcao"><span class="so-largo">Opção Horária e Ciclo</span><span class="so-estreito">Opção</span></label>
-                    <select id="dropdownOpcao"></select>
-                </div>
-
-            </div>
-
-            <!-- Logo a seguir aos seletores: no telemóvel, por baixo da vista e do resumo do dia, ficava quase no fim do 1.º ecrã -->
-            <div id="precosAgora" class="precos-agora a-carregar" aria-live="polite"></div>
-
-            <div class="controles-vista">
-                <div class="vista-container" role="radiogroup" aria-label="Vista do gráfico e tabela">
-                    <span class="vista-label">Vista:</span>
-                    <label><input type="radio" name="vista" value="quartohoraria" checked onchange="desenhaGrafico()"> <span>Quarto-horária</span></label>
-                    <label><input type="radio" name="vista" value="horaria" onchange="desenhaGrafico()"> <span>Horária</span></label>
-                </div>
-                <label id="sobreporAmanhaContainer" class="sobrepor-amanha" style="display:none;">
-                    <input type="checkbox" id="checkboxSobreporAmanha" onchange="desenhaGrafico()"> Sobrepor amanhã
-                </label>
-                <button type="button" id="btnPartilhar" class="btn-partilhar" onclick="partilharDia()" title="Copiar/partilhar o link e um resumo deste dia" aria-label="Partilhar"><span aria-hidden="true">📤</span> Partilhar</button>
-            </div>
-
-            <div id="miniResumo" class="mini-resumo" aria-live="polite"></div>
-
-            <div class="janela-container">
-                <div class="janela-controlo">
-                    <span class="janela-label"><span class="so-largo">Melhor janela:</span><span class="so-estreito">Janela:</span></span>
-                    <span class="janela-modo" role="radiogroup" aria-label="Escolher a janela pela duração ou pela energia">
-                        <label title="Para um aparelho com um programa de duração conhecida (uma máquina de lavar, um forno…)"><input type="radio" name="janelaModo" value="duracao" checked> <span>Duração</span></label>
-                        <label title="Para consumir ou carregar uma quantidade de energia a uma dada potência (um carro elétrico, uma bateria, um termoacumulador ou outro aparelho)"><input type="radio" name="janelaModo" value="energia"> <span>Energia</span></label>
-                    </span>
-                    <span id="janelaDuracoes" class="janela-opcoes" role="radiogroup" aria-label="Duração da janela de consumo">
-                        <label title="1h — forno, secador de cabelo, ciclo rápido"><input type="radio" name="janela" value="1" onchange="desenhaGrafico()"> <span>1h</span></label>
-                        <label title="2h — máquina de lavar roupa"><input type="radio" name="janela" value="2" checked onchange="desenhaGrafico()"> <span>2h</span></label>
-                        <label title="3h — máquina de lavar loiça, ciclo longo de roupa"><input type="radio" name="janela" value="3" onchange="desenhaGrafico()"> <span>3h</span></label>
-                        <label title="4h — termoacumulador, bomba de calor"><input type="radio" name="janela" value="4" onchange="desenhaGrafico()"> <span>4h</span></label>
-                        <label title="6h — carro elétrico, acumulação de água quente"><input type="radio" name="janela" value="6" onchange="desenhaGrafico()"> <span>6h</span></label>
-                        <label title="8h — carregamento noturno de carro elétrico"><input type="radio" name="janela" value="8" onchange="desenhaGrafico()"> <span>8h</span></label>
-                    </span>
-                    <span id="janelaEnergia" class="janela-opcoes janela-energia" hidden>
-                        <label class="janela-campo" title="A energia a consumir ou a carregar, em kWh"><input type="number" id="janelaKwh" min="0.1" max="500" step="0.1" value="10" inputmode="decimal" aria-label="Energia a consumir ou carregar, em kWh"> kWh</label>
-                        <span class="janela-a">a</span>
-                        <label class="janela-campo" title="A potência a que o aparelho consome ou carrega, em kW"><input type="number" id="janelaKw" min="0.1" max="50" step="0.1" value="3.7" inputmode="decimal" aria-label="Potência, em kW"> kW</label>
-                        <span id="janelaDuracaoCalc" class="janela-duracao-calc" title="A duração que sai da energia e da potência"></span>
-                        <span id="janelaPotencias" class="janela-potencias" role="group" aria-label="Potências típicas">
-                            <button type="button" data-kw="2.3" title="2,3 kW — uma tomada comum (10 A, monofásico)">2,3 kW</button>
-                            <button type="button" data-kw="3.7" title="3,7 kW — 16 A, monofásico">3,7 kW</button>
-                            <button type="button" data-kw="7.4" title="7,4 kW — 32 A, monofásico">7,4 kW</button>
-                            <button type="button" data-kw="11" title="11 kW — 16 A, trifásico">11 kW</button>
-                        </span>
-                    </span>
-                    <span class="janela-limite" title="Opcional: a janela tem de acabar até esta hora (hoje, se ainda não passou; senão amanhã). Sem hora, não há limite.">
-                        <span class="janela-limite-rot"><span class="so-largo">Acabar até às</span><span class="so-estreito">Até às</span></span>
-                        <input type="time" id="janelaLimite" step="900" aria-label="Hora a que a janela tem de acabar (opcional)">
-                        <button type="button" id="janelaLimiteLimpar" class="janela-limite-limpar" title="Sem hora limite" aria-label="Tirar a hora limite" hidden>×</button>
-                    </span>
-                </div>
-                <div id="janelaResultado" class="janela-resultado" aria-live="polite"></div>
-            </div>
-
-            <div id="container-chart" style="width: 100%;"></div>
-
-            <nav class="ver-tambem" aria-label="Ver também">
-                <a id="verOmieDiario" href="/omie-diario">📊 OMIE deste dia em detalhe: Portugal e Espanha, médias por ciclo e futuros</a>
-            </nav>
-
-            <div class="link-section">
-                <p>https://www.tiagofelicia.pt/precos-horarios</p>
-            </div>
-
-            <details id="formula-details" style="max-width:95%; margin: 10px auto 20px auto; display:none;">
-                <summary style="cursor:pointer; font-weight:bold; font-size:0.95em; color:#495057; padding:6px 0;">Fórmula de cálculo do tarifário selecionado</summary>
-                <div id="formula-container"></div>
-            </details>
-
-            <div style="text-align:center; margin: 20px;">
-                <label>
-                    <input type="checkbox" id="checkboxSimular" onchange="controlarTabela()" checked> <span id="labelSimular">Simular consumos quarto-horários?</span>
-                </label>
-            </div>
-
-            <div id="tabelaContainer" style="display:none;">
-                <h3 id="tabelaTitulo">Tabela Quarto-horária</h3>
-                <p id="subtituloTabela"></p>
-                <div class="tabela-acoes">
-                    <div class="preencher-consumos" role="group" aria-label="Preencher os consumos da tabela">
-                        <span class="preencher-rotulo">Repartir</span>
-                        <input type="number" id="preencherKwh" min="0" step="0.1" value="8" inputmode="decimal" aria-label="Consumo total a repartir, em kWh" title="Consumo total a repartir (kWh); uma casa gasta tipicamente 6 a 10 kWh por dia"> kWh
-                        <select id="preencherModo" aria-label="Como repartir o consumo">
-                            <option value="perfil">com o perfil típico de uma casa (ERSE)</option>
-                            <option value="igual">por igual ao longo do dia</option>
-                            <option value="janela">na melhor janela de 2h do dia</option>
-                            <option value="energia">na melhor janela para 10 kWh a 3,7 kW</option>
-                        </select>
-                        <button type="button" id="btnPreencher" class="btn-limpar-consumos">Preencher</button>
-                    </div>
-                    <button type="button" id="btnLimparConsumos" class="btn-limpar-consumos" title="Limpa todos os consumos gravados desta vista (Horária ou Quarto-horária)">Limpar consumos gravados</button>
-                </div>
-                <table id="tabelaHoraria">
-        <caption class="sr-only">Preços quarto-horários OMIE e custo do consumo por hora</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col" id="thHora">Hora PT</th>
-                            <th scope="col" id="thOmie">OMIE (€/MWh)</th>
-                            <th scope="col">Preço Médio (€/kWh)</th>
-                            <th scope="col" id="thConsumo">Consumo horário (kWh)</th>
-                            <th scope="col" id="thCusto">Custo horário (€)</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="3"><b>Totais:</b></td>
-                            <td id="somaConsumo"></td>
-                            <td id="somaCusto"></td>
-                        </tr>
-                        <tr>
-                            <td colspan="4"><b>Média Ponderada (€/kWh):</b></td>
-                            <td id="mediaPonderada"></td>
-                        </tr>
-                    </tfoot>
-                </table>
-                <!-- Sem aria-live: é uma tabela de dados que se recalcula a cada tecla escrita
-                     nos consumos. Anunciá-la inteira a cada carácter era pior do que o silêncio;
-                     quem usa leitor de ecrã navega até ela quando quiser. -->
-                <div id="comparacaoOpcoes" class="comparacao-opcoes"></div>
-            </div>
-            <article class="content-support" style="margin-top: 30px;">
-                <h2>Como Otimizar o Consumo com Preços Horários</h2>
-                <p>Esta ferramenta é especialmente útil para quem tem ou pondera aderir a um <strong>tarifário dinâmico (indexado ao OMIE)</strong>. Nestes tarifários, o preço que paga pela energia muda a cada hora, acompanhando o valor do mercado grossista.</p>
-                
-                <details class="faq-item">
-                    <summary><strong>Como usar este simulador?</strong></summary>
-                    <div class="faq-content">
-                        <p>Selecione o dia, o seu tarifário e a opção horária. O gráfico mostra a curva de preços desse dia. Na tabela por baixo do gráfico (a opção "Simular consumos" vem ligada), escreva o consumo (em kWh) de cada quarto de hora ou hora, ou use "Preencher" para repartir um total pelo perfil típico de uma casa, por igual ou na melhor janela do dia. O simulador calcula o custo de cada período e o total, e compara-o com as outras opções horárias do mesmo tarifário e com os outros tarifários indexados, o que ajuda a perceber o impacto de concentrar os maiores consumos (como carregar um veículo elétrico ou usar a máquina de lavar) nas horas mais baratas.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item">
-                    <summary><strong>A que horas é mais barata a eletricidade?</strong></summary>
-                    <div class="faq-content">
-                        <p>Muda todos os dias, porque o preço resulta do equilíbrio entre a procura e a produção disponível. Em Portugal, com o peso que a produção solar já tem, as horas mais baratas tendem a concentrar-se no período solar (sensivelmente entre as 11h e as 17h) e na madrugada, e as mais caras ao início da noite, quando o sol se põe e o consumo doméstico sobe. Há, no entanto, dias em que esta ordem se inverte — por isso a resposta fiável é sempre o gráfico do próprio dia.</p>
-                        <p>Para não ter de o interpretar, use o indicador <strong>"Melhor janela"</strong> no topo da página: mostra o bloco de 1 a 8 horas seguidas com o preço médio mais baixo, já a contar apenas com o que falta do dia — e, nas durações mais longas, a janela pode atravessar a meia-noite e entrar por amanhã. Em «Energia», escreva os kWh que quer consumir ou carregar (num carro, numa bateria, num termoacumulador ou noutro aparelho) e a potência a que o aparelho os gasta: a página calcula a duração, procura as horas seguidas que ficam mais baratas e diz quanto custa essa energia e quanto poupa face a começar já. Nas duas formas pode dizer até que horas a janela tem de acabar e descarregar a janela para o calendário do telemóvel, com um aviso 5 minutos antes.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item">
-                    <summary><strong>Os preços mostrados incluem IVA?</strong></summary>
-                    <div class="faq-content">
-                        <p>Não. Os valores em €/kWh são o preço da energia, já com a TAR de energia incluída, mas <strong>sem IVA</strong>, sem o imposto especial de consumo (IEC), sem o termo fixo de potência e sem taxas (DGEG e contribuição audiovisual). Servem para comparar horas dentro do mesmo dia e para comparar tarifários indexados entre si, não para reproduzir o total da fatura. Para o valor final da fatura, use o <a href="/eletricidade-tiagofelicia">simulador de eletricidade</a>.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item">
-                    <summary><strong>O que é o OMIE?</strong></summary>
-                    <div class="faq-content">
-                        <p>O <strong>OMIE (Operador do Mercado Ibérico de Energia)</strong> gere o mercado grossista diário de eletricidade de Portugal e Espanha (MIBEL). O preço de cada período resulta de um leilão para o dia seguinte, onde a oferta mais barata entra primeiro. É esse preço que serve de base aos tarifários indexados — a que cada comercializador soma perdas, tarifas de acesso às redes e a sua margem. Pode consultar o <a href="/omie">histórico de preços OMIE</a> desde 2010 e as <a href="/formulas-tarifarios-indexados">fórmulas de cada tarifário indexado</a>.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item">
-                    <summary><strong>Porque é que o preço muda a cada 15 minutos?</strong></summary>
-                    <div class="faq-content">
-                        <p>Desde <strong>1 de outubro de 2025</strong>, o mercado diário europeu passou a ser leiloado em períodos de 15 minutos em vez de horas. Por isso cada dia tem 96 preços em vez de 24, e o gráfico tem a vista "Quarto-horária". A vista "Horária" mostra a média dos quatro quartos de hora de cada hora — mais legível, mas menos rigorosa para quem tem um tarifário que factura ao quarto de hora.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item">
-                    <summary><strong>Porque é que o preço do OMIE às vezes é negativo?</strong></summary>
-                    <div class="faq-content">
-                        <p>Acontece quando há muito mais produção disponível do que consumo — tipicamente em horas de sol forte ou muito vento, com procura baixa. Nesses períodos há produtores para quem sai mais barato pagar para continuar a produzir do que parar e voltar a arrancar, e o preço de mercado desce abaixo de zero. Ainda assim, o preço final do seu tarifário pode continuar positivo, porque as tarifas de acesso às redes e a margem do comercializador somam-se sempre.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item">
-                    <summary><strong>A que horas ficam disponíveis os preços de amanhã?</strong></summary>
-                    <div class="faq-content">
-                        <p>O leilão do mercado diário fecha às 12h em hora de Espanha (CET), 11h em Portugal, e os resultados são publicados pouco antes do meio-dia em Portugal, pelo que os preços de amanhã costumam ficar disponíveis aqui por volta das 12h. Quando já existem, aparecem no seletor "Dia" e fica disponível a opção <strong>"Sobrepor amanhã"</strong>, que desenha a curva de amanhã por cima da de hoje para as poder comparar.</p>
-                    </div>
-                </details>
-
-                <details class="faq-item">
-                    <summary><strong>Estes preços aplicam-se ao meu tarifário?</strong></summary>
-                    <div class="faq-content">
-                        <p>Só se tiver um tarifário <strong>indexado ao OMIE</strong> — são os que constam do seletor "Tarifário". Se tiver um tarifário de preço fixo, o que paga pela energia não muda ao longo do dia (muda apenas entre períodos horários, se tiver opção bi ou tri-horária), e este gráfico serve-lhe só para perceber o comportamento do mercado. Se tem um tarifário indexado que não está na lista, o cálculo mais aproximado é o do tarifário com fórmula semelhante — as fórmulas usadas estão em "Fórmula de cálculo do tarifário selecionado", logo abaixo do gráfico.</p>
-                    </div>
-                </details>
-            </article>
-        </section>
-    </main>
-
-<div id="footer-placeholder"></div>
-
     <style>
         /* Para quem procura o preço do mercado e não o do tarifário (lote 211) */
         .ph-omie-mercado { margin: -8px 0 16px; font-size: 0.9em; color: #555; }
@@ -655,6 +429,232 @@
         #formula-container .formula-extra { display: inline-block; border: 1px dashed #94a3b8; border-radius: 4px; padding: 0 5px; line-height: 1.6; background: #fff; }
         #formula-container .formula-sem-extras { font-size: 0.88em; color: #64748b; margin: -4px 0 10px 0; }
     </style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Saltar para o conteúdo</a>
+
+
+
+<div id="menu-placeholder"></div>
+<nav class="breadcrumb" aria-label="breadcrumb">
+    <ol>
+        <li><a href="/">Início</a></li>
+        <li>Eletricidade e Gás</li>
+        <li aria-current="page">Preços Horários</li>
+    </ol>
+</nav>
+
+
+    <main id="main-content">
+        <section id="hourly-prices">
+            <h1>Preço da Luz Hoje, Hora a Hora, no Tarifário Indexado</h1>
+            <p class="ph-omie-mercado">Procura o preço OMIE do mercado (€/MWh)? Veja o <a href="/omie-diario">OMIE Diário</a>.</p>
+            
+            <div class="dropdown-container" data-barra-periodo data-bp-lista="#dropdownDia">
+
+                <div class="dropdown-item">
+                    <label for="dropdownDia">Dia</label>
+                    <select id="dropdownDia"></select>
+                </div>
+
+                <div class="dropdown-item">
+                    <label for="dropdownTarifario">Tarifário</label>
+                    <select id="dropdownTarifario"></select>
+                </div>
+
+                <div class="dropdown-item">
+                    <label for="dropdownOpcao"><span class="so-largo">Opção Horária e Ciclo</span><span class="so-estreito">Opção</span></label>
+                    <select id="dropdownOpcao"></select>
+                </div>
+
+            </div>
+
+            <!-- Logo a seguir aos seletores: no telemóvel, por baixo da vista e do resumo do dia, ficava quase no fim do 1.º ecrã -->
+            <div id="precosAgora" class="precos-agora a-carregar" aria-live="polite"></div>
+
+            <div class="controles-vista">
+                <div class="vista-container" role="radiogroup" aria-label="Vista do gráfico e tabela">
+                    <span class="vista-label">Vista:</span>
+                    <label><input type="radio" name="vista" value="quartohoraria" checked onchange="desenhaGrafico()"> <span>Quarto-horária</span></label>
+                    <label><input type="radio" name="vista" value="horaria" onchange="desenhaGrafico()"> <span>Horária</span></label>
+                </div>
+                <label id="sobreporAmanhaContainer" class="sobrepor-amanha" style="display:none;">
+                    <input type="checkbox" id="checkboxSobreporAmanha" onchange="desenhaGrafico()"> Sobrepor amanhã
+                </label>
+                <button type="button" id="btnPartilhar" class="btn-partilhar" onclick="partilharDia()" title="Copiar/partilhar o link e um resumo deste dia" aria-label="Partilhar"><span aria-hidden="true">📤</span> Partilhar</button>
+            </div>
+
+            <div id="miniResumo" class="mini-resumo" aria-live="polite"></div>
+
+            <div class="janela-container">
+                <div class="janela-controlo">
+                    <span class="janela-label"><span class="so-largo">Melhor janela:</span><span class="so-estreito">Janela:</span></span>
+                    <span class="janela-modo" role="radiogroup" aria-label="Escolher a janela pela duração ou pela energia">
+                        <label title="Para um aparelho com um programa de duração conhecida (uma máquina de lavar, um forno…)"><input type="radio" name="janelaModo" value="duracao" checked> <span>Duração</span></label>
+                        <label title="Para consumir ou carregar uma quantidade de energia a uma dada potência (um carro elétrico, uma bateria, um termoacumulador ou outro aparelho)"><input type="radio" name="janelaModo" value="energia"> <span>Energia</span></label>
+                    </span>
+                    <span id="janelaDuracoes" class="janela-opcoes" role="radiogroup" aria-label="Duração da janela de consumo">
+                        <label title="1h — forno, secador de cabelo, ciclo rápido"><input type="radio" name="janela" value="1" onchange="desenhaGrafico()"> <span>1h</span></label>
+                        <label title="2h — máquina de lavar roupa"><input type="radio" name="janela" value="2" checked onchange="desenhaGrafico()"> <span>2h</span></label>
+                        <label title="3h — máquina de lavar loiça, ciclo longo de roupa"><input type="radio" name="janela" value="3" onchange="desenhaGrafico()"> <span>3h</span></label>
+                        <label title="4h — termoacumulador, bomba de calor"><input type="radio" name="janela" value="4" onchange="desenhaGrafico()"> <span>4h</span></label>
+                        <label title="6h — carro elétrico, acumulação de água quente"><input type="radio" name="janela" value="6" onchange="desenhaGrafico()"> <span>6h</span></label>
+                        <label title="8h — carregamento noturno de carro elétrico"><input type="radio" name="janela" value="8" onchange="desenhaGrafico()"> <span>8h</span></label>
+                    </span>
+                    <span id="janelaEnergia" class="janela-opcoes janela-energia" hidden>
+                        <label class="janela-campo" title="A energia a consumir ou a carregar, em kWh"><input type="number" id="janelaKwh" min="0.1" max="500" step="0.1" value="10" inputmode="decimal" aria-label="Energia a consumir ou carregar, em kWh"> kWh</label>
+                        <span class="janela-a">a</span>
+                        <label class="janela-campo" title="A potência a que o aparelho consome ou carrega, em kW"><input type="number" id="janelaKw" min="0.1" max="50" step="0.1" value="3.7" inputmode="decimal" aria-label="Potência, em kW"> kW</label>
+                        <span id="janelaDuracaoCalc" class="janela-duracao-calc" title="A duração que sai da energia e da potência"></span>
+                        <span id="janelaPotencias" class="janela-potencias" role="group" aria-label="Potências típicas">
+                            <button type="button" data-kw="2.3" title="2,3 kW — uma tomada comum (10 A, monofásico)">2,3 kW</button>
+                            <button type="button" data-kw="3.7" title="3,7 kW — 16 A, monofásico">3,7 kW</button>
+                            <button type="button" data-kw="7.4" title="7,4 kW — 32 A, monofásico">7,4 kW</button>
+                            <button type="button" data-kw="11" title="11 kW — 16 A, trifásico">11 kW</button>
+                        </span>
+                    </span>
+                    <span class="janela-limite" title="Opcional: a janela tem de acabar até esta hora (hoje, se ainda não passou; senão amanhã). Sem hora, não há limite.">
+                        <span class="janela-limite-rot"><span class="so-largo">Acabar até às</span><span class="so-estreito">Até às</span></span>
+                        <input type="time" id="janelaLimite" step="900" aria-label="Hora a que a janela tem de acabar (opcional)">
+                        <button type="button" id="janelaLimiteLimpar" class="janela-limite-limpar" title="Sem hora limite" aria-label="Tirar a hora limite" hidden>×</button>
+                    </span>
+                </div>
+                <div id="janelaResultado" class="janela-resultado" aria-live="polite"></div>
+            </div>
+
+            <div id="container-chart" style="width: 100%;"></div>
+
+            <nav class="ver-tambem" aria-label="Ver também">
+                <a id="verOmieDiario" href="/omie-diario">📊 OMIE deste dia em detalhe: Portugal e Espanha, médias por ciclo e futuros</a>
+            </nav>
+
+            <div class="link-section">
+                <p>https://www.tiagofelicia.pt/precos-horarios</p>
+            </div>
+
+            <details id="formula-details" style="max-width:95%; margin: 10px auto 20px auto; display:none;">
+                <summary style="cursor:pointer; font-weight:bold; font-size:0.95em; color:#495057; padding:6px 0;">Fórmula de cálculo do tarifário selecionado</summary>
+                <div id="formula-container"></div>
+            </details>
+
+            <div style="text-align:center; margin: 20px;">
+                <label>
+                    <input type="checkbox" id="checkboxSimular" onchange="controlarTabela()" checked> <span id="labelSimular">Simular consumos quarto-horários?</span>
+                </label>
+            </div>
+
+            <div id="tabelaContainer" style="display:none;">
+                <h3 id="tabelaTitulo">Tabela Quarto-horária</h3>
+                <p id="subtituloTabela"></p>
+                <div class="tabela-acoes">
+                    <div class="preencher-consumos" role="group" aria-label="Preencher os consumos da tabela">
+                        <span class="preencher-rotulo">Repartir</span>
+                        <input type="number" id="preencherKwh" min="0" step="0.1" value="8" inputmode="decimal" aria-label="Consumo total a repartir, em kWh" title="Consumo total a repartir (kWh); uma casa gasta tipicamente 6 a 10 kWh por dia"> kWh
+                        <select id="preencherModo" aria-label="Como repartir o consumo">
+                            <option value="perfil">com o perfil típico de uma casa (ERSE)</option>
+                            <option value="igual">por igual ao longo do dia</option>
+                            <option value="janela">na melhor janela de 2h do dia</option>
+                            <option value="energia">na melhor janela para 10 kWh a 3,7 kW</option>
+                        </select>
+                        <button type="button" id="btnPreencher" class="btn-limpar-consumos">Preencher</button>
+                    </div>
+                    <button type="button" id="btnLimparConsumos" class="btn-limpar-consumos" title="Limpa todos os consumos gravados desta vista (Horária ou Quarto-horária)">Limpar consumos gravados</button>
+                </div>
+                <table id="tabelaHoraria">
+        <caption class="sr-only">Preços quarto-horários OMIE e custo do consumo por hora</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" id="thHora">Hora PT</th>
+                            <th scope="col" id="thOmie">OMIE (€/MWh)</th>
+                            <th scope="col">Preço Médio (€/kWh)</th>
+                            <th scope="col" id="thConsumo">Consumo horário (kWh)</th>
+                            <th scope="col" id="thCusto">Custo horário (€)</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3"><b>Totais:</b></td>
+                            <td id="somaConsumo"></td>
+                            <td id="somaCusto"></td>
+                        </tr>
+                        <tr>
+                            <td colspan="4"><b>Média Ponderada (€/kWh):</b></td>
+                            <td id="mediaPonderada"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <!-- Sem aria-live: é uma tabela de dados que se recalcula a cada tecla escrita
+                     nos consumos. Anunciá-la inteira a cada carácter era pior do que o silêncio;
+                     quem usa leitor de ecrã navega até ela quando quiser. -->
+                <div id="comparacaoOpcoes" class="comparacao-opcoes"></div>
+            </div>
+            <article class="content-support" style="margin-top: 30px;">
+                <h2>Como Otimizar o Consumo com Preços Horários</h2>
+                <p>Esta ferramenta é especialmente útil para quem tem ou pondera aderir a um <strong>tarifário dinâmico (indexado ao OMIE)</strong>. Nestes tarifários, o preço que paga pela energia muda a cada hora, acompanhando o valor do mercado grossista.</p>
+                
+                <details class="faq-item">
+                    <summary><strong>Como usar este simulador?</strong></summary>
+                    <div class="faq-content">
+                        <p>Selecione o dia, o seu tarifário e a opção horária. O gráfico mostra a curva de preços desse dia. Na tabela por baixo do gráfico (a opção "Simular consumos" vem ligada), escreva o consumo (em kWh) de cada quarto de hora ou hora, ou use "Preencher" para repartir um total pelo perfil típico de uma casa, por igual ou na melhor janela do dia. O simulador calcula o custo de cada período e o total, e compara-o com as outras opções horárias do mesmo tarifário e com os outros tarifários indexados, o que ajuda a perceber o impacto de concentrar os maiores consumos (como carregar um veículo elétrico ou usar a máquina de lavar) nas horas mais baratas.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary><strong>A que horas é mais barata a eletricidade?</strong></summary>
+                    <div class="faq-content">
+                        <p>Muda todos os dias, porque o preço resulta do equilíbrio entre a procura e a produção disponível. Em Portugal, com o peso que a produção solar já tem, as horas mais baratas tendem a concentrar-se no período solar (sensivelmente entre as 11h e as 17h) e na madrugada, e as mais caras ao início da noite, quando o sol se põe e o consumo doméstico sobe. Há, no entanto, dias em que esta ordem se inverte — por isso a resposta fiável é sempre o gráfico do próprio dia.</p>
+                        <p>Para não ter de o interpretar, use o indicador <strong>"Melhor janela"</strong> no topo da página: mostra o bloco de 1 a 8 horas seguidas com o preço médio mais baixo, já a contar apenas com o que falta do dia — e, nas durações mais longas, a janela pode atravessar a meia-noite e entrar por amanhã. Em «Energia», escreva os kWh que quer consumir ou carregar (num carro, numa bateria, num termoacumulador ou noutro aparelho) e a potência a que o aparelho os gasta: a página calcula a duração, procura as horas seguidas que ficam mais baratas e diz quanto custa essa energia e quanto poupa face a começar já. Nas duas formas pode dizer até que horas a janela tem de acabar e descarregar a janela para o calendário do telemóvel, com um aviso 5 minutos antes.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary><strong>Os preços mostrados incluem IVA?</strong></summary>
+                    <div class="faq-content">
+                        <p>Não. Os valores em €/kWh são o preço da energia, já com a TAR de energia incluída, mas <strong>sem IVA</strong>, sem o imposto especial de consumo (IEC), sem o termo fixo de potência e sem taxas (DGEG e contribuição audiovisual). Servem para comparar horas dentro do mesmo dia e para comparar tarifários indexados entre si, não para reproduzir o total da fatura. Para o valor final da fatura, use o <a href="/eletricidade-tiagofelicia">simulador de eletricidade</a>.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary><strong>O que é o OMIE?</strong></summary>
+                    <div class="faq-content">
+                        <p>O <strong>OMIE (Operador do Mercado Ibérico de Energia)</strong> gere o mercado grossista diário de eletricidade de Portugal e Espanha (MIBEL). O preço de cada período resulta de um leilão para o dia seguinte, onde a oferta mais barata entra primeiro. É esse preço que serve de base aos tarifários indexados — a que cada comercializador soma perdas, tarifas de acesso às redes e a sua margem. Pode consultar o <a href="/omie">histórico de preços OMIE</a> desde 2010 e as <a href="/formulas-tarifarios-indexados">fórmulas de cada tarifário indexado</a>.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary><strong>Porque é que o preço muda a cada 15 minutos?</strong></summary>
+                    <div class="faq-content">
+                        <p>Desde <strong>1 de outubro de 2025</strong>, o mercado diário europeu passou a ser leiloado em períodos de 15 minutos em vez de horas. Por isso cada dia tem 96 preços em vez de 24, e o gráfico tem a vista "Quarto-horária". A vista "Horária" mostra a média dos quatro quartos de hora de cada hora — mais legível, mas menos rigorosa para quem tem um tarifário que factura ao quarto de hora.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary><strong>Porque é que o preço do OMIE às vezes é negativo?</strong></summary>
+                    <div class="faq-content">
+                        <p>Acontece quando há muito mais produção disponível do que consumo — tipicamente em horas de sol forte ou muito vento, com procura baixa. Nesses períodos há produtores para quem sai mais barato pagar para continuar a produzir do que parar e voltar a arrancar, e o preço de mercado desce abaixo de zero. Ainda assim, o preço final do seu tarifário pode continuar positivo, porque as tarifas de acesso às redes e a margem do comercializador somam-se sempre.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary><strong>A que horas ficam disponíveis os preços de amanhã?</strong></summary>
+                    <div class="faq-content">
+                        <p>O leilão do mercado diário fecha às 12h em hora de Espanha (CET), 11h em Portugal, e os resultados são publicados pouco antes do meio-dia em Portugal, pelo que os preços de amanhã costumam ficar disponíveis aqui por volta das 12h. Quando já existem, aparecem no seletor "Dia" e fica disponível a opção <strong>"Sobrepor amanhã"</strong>, que desenha a curva de amanhã por cima da de hoje para as poder comparar.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary><strong>Estes preços aplicam-se ao meu tarifário?</strong></summary>
+                    <div class="faq-content">
+                        <p>Só se tiver um tarifário <strong>indexado ao OMIE</strong> — são os que constam do seletor "Tarifário". Se tiver um tarifário de preço fixo, o que paga pela energia não muda ao longo do dia (muda apenas entre períodos horários, se tiver opção bi ou tri-horária), e este gráfico serve-lhe só para perceber o comportamento do mercado. Se tem um tarifário indexado que não está na lista, o cálculo mais aproximado é o do tarifário com fórmula semelhante — as fórmulas usadas estão em "Fórmula de cálculo do tarifário selecionado", logo abaixo do gráfico.</p>
+                    </div>
+                </details>
+            </article>
+        </section>
+    </main>
+
+<div id="footer-placeholder"></div>
+
     <script src="script-horarios.js"></script>
     <script src="/barra-periodo.js" defer></script>
 <script src="script.js"></script>

@@ -1152,8 +1152,7 @@
         var matched = melhor.t;
         var depois = texto.slice(melhor.idx + matched.length);
 
-        var pai = textNode.parentNode;
-        if (antes) pai.insertBefore(document.createTextNode(antes), textNode);
+        var pai = textNode.parentNode, seguinte = textNode.nextSibling;
 
         var entry = GL[melhor.t];
         var abbr = document.createElement('abbr');
@@ -1165,9 +1164,12 @@
         abbr.setAttribute('title', (entry.full ? entry.full + ' — ' : '') + entry.short);
         abbr.setAttribute('aria-label', melhor.t + (entry.full ? ' (' + entry.full + ')' : '') + ' — ver definição');
         abbr.appendChild(document.createTextNode(matched));
-        pai.insertBefore(abbr, textNode);
+        pai.insertBefore(abbr, seguinte);
+        if (depois) pai.insertBefore(document.createTextNode(depois), seguinte);
 
-        textNode.nodeValue = depois;
+        // O nó que já lá estava fica com o início do texto, que não sai do sítio: se ficasse com o resto, o browser
+        // contava-o como um salto da página (CLS), embora nada se mexesse
+        if (antes) textNode.nodeValue = antes; else pai.removeChild(textNode);
 
         jaDecorado[melhor.t] = true;
         return true;

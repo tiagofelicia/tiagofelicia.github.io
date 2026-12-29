@@ -88,39 +88,11 @@
     {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      "name": "Eventos do Calendário Energético — próximos 12 meses",
+      "name": "Eventos do Calendário Energético — 2027",
       "itemListElement": [
         {
           "@type": "ListItem",
           "position": 1,
-          "item": {
-            "@type": "Event",
-            "name": "Início do novo ano gás natural 2026/2027",
-            "description": "Entrada em vigor das novas Tarifas de Acesso às Redes, Tarifa Regulada e Tarifa Social de gás natural, válidas até 30 de setembro de 2027.",
-            "startDate": "2026-10-01",
-            "endDate": "2027-09-30",
-            "eventStatus": "https://schema.org/EventScheduled",
-            "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
-            "location": { "@type": "VirtualLocation", "url": "https://www.tiagofelicia.pt/tarifa-regulada-gas-natural" },
-            "organizer": { "@type": "Organization", "name": "ERSE — Entidade Reguladora dos Serviços Energéticos", "url": "https://www.erse.pt/" }
-          }
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "item": {
-            "@type": "Event",
-            "name": "Início do Horário de Inverno (Portugal Continental)",
-            "description": "Mudança da hora legal de UTC+1 para UTC+0. Afeta os ciclos horários bi e tri-horários de eletricidade BTN.",
-            "startDate": "2026-10-25T03:00:00+01:00",
-            "eventStatus": "https://schema.org/EventScheduled",
-            "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
-            "location": { "@type": "VirtualLocation", "url": "https://www.tiagofelicia.pt/periodos-horarios" }
-          }
-        },
-        {
-          "@type": "ListItem",
-          "position": 3,
           "item": {
             "@type": "Event",
             "name": "Nova Tarifa de Acesso às Redes (TAR) de eletricidade — 2027",
@@ -134,7 +106,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 4,
+          "position": 2,
           "item": {
             "@type": "Event",
             "name": "Nova Tarifa Regulada de Eletricidade (CUR) — 2027",
@@ -147,12 +119,54 @@
         },
         {
           "@type": "ListItem",
-          "position": 5,
+          "position": 3,
           "item": {
             "@type": "Event",
             "name": "Início do Horário de Verão (Portugal Continental)",
             "description": "Mudança da hora legal de UTC+0 para UTC+1. Afeta os ciclos horários bi e tri-horários de eletricidade BTN.",
-            "startDate": "2027-03-28T02:00:00+00:00",
+            "startDate": "2027-03-28T01:00:00+00:00",
+            "eventStatus": "https://schema.org/EventScheduled",
+            "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+            "location": { "@type": "VirtualLocation", "url": "https://www.tiagofelicia.pt/periodos-horarios" }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": "Event",
+            "name": "Novos períodos horários da eletricidade (bi-horário e tri-horário)",
+            "description": "Mudança dos contadores bi-horários e tri-horários de BTN para os novos períodos horários da ERSE, em Portugal Continental.",
+            "startDate": "2027-07-01",
+            "endDate": "2027-12-31",
+            "eventStatus": "https://schema.org/EventScheduled",
+            "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+            "location": { "@type": "VirtualLocation", "url": "https://www.tiagofelicia.pt/periodos-horarios" },
+            "organizer": { "@type": "Organization", "name": "ERSE — Entidade Reguladora dos Serviços Energéticos", "url": "https://www.erse.pt/" }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "item": {
+            "@type": "Event",
+            "name": "Início do novo ano gás natural 2027/2028",
+            "description": "Entrada em vigor das novas Tarifas de Acesso às Redes, Tarifa Regulada e Tarifa Social de gás natural.",
+            "startDate": "2027-10-01",
+            "eventStatus": "https://schema.org/EventScheduled",
+            "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+            "location": { "@type": "VirtualLocation", "url": "https://www.tiagofelicia.pt/tarifa-regulada-gas-natural" },
+            "organizer": { "@type": "Organization", "name": "ERSE — Entidade Reguladora dos Serviços Energéticos", "url": "https://www.erse.pt/" }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "item": {
+            "@type": "Event",
+            "name": "Início do Horário de Inverno (Portugal Continental)",
+            "description": "Mudança da hora legal de UTC+1 para UTC+0. Afeta os ciclos horários bi e tri-horários de eletricidade BTN.",
+            "startDate": "2027-10-31T02:00:00+01:00",
             "eventStatus": "https://schema.org/EventScheduled",
             "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
             "location": { "@type": "VirtualLocation", "url": "https://www.tiagofelicia.pt/periodos-horarios" }
@@ -187,6 +201,9 @@
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 14px;
         }
+        .cal-proximos-grid:empty { min-height: 200px; }   /* a altura que os cartões vão ter: a página não salta quando o script os escreve */
+        #cal-timeline-meses:empty { min-height: 62px; }
+        #cal-meses-container:empty { min-height: 100vh; }
         .cal-card {
             background: #fff;
             border: 1px solid #e2e8f0;
@@ -512,6 +529,7 @@
 
         @media (max-width: 600px) {
             .cal-proximos-grid { grid-template-columns: 1fr; }
+            .cal-proximos-grid:empty { min-height: 606px; }
             .cal-evento-dia { flex: 0 0 48px; }
             .cal-evento-dia-num { font-size: 1.1em; }
             .cal-timeline { padding: 12px 8px; }
@@ -525,7 +543,9 @@
         }
         [data-theme="dark"] .cal-card {
             background: #1e293b;
-            border-color: #334155;
+            border-top-color: #334155;
+            border-right-color: #334155;
+            border-bottom-color: #334155;
         }
         [data-theme="dark"] .cal-card-titulo { color: #e2e8f0; }
         [data-theme="dark"] .cal-card-desc { color: #cbd5e1; }
@@ -636,7 +656,7 @@
         <!-- Cadências regulares -->
         <section class="cal-cadencias" aria-labelledby="cal-cadencias-titulo">
             <h2 id="cal-cadencias-titulo">⏱️ Cadências regulares</h2>
-            <p>Eventos sem data fixa que se repetem com frequência conhecida:</p>
+            <p>Eventos que se repetem com frequência conhecida:</p>
 
             <details>
                 <summary>Diariamente — Publicação dos preços OMIE (Mercado Diário)</summary>
@@ -663,10 +683,11 @@
             </details>
 
             <details>
-                <summary>Anual — Audição pública da ERSE para tarifas do ano seguinte</summary>
+                <summary>Anual — Proposta e decisão da ERSE sobre as tarifas</summary>
                 <div class="cal-cadencias-conteudo">
-                    <p>Tipicamente em <strong>setembro/outubro</strong>, a ERSE coloca em audição pública a proposta de tarifas para o ano civil seguinte (eletricidade) e o ano gás (gás natural). A decisão final costuma ser publicada em <strong>dezembro</strong> (eletricidade) ou <strong>julho/agosto</strong> (gás).</p>
-                    <p><a href="https://www.erse.pt" target="_blank" rel="noopener noreferrer">erse.pt — Atividade →</a></p>
+                    <p>A ERSE apresenta primeiro uma proposta, que vai a parecer do Conselho Tarifário, e só depois toma a decisão final. Na <strong>eletricidade</strong>, a proposta costuma sair a <strong>15 de outubro</strong> e a decisão a <strong>15 de dezembro</strong>, para os preços de 1 de janeiro. No <strong>gás</strong>, a proposta costuma sair a <strong>31 de março</strong> e a decisão a <strong>1 de junho</strong>, para os preços de 1 de outubro.</p>
+                    <p><a href="https://www.erse.pt/atividade/regulacao/tarifas-e-precos-eletricidade/" target="_blank" rel="noopener noreferrer">ERSE — Tarifas e preços eletricidade →</a></p>
+                    <p><a href="https://www.erse.pt/atividade/regulacao/tarifas-e-precos-gas-natural/" target="_blank" rel="noopener noreferrer">ERSE — Tarifas e preços gás →</a></p>
                 </div>
             </details>
         </section>
@@ -710,7 +731,8 @@
     };
 
     // Eventos recorrentes anuais (gerados em tempo real para o ano corrente)
-    // type: 'data_fixa' = dia/mês fixos | 'ultimo_domingo' = último domingo do mês
+    // type: 'data_fixa' = dia/mês fixos | 'ultimo_domingo' = último domingo do mês | 'dia_1' = dia 1 de cada mês de months
+    // {ano} e {ano+1} no título passam a ser o ano do evento e o seguinte
     const EVENTOS_RECORRENTES = [
         {
             type: 'data_fixa', month: 1, day: 1, category: 'eletricidade', icon: '⚡',
@@ -753,43 +775,92 @@
             title: 'Início do Horário de Inverno',
             desc: 'Mudança da hora legal (UTC+1 → UTC+0) em Portugal Continental. Afeta os ciclos bi e tri-horários de eletricidade BTN.',
             link: '/periodos-horarios', linkLabel: 'Como afeta o seu tarifário'
-        }
-    ];
-
-    // 10 eventos curados ad-hoc (mistura de futuros previstos + recentes + históricos do ano)
-    // Para editar: alterar este array com nova data ou novo título.
-    const EVENTOS_CURADOS = [
-        {
-            date: '2025-12-15', category: 'regulamentacao', icon: '⚖️',
-            title: 'Publicação ERSE: Tarifas reguladas de eletricidade 2026',
-            desc: 'Diretiva n.º 16/2025 — decisão final da ERSE sobre TAR, tarifa transitória CUR e Tarifa Social para 2026.',
-            link: 'https://www.erse.pt/atividade/regulacao/tarifas-e-precos-eletricidade/',
-            linkLabel: 'ERSE — Tarifas e preços eletricidade', externo: true
         },
         {
-            date: '2025-07-15', category: 'regulamentacao', icon: '⚖️',
-            title: 'Publicação ERSE: Tarifas reguladas de gás natural 2025/2026',
-            desc: 'Diretiva n.º 9/2025 — TAR, tarifa transitória CUR e Tarifa Social de gás para o ano gás 2025/2026.',
+            type: 'data_fixa', month: 3, day: 31, category: 'regulamentacao', icon: '⚖️', previsto: true,
+            title: 'Proposta da ERSE — Tarifas de gás {ano}/{ano+1}',
+            desc: 'A proposta vai a parecer do Conselho Tarifário. A decisão costuma sair a 1 de junho e os preços novos entram em vigor a 1 de outubro.',
             link: 'https://www.erse.pt/atividade/regulacao/tarifas-e-precos-gas-natural/',
             linkLabel: 'ERSE — Tarifas e preços gás', externo: true
         },
         {
-            date: '2026-09-15', category: 'regulamentacao', icon: '⚖️', previsto: true,
-            title: 'Audição pública ERSE — Tarifas de eletricidade 2027 (previsto)',
-            desc: 'Período típico em que a ERSE coloca em audição pública a proposta de tarifas para o ano civil seguinte. Data a confirmar.',
-            link: 'https://www.erse.pt', linkLabel: 'erse.pt', externo: true
+            type: 'data_fixa', month: 6, day: 1, category: 'regulamentacao', icon: '⚖️', previsto: true,
+            title: 'Decisão da ERSE — Tarifas de gás {ano}/{ano+1}',
+            desc: 'Ficam fixados os preços das tarifas de acesso e da tarifa regulada e o desconto da Tarifa Social do novo ano gás, que começa a 1 de outubro.',
+            link: 'https://www.erse.pt/atividade/regulacao/tarifas-e-precos-gas-natural/',
+            linkLabel: 'ERSE — Tarifas e preços gás', externo: true
         },
         {
-            date: '2026-07-15', category: 'regulamentacao', icon: '⚖️', previsto: true,
-            title: 'Publicação ERSE — Tarifas reguladas gás 2026/2027 (previsto)',
-            desc: 'Data típica de publicação da Diretiva anual com as tarifas de gás para o novo ano gás (1/out a 30/set).',
-            link: 'https://www.erse.pt', linkLabel: 'erse.pt', externo: true
+            type: 'data_fixa', month: 10, day: 15, category: 'regulamentacao', icon: '⚖️', previsto: true,
+            title: 'Proposta da ERSE — Tarifas de eletricidade {ano+1}',
+            desc: 'A proposta vai a parecer do Conselho Tarifário, que tem até 15 de novembro. Já dá uma ideia dos preços que entram em vigor a 1 de janeiro.',
+            link: 'https://www.erse.pt/atividade/regulacao/tarifas-e-precos-eletricidade/',
+            linkLabel: 'ERSE — Tarifas e preços eletricidade', externo: true
         },
         {
-            date: '2026-12-15', category: 'regulamentacao', icon: '⚖️', previsto: true,
-            title: 'Publicação ERSE — Tarifas reguladas eletricidade 2027 (previsto)',
-            desc: 'Data típica de publicação da Diretiva anual da ERSE com TAR, CUR e Tarifa Social para o ano civil seguinte.',
-            link: 'https://www.erse.pt', linkLabel: 'erse.pt', externo: true
+            type: 'data_fixa', month: 12, day: 15, category: 'regulamentacao', icon: '⚖️', previsto: true,
+            title: 'Decisão da ERSE — Tarifas de eletricidade {ano+1}',
+            desc: 'Ficam fixados os preços das tarifas de acesso e da tarifa regulada e os descontos da Tarifa Social que entram em vigor a 1 de janeiro.',
+            link: 'https://www.erse.pt/atividade/regulacao/tarifas-e-precos-eletricidade/',
+            linkLabel: 'ERSE — Tarifas e preços eletricidade', externo: true
+        },
+        {
+            type: 'dia_1', months: [4, 7, 10], category: 'eletricidade', icon: '⚡',
+            title: 'Possível atualização trimestral da tarifa regulada — Eletricidade',
+            desc: 'Todos os trimestres, a ERSE compara o custo da energia com o que tinha previsto. O preço só muda se a diferença passar o limite fixado.',
+            link: '/tarifa-regulada-eletricidade', linkLabel: 'Consultar tarifa regulada'
+        },
+        {
+            type: 'dia_1', months: [1, 4, 7], category: 'gas', icon: '🔥',
+            title: 'Possível atualização trimestral da tarifa regulada — Gás Natural',
+            desc: 'Todos os trimestres, a ERSE compara o custo do gás com o que tinha previsto. O preço só muda se a diferença passar o limite fixado.',
+            link: '/tarifa-regulada-gas-natural', linkLabel: 'Consultar tarifa regulada gás'
+        }
+    ];
+
+    // Eventos com data própria, que não se repetem. Para juntar um: copiar um bloco e mudar a data e os textos.
+    //   ate: último dia, nos que duram mais do que um dia (até lá aparecem como «A decorrer»)
+    //   decidida: true nas atualizações trimestrais já aprovadas pela ERSE; a «possível» desse dia deixa de aparecer
+    const EVENTOS_CURADOS = [
+        {
+            date: '2027-01-01', decidida: true, category: 'gas', icon: '🔥',
+            title: 'Atualização trimestral da tarifa regulada — Gás Natural',
+            desc: 'A energia sobe 0,002 €/kWh, sem IVA, em todos os escalões. O termo fixo não muda.',
+            link: '/tarifa-regulada-gas-natural', linkLabel: 'Consultar tarifa regulada gás'
+        },
+        {
+            date: '2027-01-01', category: 'regulamentacao', icon: '🚗',
+            title: 'Pagar sem contrato nos postos rápidos — Mobilidade elétrica',
+            desc: 'Os postos públicos de 50 kW ou mais que já existiam passam a ter de aceitar pagamentos sem contrato.',
+            link: 'https://diariodarepublica.pt/dr/detalhe/decreto-lei/93-2025-928937303',
+            linkLabel: 'Decreto-Lei n.º 93/2025', externo: true
+        },
+        {
+            date: '2027-07-01', ate: '2027-12-31', category: 'eletricidade', icon: '🕐',
+            title: 'Novos períodos horários — Bi-horário e tri-horário',
+            desc: 'Os contadores mudam um a um, até 31 de dezembro. No bi-horário, o vazio passa a começar meia hora mais tarde; no tri-horário, a ponta passa toda para o fim do dia. A opção simples não muda.',
+            link: '/periodos-horarios#novos-periodos-2027', linkLabel: 'Ver os novos horários'
+        },
+        {
+            date: '2027-12-31', category: 'eletricidade', icon: '⚡',
+            title: 'Fim previsto da tarifa regulada — Eletricidade',
+            desc: 'É o prazo em vigor para a Baixa Tensão Normal. Já foi adiado várias vezes.',
+            link: 'https://www.erse.pt/consumidores/eletricidade/tarifa-regulada-de-eletricidade/',
+            linkLabel: 'ERSE — Tarifa regulada de eletricidade', externo: true
+        },
+        {
+            date: '2027-12-31', category: 'gas', icon: '🔥',
+            title: 'Fim previsto da tarifa regulada — Gás Natural',
+            desc: 'É o prazo em vigor para consumos até 10 000 m³ por ano. Já foi adiado várias vezes.',
+            link: 'https://www.erse.pt/consumidores/gas/tarifa-regulada-de-gas-natural/',
+            linkLabel: 'ERSE — Tarifa regulada de gás', externo: true
+        },
+        {
+            date: '2027-12-31', category: 'regulamentacao', icon: '🚗',
+            title: 'Fim do período transitório — Mobilidade elétrica (MOBI.E)',
+            desc: 'Até esta data continuam a existir a plataforma da MOBI.E e os comercializadores de mobilidade elétrica (CEME). O prazo era o fim de 2026 e foi adiado um ano.',
+            link: 'https://diariodarepublica.pt/dr/detalhe/decreto-lei/155-2026-1153698589',
+            linkLabel: 'Decreto-Lei n.º 155/2026', externo: true
         }
     ];
 
@@ -847,6 +918,19 @@
         return Math.round((b0 - a0) / 86400000);
     }
 
+    // Último dia do evento: o de ate, nos que duram, ou o próprio dia
+    function fimDe(ev) { return ev.ate ? new Date(ev.ate + 'T00:00:00') : ev.dataObj; }
+
+    function fmtDatas(ev) {
+        if (!ev.ate) return fmtDataCompleta(ev.dataObj);
+        const fim = fimDe(ev), inicio = fmtDataCompleta(ev.dataObj);
+        return (fim.getFullYear() === ev.dataObj.getFullYear() ? inicio.slice(0, 6) : inicio) + ' a ' + fmtDataCompleta(fim);
+    }
+
+    function etiquetaPrevisto(ev) {
+        return ev.previsto && diffDias(hoje, ev.dataObj) >= 0 ? ' <span class="cal-cat-badge historico" title="Data prevista, sujeita a confirmação">previsto</span>' : '';
+    }
+
     function rotuloContagem(diff) {
         if (diff === 0) return { txt: 'Hoje', cls: 'hoje' };
         if (diff === 1) return { txt: 'Amanhã', cls: 'amanha' };
@@ -865,17 +949,22 @@
         const out = [];
         for (let ano = anoMin; ano <= anoMax; ano++) {
             EVENTOS_RECORRENTES.forEach(function(ev) {
-                let data;
+                let datas = [];
                 if (ev.type === 'data_fixa') {
-                    data = new Date(ano, ev.month - 1, ev.day);
+                    datas = [new Date(ano, ev.month - 1, ev.day)];
                 } else if (ev.type === 'ultimo_domingo') {
-                    data = ultimoDomingo(ano, ev.month);
+                    datas = [ultimoDomingo(ano, ev.month)];
+                } else if (ev.type === 'dia_1') {
+                    datas = ev.months.map(function(m) { return new Date(ano, m - 1, 1); }).filter(function(dia) {
+                        return !eventosCuradosComData().some(function(c) { return c.decidida && c.category === ev.category && +c.dataObj === +dia; });
+                    });
                 }
-                if (!data) return;
-                out.push(Object.assign({}, ev, {
-                    date: data.toISOString().slice(0, 10),
-                    dataObj: data
-                }));
+                datas.forEach(function(data) {
+                    out.push(Object.assign({}, ev, {
+                        title: ev.title.replace('{ano}', ano).replace('{ano+1}', ano + 1),
+                        dataObj: data
+                    }));
+                });
             });
         }
         return out;
@@ -898,12 +987,12 @@
     const eventos = []
         .concat(expandirRecorrentes(anoCorrente, anoCorrente + 1))
         .concat(eventosCuradosComData())
-        .sort(function(a, b) { return a.dataObj - b.dataObj; });
+        .sort(function(a, b) { return a.dataObj - b.dataObj || (a.type === 'dia_1') - (b.type === 'dia_1'); });   // no mesmo dia, as «possíveis» ficam no fim
 
     function renderProximos() {
         const grid = document.getElementById('cal-proximos-grid');
         const futuros = eventos.filter(function(ev) {
-            return diffDias(hoje, ev.dataObj) >= 0;
+            return diffDias(hoje, fimDe(ev)) >= 0;
         }).slice(0, 3);
 
         if (futuros.length === 0) {
@@ -913,12 +1002,12 @@
 
         grid.innerHTML = futuros.map(function(ev) {
             const diff = diffDias(hoje, ev.dataObj);
-            const r = rotuloContagem(diff);
-            const previsto = ev.previsto ? ' <span class="cal-cat-badge historico" title="Data prevista, sujeita a confirmação">previsto</span>' : '';
+            const r = diff < 0 ? { txt: 'A decorrer', cls: 'hoje' } : rotuloContagem(diff);
+            const previsto = etiquetaPrevisto(ev);
             const link = ev.link ? '<a class="cal-card-link" href="' + ev.link + '"' + (ev.externo ? ' target="_blank" rel="noopener noreferrer"' : '') + '">' + (ev.linkLabel || 'Saber mais') + ' →</a>' : '';
             return '<article class="cal-card cal-cat-' + ev.category + '" data-cat="' + ev.category + '">' +
                 '<div class="cal-card-data">' +
-                    '<span>' + ev.icon + ' ' + fmtDataCompleta(ev.dataObj) + '</span>' +
+                    '<span>' + ev.icon + ' ' + fmtDatas(ev) + '</span>' +
                     '<span class="cal-card-countdown ' + r.cls + '">' + r.txt + '</span>' +
                 '</div>' +
                 '<div class="cal-card-titulo">' + ev.title + previsto + '</div>' +
@@ -954,12 +1043,13 @@
         const html = MESES_PT.map(function(nome, idx) {
             const evs = eventosAno.filter(function(ev) { return ev.dataObj.getMonth() === idx; });
             if (evs.length === 0) return '';
-            const passado = idx < mesAtual;
-            const aberto = idx >= mesAtual && idx <= mesAtual + 2;
+            const aDecorrer = idx < mesAtual && evs.some(function(ev) { return diffDias(hoje, fimDe(ev)) >= 0; });
+            const passado = idx < mesAtual && !aDecorrer;
+            const aberto = aDecorrer || (idx >= mesAtual && idx <= mesAtual + 2);
             const itensHtml = evs.map(function(ev) {
-                const previsto = ev.previsto ? ' <span class="cal-cat-badge historico" title="Data prevista, sujeita a confirmação">previsto</span>' : '';
+                const previsto = etiquetaPrevisto(ev);
                 const link = ev.link ? '<a class="cal-evento-link" href="' + ev.link + '"' + (ev.externo ? ' target="_blank" rel="noopener noreferrer"' : '') + '">' + (ev.linkLabel || 'Saber mais') + ' →</a>' : '';
-                const eventoPassado = diffDias(hoje, ev.dataObj) < 0 ? ' passado' : '';
+                const eventoPassado = diffDias(hoje, fimDe(ev)) < 0 ? ' passado' : '';
                 return '<div class="cal-evento' + eventoPassado + '" data-cat="' + ev.category + '">' +
                     '<div class="cal-evento-dia">' +
                         '<div class="cal-evento-dia-num">' + ev.dataObj.getDate() + '</div>' +

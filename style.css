@@ -2309,3 +2309,15 @@ abbr.gl-term:focus-visible {
     .gl-tooltip { max-width: calc(100vw - 24px); font-size: 0.85rem; }
     .gl-tooltip-btn { padding: 8px 14px; font-size: 0.9em; }
 }
+
+/* ===== Sem saltos enquanto a página carrega =====
+   O lugar da barra de deslocamento fica reservado, para a página não se deslocar para o lado quando ela aparece
+   (menos em ecrã inteiro e com o menu lateral aberto). «A carregar…» ocupa o ecrã até os dados chegarem; a linha
+   da data e o seletor dos anos já têm lugar. Em erro, a classe passa a .estado-erro e a altura desaparece. */
+html { scrollbar-gutter: stable; }
+html:has(:fullscreen) { scrollbar-gutter: auto; }
+html:has(> body[style*="overflow: hidden"]) { scrollbar-gutter: auto; }
+#estado.estado-carregamento:has(+ #conteudo[hidden]) { min-height: 100vh; box-sizing: border-box; }
+#badge:empty::before { content: "\00a0"; }
+.anos-reg:empty { min-height: 98px; }
+@media (max-width: 600px) { .anos-reg:empty { min-height: 183px; } }
