@@ -5,9 +5,9 @@ As páginas são publicadas sem extensão (/omie abre omie.html), por isso cada 
 como o GitHub Pages o procura: o próprio ficheiro, ficheiro.html ou pasta/index.html. Os endereços
 completos de www.tiagofelicia.pt também contam como internos.
 
-Vê as páginas, os .js e .css da raiz, o sitemap e o manifesto da app. Termina com erro se faltar um
-ficheiro. Uma âncora (#secao) que não esteja no HTML da página de destino é só um aviso, porque há
-secções criadas por JavaScript.
+Vê as páginas, os .js e .css da raiz, o sitemap e os manifestos (images/*.webmanifest). Termina com
+erro se faltar um ficheiro. Uma âncora (#secao) que não esteja no HTML da página de destino é só um
+aviso, porque há secções criadas por JavaScript.
 
     python scripts/validar_ligacoes.py
 """
@@ -95,7 +95,7 @@ def main():
     os.chdir(RAIZ)
     origens = (sorted(glob.glob("*.html")) + sorted(glob.glob("albufeira/*.html"))
                + sorted(glob.glob("*.js")) + sorted(glob.glob("*.css"))
-               + [f for f in ("sitemap.xml", "images/site.webmanifest") if os.path.isfile(f)])
+               + sorted(glob.glob("images/*.webmanifest")) + sorted(glob.glob("sitemap.xml")))
     textos = {f.replace(os.sep, "/"): ler(f) for f in origens}
     ids, faltam, sem_ancora, vistas = {}, {}, {}, 0
     for origem, texto in textos.items():
