@@ -12,7 +12,7 @@ on:
       - '**.js'
       - '**.css'
       - 'sitemap.xml'
-      - 'images/site.webmanifest'
+      - 'images/*.webmanifest'
       - 'robots.txt'
       - 'scripts/validar_ligacoes.py'
       - '.github/workflows/validate.yml'
@@ -23,7 +23,7 @@ on:
       - '**.js'
       - '**.css'
       - 'sitemap.xml'
-      - 'images/site.webmanifest'
+      - 'images/*.webmanifest'
       - 'robots.txt'
       - 'scripts/validar_ligacoes.py'
 
@@ -57,24 +57,24 @@ jobs:
               sys.exit(1)
           "
 
-      - name: Validar JSON do webmanifest
+      - name: Validar JSON dos webmanifest
         run: |
           python -c "
-          import json, sys, os
-          path = 'images/site.webmanifest'
-          if not os.path.exists(path):
-              print(f'{path} não encontrado'); sys.exit(0)
-          try:
-              with open(path, encoding='utf-8') as f:
-                  d = json.load(f)
-              required = ['name', 'short_name', 'icons', 'start_url']
-              missing = [k for k in required if k not in d]
-              if missing:
-                  print(f'AVISO: campos em falta em manifest: {missing}')
-              print(f'manifest OK: {d.get(\"name\")}')
-          except Exception as e:
-              print(f'ERRO: manifest inválido: {e}')
-              sys.exit(1)
+          import json, sys, glob
+          fail = 0
+          for path in sorted(glob.glob('images/*.webmanifest')):
+              try:
+                  with open(path, encoding='utf-8') as f:
+                      d = json.load(f)
+                  required = ['name', 'short_name', 'icons', 'start_url']
+                  missing = [k for k in required if k not in d]
+                  if missing:
+                      print(f'AVISO: campos em falta em {path}: {missing}')
+                  print(f'{path} OK: {d.get(\"name\")}')
+              except Exception as e:
+                  print(f'ERRO: {path} inválido: {e}')
+                  fail = 1
+          sys.exit(fail)
           "
 
       - name: Validar JSON-LD em todas as páginas HTML
