@@ -428,6 +428,17 @@ document.addEventListener('DOMContentLoaded', function () {
         partes.push(atual);
         return partes.join('\r\n');
     }
+    // No iPhone e no iPad, a página aberta pelo ícone do ecrã principal não tem como voltar atrás: um
+    // ficheiro descarregado ocupa o ecrã e só se sai dele fechando-a à força. Nesse modo o evento vai
+    // pela folha «Partilhar», de onde se volta sempre, e o gráfico fica sem o menu de descarregar.
+    const ABERTA_PELO_ICONE = window.navigator.standalone === true;
+    function partilharCalendario(ics, nome) {
+        const naoDeu = () => avisoToast('Para o pôr no calendário, abra esta página no Safari');
+        const ficheiros = { files: [new File([ics], nome, { type: 'text/calendar' })] };
+        if (!navigator.canShare || !navigator.canShare(ficheiros)) { naoDeu(); return; }
+        // AbortError é quem fechou a folha sem escolher: não precisa de aviso
+        navigator.share(ficheiros).catch(e => { if (e.name !== 'AbortError') naoDeu(); });
+    }
     function descarregarCalendario() {
         const j = janelaParaCalendario;
         if (!j) return;
@@ -444,10 +455,13 @@ document.addEventListener('DOMContentLoaded', function () {
             'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsTexto(j.titulo)}`, 'TRIGGER:-PT5M', 'END:VALARM',
             'END:VEVENT', 'END:VCALENDAR'
         ];
-        const blob = new Blob([linhas.map(icsDobrar).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
+        const ics = linhas.map(icsDobrar).join('\r\n') + '\r\n';
+        const nome = `melhor-janela-${j.nome}.ics`;
+        if (ABERTA_PELO_ICONE) { partilharCalendario(ics, nome); return; }
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `melhor-janela-${j.nome}.ics`;
+        a.download = nome;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -1430,6 +1444,12 @@ document.addEventListener('DOMContentLoaded', function () {
         };
     }
 
+    // Deitado pelo limite do style.css (que dá a altura de 1500px): a largura da janela. Pela do gráfico (maxWidth),
+    // deitava-se com a altura do computador entre 601 e 655px e nas imagens exportadas, que têm 600px por omissão
+    function graficoDeitado() {
+        return window.innerWidth <= 600;
+    }
+
     function opcoesBandaJanela(i, fim, cortada, nCats) {
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
         // A etiqueta é centrada na banda e tem ~75px de largura: se o centro da banda
@@ -1442,23 +1462,31 @@ document.addEventListener('DOMContentLoaded', function () {
         let align = 'center';
         if (nCats && centro > nCats - 1 - margem) align = 'right';
         else if (nCats && centro < margem) align = 'left';
-        return {
-            id: ID_BANDA_JANELA,
-            from: i - 0.5,
-            to: fim + 0.5,
+        // No telemóvel o gráfico está deitado: a etiqueta vai para o canto de baixo, à direita, onde não toca nos
+        // valores das barras (o Highcharts esconde as etiquetas que se tocam)
+        const deitado = graficoDeitado();
+        const banda = { id: ID_BANDA_JANELA, from: i - 0.5, to: fim + 0.5 };
+        // Duas bandas com o mesmo id: a verde fica atrás das barras, a outra só leva a etiqueta, à frente delas
+        return [{
+            ...banda,
             color: isDark ? 'rgba(84, 130, 53, 0.28)' : 'rgba(84, 130, 53, 0.14)',
             borderColor: 'rgba(84, 130, 53, 0.55)',
             borderWidth: 1,
+            zIndex: 2
+        }, {
+            ...banda,
+            color: 'none',
             label: {
                 // A seta assinala que a janela continua para lá da meia-noite
                 text: cortada ? 'Melhor janela →' : 'Melhor janela',
-                style: { color: isDark ? '#A9D08E' : '#3F6128', fontWeight: 'bold', fontSize: '10px', textOverflow: 'none', whiteSpace: 'nowrap' },
-                align: align,
-                verticalAlign: 'top',
-                y: 32 // abaixo da etiqueta "Agora" (y: 15), para as duas não se sobreporem
+                style: { color: isDark ? '#A9D08E' : '#3F6128', fontWeight: 'bold', fontSize: '10px', textOverflow: 'none', whiteSpace: 'nowrap', textOutline: `3px ${isDark ? '#1e293b' : '#ffffff'}` },
+                align: deitado ? 'right' : align,
+                x: deitado ? -5 : 0,
+                verticalAlign: deitado ? 'bottom' : 'top',
+                y: deitado ? -4 : 32 // ao centro, abaixo da etiqueta "Agora" (y: 15), para as duas não se sobreporem
             },
-            zIndex: 2
-        };
+            zIndex: 4
+        }];
     }
 
     function sincronizarBandaAgora() {
@@ -1480,7 +1508,7 @@ document.addEventListener('DOMContentLoaded', function () {
                        janela.fim === janelaNoGrafico.fim && janela.cortada === janelaNoGrafico.cortada);
         if (igual) return;
         if (janelaNoGrafico) eixo.removePlotBand(ID_BANDA_JANELA);
-        if (janela) eixo.addPlotBand(opcoesBandaJanela(janela.i, janela.fim, janela.cortada, (eixo.categories || []).length));
+        if (janela) opcoesBandaJanela(janela.i, janela.fim, janela.cortada, (eixo.categories || []).length).forEach(b => eixo.addPlotBand(b));
         janelaNoGrafico = janela;
     }
 
@@ -1670,7 +1698,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // guardados para que o setInterval as possa mover sem redesenhar o gráfico.
         janelaNoGrafico = null;
         if (janela) {
-            xAxisConfig.plotBands.push(opcoesBandaJanela(janela.i, janela.fim, janela.cortada, dados.categorias.length));
+            xAxisConfig.plotBands.push(...opcoesBandaJanela(janela.i, janela.fim, janela.cortada, dados.categorias.length));
             janelaNoGrafico = janela;
         }
 
@@ -1764,28 +1792,40 @@ document.addEventListener('DOMContentLoaded', function () {
             tooltip: { pointFormatter: function () { return `<span style="color:${this.color}">●</span> ${this.series.name}: <b>${formatValue(this.y, decimaisPreco)}</b><br/>`; } },
             series: seriesArr,
             credits: { enabled: false },
+            exporting: {
+                enabled: !ABERTA_PELO_ICONE,
+                // A imagem exportada fica como no ecrã: deitada e alta no telemóvel, em pé e larga no computador
+                sourceWidth: graficoDeitado() ? 600 : 1200,
+                sourceHeight: graficoDeitado() ? 1500 : 500
+            },
 
             // Desliga o pixel-snapping das colunas/barras para que o centro visual da coluna
             // bata certo com o ponto da linha (que usa posições fracionais).
+            // As quatro cores são quatro séries, mas em cada hora só uma tem barra: agrupadas, o Highcharts
+            // punha-as lado a lado e cada barra ficava desviada da sua hora, conforme a cor.
             plotOptions: {
-                column: { crisp: false },
-                bar:    { crisp: false }
+                column: { crisp: false, grouping: false },
+                bar:    { crisp: false, grouping: false }
             },
 
             // --- RESPONSIVIDADE COM HIGHCHARTS ---
             responsive: {
                 rules: [{
                     condition: {
-                        maxWidth: 600 // Telemóveis
+                        callback: graficoDeitado // Telemóveis
                     },
                     chartOptions: {
                         chart: {
                             type: 'bar',  // Barras horizontais
+                            marginTop: null, // Sem margem fixa: o título ocupa 2 ou 3 linhas e tapava as 00:00
                             marginLeft: 65 // Espaço para as etiquetas das horas à esquerda
                         },
                         xAxis: {
                             reversed: true, // 00:00 no topo
                             labels: {
+                                // Quarto-horária: só a hora de início. O intervalo inteiro («[09:00-09:15[») não cabe
+                                // e saía cortado; na horária há espaço para ele, em duas linhas
+                                formatter: vista === "horaria" ? undefined : function () { return inicioIntervalo(String(this.value)); },
                                 rotation: 0,
                                 step: labelStepMobile, // Etiqueta a cada N pontos (varia entre H e QH)
                                 style: {
