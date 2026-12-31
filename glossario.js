@@ -147,8 +147,8 @@
         'ISP': {
             full: 'Imposto sobre Produtos Petrolíferos e Energéticos',
             cat: 'regulacao',
-            short: 'Imposto pago por kWh de gás natural consumido. Aplicável desde 1 de julho de 2022.',
-            long: '<p>O <strong>ISP</strong> aplica-se ao gás natural desde <strong>1 de julho de 2022</strong>, sendo cobrado por kWh consumido. O valor é definido pelo Orçamento do Estado.</p>'
+            short: 'Imposto pago por kWh de gás natural consumido. Já inclui a taxa de carbono, atualizada todos os anos.',
+            long: '<p>O <strong>ISP</strong> aplica-se ao gás natural desde <strong>2013</strong> e é cobrado por <strong>kWh consumido</strong>. Soma uma parte fixa e a <strong>taxa de carbono</strong>, que é atualizada em janeiro de cada ano. Quem tem Tarifa Social está isento.</p>'
         },
         'TOS': {
             full: 'Taxa de Ocupação do Subsolo',

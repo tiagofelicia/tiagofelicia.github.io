@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#2c3e50" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
 
-    <title>Simulador de Potência Contratada de Eletricidade 2026 | Tiago Felícia</title>
+    <title>Simulador de Potência Contratada de Eletricidade 2027 | Tiago Felícia</title>
     <meta name="description" content="Calcule a potência contratada de eletricidade certa (3,45, 6,9, 10,35 kVA…) com os consumos da E-Redes ou os aparelhos que liga, e quanto poupa a baixar." />
 
     <link rel="canonical" href="https://www.tiagofelicia.pt/simulador-potencia" />
@@ -141,7 +141,7 @@
         .campos { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: flex-end; }
         .campo { display: flex; flex-direction: column; gap: 6px; max-width: 100%; }
         .campo select, .campo input[type=number] { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.92em; background: #fff; color: #1e293b; max-width: 100%; }
-        .campo select#sel-tarifario { min-width: 260px; }
+        .campo select#sel-tarifario { width: 600px; }
         .campo .chk { display: flex; align-items: center; gap: 6px; font-size: 0.9em; color: #334155; }
         .campo[hidden] { display: none; }
         .btn-toggle { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 5px; overflow: hidden; flex-wrap: wrap; }
@@ -566,7 +566,7 @@
     <section class="bloco" id="bloco-escaloes">
         <h2>📋 Escalão a escalão: quanto custa cada potência</h2>
         <p class="bloco-intro">O que teria acontecido com cada escalão e quanto custa por ano, com IVA, com o seu tarifário e com o mais barato da base de dados de tarifários para os seus consumos. Os quartos de hora são médias de 15 minutos da E-Redes, convertidas para kVA com um fator de potência de 0,98.</p>
-        <div class="tabela-box"><table class="tabela" id="tabela-escaloes"></table></div>
+        <div class="tabela-box" tabindex="0" role="region" aria-label="Quadro dos escalões de potência"><table class="tabela" id="tabela-escaloes"></table></div>
         <p class="nota">
             <span class="pill ok">Folgado</span> a média de 15 minutos nunca passou o contratado ·
             <span class="pill risco">Arriscado</span> passou o contratado, mas pelas médias o contador não teria cortado (mesmo que tenha chegado a contar); picos curtos dentro desses quartos de hora podem ter passado o limite — pode ser o recomendado, com um aviso ·
@@ -628,7 +628,7 @@
             <div class="campo" id="campo-me"><label class="ctrl-label" for="sub-me">Preço do cartão na MOBI.E (€/kWh, com IVA)</label><input type="number" id="sub-me" min="0" step="0.001" placeholder="opcional"></div>
             <div class="campo"><label class="ctrl-label" for="sub-inst">Contador interno e instalação (€)</label><input type="number" id="sub-inst" min="0" step="1" placeholder="opcional"></div>
         </div>
-        <div class="tabela-box"><table class="tabela tabela-sub" id="tabela-subcpe"></table></div>
+        <div class="tabela-box" tabindex="0" role="region" aria-label="Quadro do posto de carregamento"><table class="tabela tabela-sub" id="tabela-subcpe"></table></div>
         <div class="cenario-res" id="sub-res"></div>
         <p class="nota">Nas três situações, a potência contratada da casa é o teto do contador geral, que vê a casa e o posto juntos; com sub-CPE, tem de ser também pelo menos igual ao escalão do sub-CPE. O sub-CPE já se pode pedir ao operador de rede, mas obriga a tirar da MOBI.E todos os postos da mesma instalação (num prédio, também os de outros condóminos). Com o posto na MOBI.E e com sub-CPE, a casa paga a potência pelo seu maior quarto de hora sem o posto nos últimos 12 meses, no máximo a contratada. O escalão do sub-CPE escolhe-se pelos picos do posto, com a mesma folga do contador geral (por confirmar para o contador interno). A partir de 2028, sem sub-CPE, o sol que vai para o carro passa a contar como autoconsumo; com o posto na MOBI.E ou com sub-CPE, conta como excedente, e a venda do excedente não entra nestas contas. Ficam também de fora o preço do contador interno, a obra e a certificação. O contrato do sub-CPE conta com a contribuição audiovisual e sem tarifa social (por confirmar).</p>
     </section>
@@ -649,7 +649,7 @@
         </div>
         <div class="disparo-res" id="disparo-res" aria-live="polite"></div>
         <div class="duas">
-            <div class="tabela-box"><table class="tabela" id="tabela-corte"></table></div>
+            <div class="tabela-box" tabindex="0" role="region" aria-label="Quadro dos prazos até o contador cortar"><table class="tabela" id="tabela-corte"></table></div>
             <div id="grafico-disparo" class="grafico"></div>
         </div>
         <h3 class="h3-bloco" style="margin-top:18px">💡 A luz foi abaixo: porquê?</h3>
